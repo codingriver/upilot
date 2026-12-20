@@ -1,0 +1,14 @@
+{
+    "name": "UPilot.Flow.Core.Tests",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Tests",
+    "references": ["UPilot.Flow.Contracts", "UPilot.Flow.Core", "UPilot.Lifecycle.Core", "UPilot.Flow.Yaml", "UPilot.Flow.Selectors"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

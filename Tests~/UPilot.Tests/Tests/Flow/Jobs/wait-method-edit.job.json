@@ -1,0 +1,290 @@
+{
+  "displayName": "wait-method-edit",
+  "consoleCapture": {
+    "enabled": false
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Imported FlowCase",
+    "budget": {
+      "totalMs": 640000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "capture",
+              "stepId": "upilot.console_capture_start",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prepare",
+              "stepId": "acceptance.wait_method_prepare",
+              "arguments": "ab5db8f375bb74a9122490133d2f032e",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "echo",
+              "stepId": "upilot.method_call",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.UPilotWaitMethodAcceptance",
+                "methodName": "Echo",
+                "parameterTypeNames": [
+                  "System.String",
+                  "System.Int32",
+                  "System.String"
+                ],
+                "parameters": [
+                  "ab5db8f375bb74a9122490133d2f032e",
+                  17,
+                  "edit"
+                ],
+                "expected": "edit:17"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "arm-component",
+              "stepId": "upilot.method_call",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.UPilotWaitMethodAcceptance",
+                "methodName": "ArmChange",
+                "parameterTypeNames": [
+                  "System.String",
+                  "System.String",
+                  "System.String",
+                  "System.Boolean"
+                ],
+                "parameters": [
+                  "ab5db8f375bb74a9122490133d2f032e",
+                  "component-wait",
+                  "component",
+                  true
+                ],
+                "expected": "armed"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "component-wait",
+              "stepId": "upilot.component_wait",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Assets/UPilotTestWorkspace/wait-method-ab5db8f375bb74a9122490133d2f032e/fixture.unity",
+                  "hierarchy": [
+                    "WaitTarget"
+                  ]
+                },
+                "componentType": "UnityEngine.BoxCollider",
+                "condition": "enabled",
+                "expected": true
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "arm-asset",
+              "stepId": "upilot.method_call",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.UPilotWaitMethodAcceptance",
+                "methodName": "ArmChange",
+                "parameterTypeNames": [
+                  "System.String",
+                  "System.String",
+                  "System.String",
+                  "System.Boolean"
+                ],
+                "parameters": [
+                  "ab5db8f375bb74a9122490133d2f032e",
+                  "asset-wait",
+                  "asset",
+                  true
+                ],
+                "expected": "armed"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "asset-wait",
+              "stepId": "upilot.asset_wait",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Assets/UPilotTestWorkspace/wait-method-ab5db8f375bb74a9122490133d2f032e/fixture.mat",
+                "condition": "property",
+                "propertyPath": "m_CustomRenderQueue",
+                "valueType": "integer",
+                "expected": 2101
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "verify",
+              "stepId": "upilot.method_call",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.UPilotWaitMethodAcceptance",
+                "methodName": "Verify",
+                "parameterTypeNames": [
+                  "System.String"
+                ],
+                "parameters": [
+                  "ab5db8f375bb74a9122490133d2f032e"
+                ],
+                "expected": 2
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "return-edit",
+              "stepId": "upilot.enter_edit_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleanup",
+              "stepId": "acceptance.wait_method_cleanup",
+              "arguments": "ab5db8f375bb74a9122490133d2f032e",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "case/row",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[case]/row[row]"
+      },
+      "case0/capture": {
+        "sourcePath": "case[case]/row[row]/steps[capture]"
+      },
+      "case0/prepare": {
+        "sourcePath": "case[case]/row[row]/steps[prepare]"
+      },
+      "case0/echo": {
+        "sourcePath": "case[case]/row[row]/steps[echo]"
+      },
+      "case0/arm-component": {
+        "sourcePath": "case[case]/row[row]/steps[arm-component]"
+      },
+      "case0/component-wait": {
+        "sourcePath": "case[case]/row[row]/steps[component-wait]"
+      },
+      "case0/arm-asset": {
+        "sourcePath": "case[case]/row[row]/steps[arm-asset]"
+      },
+      "case0/asset-wait": {
+        "sourcePath": "case[case]/row[row]/steps[asset-wait]"
+      },
+      "case0/verify": {
+        "sourcePath": "case[case]/row[row]/steps[verify]"
+      },
+      "case0/return-edit": {
+        "sourcePath": "case[case]/row[row]/steps[return-edit]"
+      },
+      "case0/cleanup": {
+        "sourcePath": "case[case]/row[row]/steps[cleanup]"
+      }
+    }
+  }
+}

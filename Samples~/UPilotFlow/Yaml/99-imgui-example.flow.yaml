@@ -1,0 +1,28 @@
+schemaVersion: 2
+name: "99-imgui-example"
+subtitle: "IMGUI 交互示例"
+description: Exact native IMGUI selectors, text entry, button activation and readback.
+fixture:
+  host_window:
+    type: CodingRiver.UPilot.Flow.Examples.UPilotEditorAutomationImguiWindow
+    reopen_if_open: false
+steps:
+  - action: imgui_assert_visible
+    selector: 'gui(button, text="Generate")'
+  - action: imgui_type
+    selector: 'gui(textfield, index=0)'
+    text: MyTestProject
+    replace: "true"
+  - action: imgui_assert_value
+    selector: 'gui(textfield, index=0)'
+    expected: MyTestProject
+  - action: imgui_click
+    selector: 'gui(button, text="Generate")'
+  - action: imgui_assert_text
+    selector: 'gui(label, text="Status: Generated: MyTestProject, Quality=Low, Scale=1.00, DoubleClicks=0")'
+    text: "Status: Generated: MyTestProject, Quality=Low, Scale=1.00, DoubleClicks=0"
+  - action: imgui_click
+    selector: 'gui(button, text="Reset")'
+  - action: imgui_assert_text
+    selector: 'gui(label, text="Status: Reset")'
+    text: "Status: Reset"

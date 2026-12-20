@@ -1,0 +1,23 @@
+﻿{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "parametersSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "parameterDefaults": {},
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "group-shot",
+      "stepId": "upilot.wait_seconds",
+      "arguments": {
+        "seconds": 0.5
+      },
+      "fastcapturetarget": "sceneView",
+      "timeoutMs": 30000,
+      "cleanupTimeoutMs": 10000
+    }
+  ]
+}

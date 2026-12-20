@@ -1,0 +1,25 @@
+﻿{
+    "name": "UPilot.RuntimeUI.PlayMode.Tests",
+    "rootNamespace": "CodingRiver.UPilot.Tests",
+    "references": [
+        "UPilot.TestFixtures",
+        "UPilot.TargetHighlight.Editor",
+        "UPilot.RuntimeUI.Acceptance.Fixtures",
+        "UPilot.Outputs",
+        "UPilot.Editor",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.UPilotIntegration.Editor",
+        "UPilot.Flow.Steps.Editor",
+        "UPilot.Flow.Tools.Editor",
+        "UPilot.FastCapture.Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR",
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

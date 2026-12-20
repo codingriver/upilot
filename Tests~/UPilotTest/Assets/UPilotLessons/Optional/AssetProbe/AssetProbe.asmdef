@@ -1,0 +1,1 @@
+{"name": "UPilotLessons.AssetProbe", "includePlatforms": ["Editor"], "references": ["Codingriver.AssetProbe.Editor", "Unity.ugui"], "defineConstraints": []}

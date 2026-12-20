@@ -1,0 +1,16 @@
+{
+  "name": "UPilot.MemoryExplorer.UnityLegacy.Editor",
+  "references": [
+    "UPilot.Diagnostics.Editor",
+    "UPilot.MemoryExplorer.Core",
+    "UPilot.MemoryExplorer.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "!UPILOT_DISABLE_MEMORY_EXPLORER",
+    "UNITY_2022_3_OR_NEWER"
+  ]
+}

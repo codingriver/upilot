@@ -1,0 +1,238 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "ready",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "tab-checkout"
+          ]
+        },
+        "condition": "interactable",
+        "expected": true
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "click-tab-checkout",
+      "stepId": "upilot.runtime_ui_click",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "tab-checkout"
+          ]
+        }
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "selected",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "page"
+          ]
+        },
+        "condition": "text",
+        "expected": "checkout"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "baseline",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "result"
+          ]
+        },
+        "condition": "text",
+        "expected": "initial"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "locate-center",
+      "stepId": "upilot.runtime_ui_scroll_to",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "shop"
+          ]
+        },
+        "mode": "item",
+        "alignment": "center",
+        "itemTarget": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "shop",
+            "content",
+            "goods30"
+          ]
+        }
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "buy",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "shop",
+            "content",
+            "goods30"
+          ]
+        },
+        "condition": "interactable",
+        "expected": true
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "click-goods30",
+      "stepId": "upilot.runtime_ui_click",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "shop",
+            "content",
+            "goods30"
+          ]
+        }
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "bought",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "result"
+          ]
+        },
+        "condition": "text",
+        "expected": "goods30"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "drop",
+      "stepId": "upilot.runtime_ui_drag",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "item"
+          ]
+        },
+        "endTarget": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "slot"
+          ]
+        }
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "equipped",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "body",
+            "result"
+          ]
+        },
+        "condition": "text",
+        "expected": "equipped"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "exactly-once",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "ugui",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance",
+            "receipt"
+          ]
+        },
+        "condition": "text",
+        "expected": "drops=1 clicks="
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    }
+  ]
+}

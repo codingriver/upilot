@@ -1,0 +1,1523 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "UGUI",
+  "subtitle": "编辑器布局与运行时交互",
+  "budget": {
+    "totalMs": 7200000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "ugui/layout",
+      "subtitle": "精确路径与工厂输出两条绑定链",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "ugui/layout/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "Open",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "root",
+            "stepId": "upilot.ugui.resolve_targets",
+            "arguments": {
+              "hierarchyPaths": [
+                "Layout"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "sceneHandle": {
+                "output": {
+                  "nodeId": "open",
+                  "scope": "currentCase",
+                  "path": "/stringValue"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "middle",
+            "stepId": "upilot.ugui.resolve_targets",
+            "arguments": {
+              "hierarchyPaths": [
+                "Layout/B"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "sceneHandle": {
+                "output": {
+                  "nodeId": "open",
+                  "scope": "currentCase",
+                  "path": "/stringValue"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "all",
+            "stepId": "upilot.ugui.resolve_targets",
+            "arguments": {
+              "hierarchyPaths": [
+                "Layout/A",
+                "Layout/B",
+                "Layout/C"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "sceneHandle": {
+                "output": {
+                  "nodeId": "open",
+                  "scope": "currentCase",
+                  "path": "/stringValue"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "direct",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "CardIds",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "baseline",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": 10,
+              "y": 0,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "align",
+            "stepId": "upilot.ugui.preview",
+            "arguments": {
+              "operation": "align",
+              "axis": "y",
+              "edge": "min"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targets": {
+                "output": {
+                  "nodeId": "all",
+                  "scope": "currentCase",
+                  "path": "/targetIds"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "align-untouched",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": 10,
+              "y": 0,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "align-apply",
+            "stepId": "upilot.ugui.apply",
+            "arguments": {
+              "planId": "bound",
+              "token": "bound"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "planId": {
+                "output": {
+                  "nodeId": "align",
+                  "scope": "currentCase",
+                  "path": "/planId"
+                }
+              },
+              "token": {
+                "output": {
+                  "nodeId": "align",
+                  "scope": "currentCase",
+                  "path": "/token"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "align-result",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": 10,
+              "y": -20,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "distribute",
+            "stepId": "upilot.ugui.preview",
+            "arguments": {
+              "operation": "distribute",
+              "axis": "x",
+              "mode": "centers"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targets": {
+                "output": {
+                  "nodeId": "direct",
+                  "scope": "currentCase",
+                  "path": "/stringArrayValue"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "distribute-untouched",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": 10,
+              "y": -20,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "distribute-apply",
+            "stepId": "upilot.ugui.apply",
+            "arguments": {
+              "planId": "bound",
+              "token": "bound"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "planId": {
+                "output": {
+                  "nodeId": "distribute",
+                  "scope": "currentCase",
+                  "path": "/planId"
+                }
+              },
+              "token": {
+                "output": {
+                  "nodeId": "distribute",
+                  "scope": "currentCase",
+                  "path": "/token"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "distribute-result",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": -40,
+              "y": -20,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "move",
+            "stepId": "upilot.ugui.preview",
+            "arguments": {
+              "operation": "move",
+              "x": 10,
+              "y": 8
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targets": {
+                "output": {
+                  "nodeId": "all",
+                  "scope": "currentCase",
+                  "path": "/targetIds"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "move-untouched",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": -40,
+              "y": -20,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "move-apply",
+            "stepId": "upilot.ugui.apply",
+            "arguments": {
+              "planId": "bound",
+              "token": "bound"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "planId": {
+                "output": {
+                  "nodeId": "move",
+                  "scope": "currentCase",
+                  "path": "/planId"
+                }
+              },
+              "token": {
+                "output": {
+                  "nodeId": "move",
+                  "scope": "currentCase",
+                  "path": "/token"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "move-result",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": -30,
+              "y": -12,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "resize",
+            "stepId": "upilot.ugui.preview",
+            "arguments": {
+              "operation": "resize",
+              "mode": "explicit",
+              "axis": "both",
+              "width": 100,
+              "height": 50
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targets": {
+                "output": {
+                  "nodeId": "direct",
+                  "scope": "currentCase",
+                  "path": "/stringArrayValue"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "resize-untouched",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": -30,
+              "y": -12,
+              "width": 80,
+              "height": 40
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "resize-apply",
+            "stepId": "upilot.ugui.apply",
+            "arguments": {
+              "planId": "bound",
+              "token": "bound"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "planId": {
+                "output": {
+                  "nodeId": "resize",
+                  "scope": "currentCase",
+                  "path": "/planId"
+                }
+              },
+              "token": {
+                "output": {
+                  "nodeId": "resize",
+                  "scope": "currentCase",
+                  "path": "/token"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "resize-result",
+            "stepId": "upilot.ugui.assert_rect",
+            "arguments": {
+              "targetId": "bound",
+              "spaceId": "bound",
+              "x": -40,
+              "y": -17,
+              "width": 100,
+              "height": 50
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "targetId": {
+                "output": {
+                  "nodeId": "middle",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              },
+              "spaceId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "png",
+            "stepId": "upilot.ugui.capture",
+            "arguments": {
+              "rootId": "bound",
+              "pixelWidth": 640,
+              "pixelHeight": 360
+            },
+            "timeoutMs": 60000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "rootId": {
+                "output": {
+                  "nodeId": "root",
+                  "scope": "currentCase",
+                  "path": "/targetId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verified",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "expected": {
+                "literal": true
+              },
+              "actual": {
+                "output": {
+                  "nodeId": "png",
+                  "scope": "currentCase",
+                  "path": "/resourcesReleased"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "ugui/layout/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "close",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "Close",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "ambiguous",
+      "subtitle": "拒绝歧义路径",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "ambiguous/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ambiguous/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "OpenAmbiguous",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ambiguous/resolve",
+            "stepId": "upilot.ugui.resolve_targets",
+            "arguments": {
+              "hierarchyPaths": [
+                "Layout/A",
+                "Layout/B"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "sceneHandle": {
+                "output": {
+                  "nodeId": "ambiguous/open",
+                  "scope": "currentCase",
+                  "path": "/stringValue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "ambiguous/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ambiguous/close",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "Close",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "STEP_TARGET_AMBIGUOUS"
+      ]
+    },
+    {
+      "caseId": "missing",
+      "subtitle": "拒绝缺失路径",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "missing/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "missing/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "Open",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "missing/resolve",
+            "stepId": "upilot.ugui.resolve_targets",
+            "arguments": {
+              "hierarchyPaths": [
+                "Layout/A",
+                "Layout/Unknown"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "sceneHandle": {
+                "output": {
+                  "nodeId": "missing/open",
+                  "scope": "currentCase",
+                  "path": "/stringValue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "missing/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "missing/close",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiLayoutSession",
+              "methodName": "Close",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "STEP_OBJECT_NOT_FOUND"
+      ]
+    },
+    {
+      "caseId": "ugui/runtime",
+      "subtitle": "UGUI 运行时完整交互",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "ugui/runtime/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/launch",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "pages-ugui"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/states",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/states.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/click",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/click.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/input",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/input.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/fast-input",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/fast-input.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/focus",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/focus.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/values",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/values.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/swipe",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/swipe.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/wheel",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/wheel.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/horizontal",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/horizontal.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/position",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/position.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/viewport",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/viewport.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/drag",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/drag.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/hold",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/hold.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/double",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/double.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/checkout",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/checkout.stepgroup.json"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "gestures-camera"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/source-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "item"
+                ]
+              },
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/target-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "slot"
+                ]
+              },
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/drag",
+            "stepId": "upilot.runtime_ui_drag",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "item"
+                ]
+              },
+              "endTarget": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "slot"
+                ]
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/camera/drop-readback",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "result"
+                ]
+              },
+              "condition": "text",
+              "expected": "equipped"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "gestures-world"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/source-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "item"
+                ]
+              },
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/target-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "slot"
+                ]
+              },
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/drag",
+            "stepId": "upilot.runtime_ui_drag",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "item"
+                ]
+              },
+              "endTarget": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "slot"
+                ]
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/world/drop-readback",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "result"
+                ]
+              },
+              "condition": "text",
+              "expected": "equipped"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "ugui/runtime/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/runtime/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "caseTimeoutMs": 1200000,
+      "finallyTimeoutMs": 240000
+    },
+    {
+      "caseId": "tmp/tmp",
+      "subtitle": "TMP 输入与保存",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "tmp/tmp/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/launch",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "tmp"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/tmp",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/tmp.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/tmp-focus",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/tmp-focus.stepgroup.json"
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "tmp/tmp/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tmp/tmp/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "caseTimeoutMs": 1200000,
+      "finallyTimeoutMs": 240000
+    },
+    {
+      "caseId": "ugui/negative",
+      "subtitle": "UGUI 无效果点击反例",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "ugui/negative/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/launch",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "pages-ugui"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UGUI/wrong-value",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UGUI/wrong-value.stepgroup.json"
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "ugui/negative/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ugui/negative/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "caseTimeoutMs": 1200000,
+      "finallyTimeoutMs": 240000,
+      "expectedErrorCodes": [
+        "RUNTIME_UI_ASSERT_FAILED"
+      ]
+    }
+  ],
+  "suite": {
+    "group": "UGUI",
+    "items": [
+      {
+        "selectionId": "ugui/layout/default",
+        "caseId": "ugui/layout",
+        "subtitle": "精确路径与工厂输出两条绑定链",
+        "tier": 1000,
+        "inputs": {}
+      },
+      {
+        "selectionId": "ambiguous/default",
+        "caseId": "ambiguous",
+        "subtitle": "拒绝歧义路径",
+        "tier": 1,
+        "inputs": {}
+      },
+      {
+        "selectionId": "missing/default",
+        "caseId": "missing",
+        "subtitle": "拒绝缺失路径",
+        "tier": 1,
+        "inputs": {}
+      },
+      {
+        "selectionId": "ugui/runtime/default",
+        "caseId": "ugui/runtime",
+        "subtitle": "UGUI 运行时完整交互",
+        "tier": 1000,
+        "inputs": {}
+      },
+      {
+        "selectionId": "tmp/tmp/default",
+        "caseId": "tmp/tmp",
+        "subtitle": "TMP 输入与保存",
+        "tier": 1,
+        "inputs": {}
+      },
+      {
+        "selectionId": "ugui/negative/default",
+        "caseId": "ugui/negative",
+        "subtitle": "UGUI 无效果点击反例",
+        "tier": 1,
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+    "name": "UPilot.Flow.InputSystem.TestFramework.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Providers.InputSystem",
+    "references": [
+        "UPilot.Flow.Editor",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Core",
+        "UPilot.Flow.UIToolkit.Selectors.Editor",
+        "Unity.Collections",
+        "UPilot.Flow.UIToolkit.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UPILOT_FLOW_INPUT_SYSTEM",
+        "UPILOT_FLOW_HAS_TEST_FRAMEWORK",
+        "UPILOT_FLOW_INPUT_SYSTEM_1_19"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "",
+            "define": "UPILOT_FLOW_HAS_TEST_FRAMEWORK"
+        },
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "[1.19.0,1.20.0)",
+            "define": "UPILOT_FLOW_INPUT_SYSTEM_1_19"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,27 @@
+schemaVersion: 2
+name: "02-data-driven-csv"
+subtitle: "CSV 数据驱动登录"
+fixture:
+  host_window:
+    type: CodingRiver.UPilot.Flow.Examples.UPilotEditorAutomationToolkitWindow
+    reopen_if_open: false
+data:
+  from_csv: users.csv
+steps:
+  - action: click
+    selector: "#fixture-form"
+  - name: Fill username {{ username }}
+    action: type_text_fast
+    selector: "#username-input"
+    value: "{{ username }}"
+  - name: Fill password
+    action: type_text_fast
+    selector: "#password-input"
+    value: "{{ password }}"
+  - name: Click login
+    action: click
+    selector: "#login-button"
+  - name: Assert welcome
+    action: assert_text_contains
+    selector: "#status-label"
+    expected: "{{ expected }}"

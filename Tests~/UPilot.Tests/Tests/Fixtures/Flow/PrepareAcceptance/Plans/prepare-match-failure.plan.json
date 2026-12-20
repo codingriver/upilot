@@ -1,0 +1,71 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Prepare match failure enters Finally",
+  "budget": {
+    "totalMs": 5000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "fault",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "fault/normal",
+        "children": [
+          {
+            "kind": "Sequence",
+            "nodeId": "fault/prepare",
+            "children": [
+              {
+                "kind": "Action",
+                "nodeId": "fault/check",
+                "stepId": "acceptance.prepare.record",
+                "arguments": {
+                  "label": "never",
+                  "matchThrows": true
+                },
+                "cleanupTimeoutMs": 1000,
+                "prepare": "check",
+                "onMatchStartAt": "$end"
+              }
+            ]
+          },
+          {
+            "kind": "Action",
+            "nodeId": "fault/unreachable",
+            "stepId": "acceptance.prepare.record",
+            "arguments": {
+              "label": "bad"
+            },
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "fault/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "fault/assert-finally",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": ""
+            },
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_PREPARE_MATCH_FAILED"
+      ]
+    }
+  ],
+  "selection": [
+    {
+      "selectionId": "fault",
+      "caseId": "fault",
+      "inputs": {}
+    }
+  ]
+}

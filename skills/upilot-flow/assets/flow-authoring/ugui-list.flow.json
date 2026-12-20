@@ -1,0 +1,221 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "ugui-list",
+  "subtitle": "uGUI 列表滑动和定位",
+  "budget": {
+    "totalMs": 2400000
+  },
+  "continueOnCaseFailure": true,
+  "caseDefinitions": [
+    {
+      "caseId": "ugui/shop",
+      "subtitle": "商城滑动和定位",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "shop/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "shop/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/swipe",
+            "stepId": "upilot.runtime_ui_swipe",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              },
+              "direction": "up"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/settle",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              },
+              "condition": "scrollSettled"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/moved",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              },
+              "condition": "verticalNormalizedPosition",
+              "op": "lt",
+              "expected": 0.999
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/wheel",
+            "stepId": "upilot.runtime_ui_scroll",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              },
+              "deltaY": -2,
+              "repeat": 2
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/top",
+            "stepId": "upilot.runtime_ui_scroll_to",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              },
+              "mode": "normalized",
+              "vertical": 1
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/locate",
+            "stepId": "upilot.runtime_ui_scroll_to",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              },
+              "mode": "item",
+              "itemTarget": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList",
+                  "Content",
+                  "Goods30"
+                ]
+              },
+              "alignment": "center"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/visible",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList",
+                  "Content",
+                  "Goods30"
+                ]
+              },
+              "condition": "fullyInViewport",
+              "scrollTarget": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList"
+                ]
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "shop/ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "ugui",
+              "target": {
+                "scenePath": "Assets/Scenes/Shop.unity",
+                "hierarchy": [
+                  "Canvas",
+                  "ShopList",
+                  "Content",
+                  "Goods30"
+                ]
+              },
+              "condition": "interactable"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "shop/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "shop/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": [
+    {
+      "selectionId": "ugui/shop/default",
+      "caseId": "ugui/shop",
+      "subtitle": "商城滑动和定位",
+      "inputs": {}
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "UPilot.RuntimeUI.TMP.Editor",
+  "rootNamespace": "CodingRiver.UPilot",
+  "references": ["UPilot.Editor", "UPilot.RuntimeUI.UGUI.Editor", "Unity.ugui", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["UPILOT_RUNTIME_TMP"],
+  "versionDefines": [
+    {"name":"com.unity.textmeshpro","expression":"1.0.0","define":"UPILOT_RUNTIME_TMP"},
+    {"name":"com.unity.ugui","expression":"2.0.0","define":"UPILOT_RUNTIME_TMP"}
+  ]
+}

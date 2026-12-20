@@ -1,0 +1,75 @@
+{
+  "subtitle": "普通阶段用例超时",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "normal-boundaries",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "普通阶段用例超时",
+      "caseId": "case-timeout",
+      "expectedErrorCodes": ["FLOW_CASE_TIMEOUT"],
+      "caseTimeoutMs": 1400,
+      "finallyTimeoutMs": 6000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "case-timeout/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "case-timeout/wait",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 10
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          },
+          {
+            "kind": "Action",
+            "nodeId": "case-timeout/forbidden",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "case-timeout/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "case-timeout/finally-pass",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.3
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "普通阶段用例超时",
+        "caseId": "case-timeout",
+        "selectionId": "case-timeout",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UPilot Server Development"
+  short_description: "开发和维护 UPilot Python MCP Server，验证握手、任务生命周期及落盘边界"
+  default_prompt: "使用 $upilot-server-development 定位 UPilot Server 端的实现，完成本次开发或维护并进行对应的定向验证。"

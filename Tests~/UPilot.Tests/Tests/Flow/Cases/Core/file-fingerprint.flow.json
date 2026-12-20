@@ -1,0 +1,1229 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "File fingerprints / 文件字节证据",
+  "budget": {
+    "totalMs": 3000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "known",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "known-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "known-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "known-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "abc.txt",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "known-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "known-exists",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "known-file",
+                  "scope": "currentCase",
+                  "path": "/exists"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "exists"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "known-size",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "known-file",
+                  "scope": "currentCase",
+                  "path": "/size"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "size"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "known-sha256",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "known-file",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "sha256"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "known-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "known-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "exists": true,
+        "size": 3,
+        "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      }
+    },
+    {
+      "caseId": "same-size",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "same-size-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "same-size-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "same-size-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "other.txt",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "same-size-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "same-size-exists",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "same-size-file",
+                  "scope": "currentCase",
+                  "path": "/exists"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "exists"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "same-size-size",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "same-size-file",
+                  "scope": "currentCase",
+                  "path": "/size"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "size"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "same-size-sha256",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "same-size-file",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "sha256"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "same-size-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "same-size-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "exists": true,
+        "size": 3,
+        "sha256": "a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9"
+      }
+    },
+    {
+      "caseId": "empty",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "empty-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "empty-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "empty-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "empty.txt",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "empty-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "empty-exists",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "empty-file",
+                  "scope": "currentCase",
+                  "path": "/exists"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "exists"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "empty-size",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "empty-file",
+                  "scope": "currentCase",
+                  "path": "/size"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "size"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "empty-sha256",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "empty-file",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "sha256"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "empty-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "empty-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "exists": true,
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "caseId": "bom-crlf",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "bom-crlf-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "bom-crlf-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "bom-crlf-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "bom.csv",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "bom-crlf-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "bom-crlf-exists",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "bom-crlf-file",
+                  "scope": "currentCase",
+                  "path": "/exists"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "exists"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "bom-crlf-size",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "bom-crlf-file",
+                  "scope": "currentCase",
+                  "path": "/size"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "size"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "bom-crlf-sha256",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "bom-crlf-file",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "sha256"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "bom-crlf-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "bom-crlf-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "exists": true,
+        "size": 13,
+        "sha256": "b0b3c1fe0e0f73b8948190422c15bace15f5ad5e24bdd3b1017819f8f1e8b789"
+      }
+    },
+    {
+      "caseId": "lf",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "lf-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "lf-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "lf-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "lf.csv",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "lf-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "lf-exists",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "lf-file",
+                  "scope": "currentCase",
+                  "path": "/exists"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "exists"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "lf-size",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "lf-file",
+                  "scope": "currentCase",
+                  "path": "/size"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "size"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "lf-sha256",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "lf-file",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "sha256"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "lf-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "lf-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "exists": true,
+        "size": 8,
+        "sha256": "fb7d9248934ca9e856ccab5151226a61e2a36a61b049d8b9a08a829d7e6fb885"
+      }
+    },
+    {
+      "caseId": "missing",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "missing-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "missing-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "missing-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "gone.json",
+              "allowMissing": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "missing-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "missing-exists",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "missing-file",
+                  "scope": "currentCase",
+                  "path": "/exists"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "exists"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "missing-size",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "missing-file",
+                  "scope": "currentCase",
+                  "path": "/size"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "size"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "missing-sha256",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "missing-file",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "sha256"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "missing-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "missing-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "exists": false,
+        "size": -1,
+        "sha256": ""
+      }
+    },
+    {
+      "caseId": "undeclared",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "undeclared-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "undeclared-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "undeclared-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "no.txt",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "undeclared-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "undeclared-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "undeclared-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_UNDECLARED"
+      ]
+    },
+    {
+      "caseId": "required-missing",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "required-missing-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "required-missing-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "abc.txt",
+                  "content": "abc"
+                },
+                {
+                  "path": "other.txt",
+                  "content": "abd"
+                },
+                {
+                  "path": "empty.txt",
+                  "content": ""
+                },
+                {
+                  "path": "bom.csv",
+                  "content": "﻿A,B\r\n1,2\r\n"
+                },
+                {
+                  "path": "lf.csv",
+                  "content": "A,B\n1,2\n"
+                }
+              ],
+              "ownedPaths": [
+                "gone.json"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "required-missing-file",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "gone.json",
+              "allowMissing": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "required-missing-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "required-missing-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "required-missing-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_READ_FAILED"
+      ]
+    }
+  ],
+  "suite": {
+    "group": "Flow Editor",
+    "items": [
+      {
+        "selectionId": "known",
+        "caseId": "known",
+        "inputs": {}
+      },
+      {
+        "selectionId": "same-size",
+        "caseId": "same-size",
+        "inputs": {}
+      },
+      {
+        "selectionId": "empty",
+        "caseId": "empty",
+        "inputs": {}
+      },
+      {
+        "selectionId": "bom-crlf",
+        "caseId": "bom-crlf",
+        "inputs": {}
+      },
+      {
+        "selectionId": "lf",
+        "caseId": "lf",
+        "inputs": {}
+      },
+      {
+        "selectionId": "missing",
+        "caseId": "missing",
+        "inputs": {}
+      },
+      {
+        "selectionId": "undeclared",
+        "caseId": "undeclared",
+        "inputs": {}
+      },
+      {
+        "selectionId": "required-missing",
+        "caseId": "required-missing",
+        "inputs": {}
+      }
+    ]
+  }
+}

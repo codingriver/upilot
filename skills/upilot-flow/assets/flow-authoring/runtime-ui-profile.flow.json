@@ -1,0 +1,200 @@
+{
+  "subtitle": "运行时用户资料保存",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Runtime UI profile save",
+  "budget": {
+    "totalMs": 900000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "运行时用户资料保存",
+      "caseId": "profile/save-display-name",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "enter-play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "input-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "display-name",
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "initial-result",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "saved-name",
+              "condition": "text",
+              "expected": ""
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "replace-name",
+            "stepId": "upilot.runtime_ui_input",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "display-name",
+              "text": "River",
+              "mode": "replace"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "append-name",
+            "stepId": "upilot.runtime_ui_input",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "display-name",
+              "text": " Pilot",
+              "mode": "append"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-field",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "display-name",
+              "condition": "value",
+              "expected": "River Pilot"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "save-profile",
+            "stepId": "upilot.runtime_ui_click",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "save-profile"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-saved-display",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Assets/Scenes/Profile.unity",
+                "hierarchy": [
+                  "ProfileUI"
+                ]
+              },
+              "elementName": "saved-name",
+              "condition": "text",
+              "expected": "River Pilot"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "return-edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          }
+        ]
+      }
+    }
+  ],
+  "suite": [
+    {
+      "subtitle": "运行时用户资料保存",
+      "selectionId": "profile/default",
+      "caseId": "profile/save-display-name",
+      "inputs": {}
+    }
+  ]
+}

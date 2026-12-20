@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "mcp": {
+    "httpHost": "127.0.0.1",
+    "httpPort": 8011,
+    "wsHost": "127.0.0.1",
+    "wsPort": 8765
+  },
+  "cache": {
+    "contextStaleMs": 600000
+  },
+  "features": {
+    "flow": {
+      "providers": {
+        "uitkNative": {
+          "requested": true
+        },
+        "inputSystem": {
+          "requested": true
+        }
+      },
+      "runner": {
+        "scanJsonYaml": true,
+        "scanCSharp": true
+      }
+    }
+  },
+  "runtime": {
+    "mode": "python"
+  },
+  "safety": {
+    "writeAccessApproved": true,
+    "writeAccessApprovedAtUtc": "2026-12-13T07:53:12.9146732Z"
+  },
+  "agents": {
+    "selectionInitialized": true,
+    "enabledClients": [
+      "opencode"
+    ]
+  }
+}

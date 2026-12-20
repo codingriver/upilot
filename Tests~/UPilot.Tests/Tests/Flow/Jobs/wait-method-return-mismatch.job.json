@@ -1,0 +1,147 @@
+{
+  "displayName": "wait-method-return-mismatch",
+  "consoleCapture": {
+    "enabled": false
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Imported FlowCase",
+    "budget": {
+      "totalMs": 490000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "capture",
+              "stepId": "upilot.console_capture_start",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prepare",
+              "stepId": "acceptance.wait_method_prepare",
+              "arguments": "17643e291687b3ef99a91240c61c206e",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "echo",
+              "stepId": "upilot.method_call",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.UPilotWaitMethodAcceptance",
+                "methodName": "Echo",
+                "parameterTypeNames": [
+                  "System.String",
+                  "System.Int32",
+                  "System.String"
+                ],
+                "parameters": [
+                  "17643e291687b3ef99a91240c61c206e",
+                  17,
+                  "edit"
+                ],
+                "expected": "intentionally-wrong"
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "return-edit",
+              "stepId": "upilot.enter_edit_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleanup",
+              "stepId": "acceptance.wait_method_cleanup",
+              "arguments": "17643e291687b3ef99a91240c61c206e",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "case/row",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[case]/row[row]"
+      },
+      "case0/capture": {
+        "sourcePath": "case[case]/row[row]/steps[capture]"
+      },
+      "case0/prepare": {
+        "sourcePath": "case[case]/row[row]/steps[prepare]"
+      },
+      "case0/echo": {
+        "sourcePath": "case[case]/row[row]/steps[echo]"
+      },
+      "case0/return-edit": {
+        "sourcePath": "case[case]/row[row]/steps[return-edit]"
+      },
+      "case0/cleanup": {
+        "sourcePath": "case[case]/row[row]/steps[cleanup]"
+      }
+    }
+  }
+}

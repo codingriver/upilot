@@ -1,0 +1,93 @@
+{
+  "subtitle": "存储唤醒与模式切换边界",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow storage wake mode transition",
+  "budget": {
+    "totalMs": 1200000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "存储唤醒与模式切换边界",
+      "caseId": "mode-cycle",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "mode-cycle/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/enter-play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/after-reload",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "mode-cycle/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/return-edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "执行控制",
+    "items": [
+      {
+        "subtitle": "第 1 次模式切换",
+        "selectionId": "mode-cycle/one",
+        "tier": 1,
+        "caseId": "mode-cycle",
+        "inputs": {}
+      },
+      {
+        "subtitle": "第 2 次模式切换",
+        "selectionId": "mode-cycle/two",
+        "tier": 1,
+        "caseId": "mode-cycle",
+        "inputs": {}
+      }
+    ]
+  }
+}

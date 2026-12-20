@@ -1,0 +1,9 @@
+{
+  "name": "UPilot.FastCapture.Editor",
+  "rootNamespace": "CodingRiver.UPilot",
+  "references": ["UPilot.Diagnostics.Editor"],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}

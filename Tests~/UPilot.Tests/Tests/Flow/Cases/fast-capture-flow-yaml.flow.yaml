@@ -1,0 +1,39 @@
+﻿format: upilot.flow
+schemaVersion: 2
+name: FastCapture native YAML and StepGroup
+budget:
+  totalMs: 600000
+caseDefinitions:
+  - caseId: yaml-group
+    normal:
+      kind: Sequence
+      nodeId: yaml-group/normal
+      children:
+        - kind: StepGroup
+          nodeId: yaml-group/group
+          path: Packages/io.github.codingriver.upilot.tests/Tests/Flow/Cases/FastCaptureOptional.stepgroup.json
+          arguments: {}
+        - kind: Action
+          nodeId: yaml-group/direct
+          stepId: upilot.wait_seconds
+          arguments:
+            seconds: 0.5
+          fastcapturetarget: sceneView
+          timeoutMs: 30000
+          cleanupTimeoutMs: 10000
+        - kind: Action
+          nodeId: yaml-group/drain
+          stepId: upilot.wait_seconds
+          arguments:
+            seconds: 0.5
+          timeoutMs: 30000
+          cleanupTimeoutMs: 10000
+    finally:
+      kind: Sequence
+      nodeId: yaml-group/finally
+      children: []
+suite:
+  items:
+    - selectionId: yaml-group/default
+      caseId: yaml-group
+      inputs: {}

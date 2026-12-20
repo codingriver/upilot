@@ -1,0 +1,26 @@
+{
+    "name": "UPilot.Flow.Examples",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Examples",
+    "references": [
+        "UPilot.Editor",
+        "UPilot.Flow.UPilotIntegration.Editor",
+        "UPilot.Flow.Yaml",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.UIToolkit.Editor",
+        "UPilot.Flow.UIToolkit.Selectors.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_6000_3_OR_NEWER"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

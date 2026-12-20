@@ -1,0 +1,946 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "IMGUI-Editor",
+  "subtitle": "IMGUI 编辑器能力回归",
+  "budget": {
+    "totalMs": 2100000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "save",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "save/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "prepare",
+            "stepId": "acceptance.editor_automation_prepare",
+            "arguments": "imgui",
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "open",
+            "stepId": "upilot.editor_menu_execute",
+            "arguments": {
+              "menuPath": "UPilot/开发工具/验收/Editor Automation/IMGUI"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "window",
+            "stepId": "upilot.editor_wait",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "",
+              "condition": "windowExists"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "ready",
+            "stepId": "upilot.editor_wait",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "input",
+              "condition": "interactable"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "replace",
+            "stepId": "upilot.editor_input",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "input",
+              "text": "draft",
+              "mode": "replace"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "append",
+            "stepId": "upilot.editor_input",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "input",
+              "text": "-saved",
+              "mode": "append"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "input-value",
+            "stepId": "upilot.editor_assert",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "input",
+              "condition": "value",
+              "expected": "draft-saved"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "save",
+            "stepId": "upilot.editor_click",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "save"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "saved",
+            "stepId": "upilot.editor_wait",
+            "arguments": {
+              "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow",
+              "windowTitle": "UPilot Editor Steps IMGUI",
+              "elementName": "saved",
+              "condition": "text",
+              "expected": "draft-saved"
+            },
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "business",
+            "stepId": "acceptance.editor_automation_assert_saved",
+            "arguments": "imgui",
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "save/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "restore",
+            "stepId": "acceptance.editor_automation_cleanup",
+            "arguments": "imgui",
+            "cleanupTimeoutMs": 5000,
+            "allowSkipped": false,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "gizmos": {
+              "scene": false,
+              "game": false
+            }
+          }
+        ]
+      },
+      "subtitle": "通用表单保存"
+    },
+    {
+      "caseId": "form",
+      "subtitle": "原生表单和下拉选择",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "form/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "form/prepare-demo",
+            "stepId": "acceptance.imgui_prepare_demo",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "wait-form",
+            "stepId": "upilot.flow.ui.imgui_wait",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_wait",
+              "displayName": "imgui_wait",
+              "parameters": {
+                "selector": "gui(label, text=\"Status: Ready\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "generate-visible",
+            "stepId": "upilot.flow.ui.imgui_assert_visible",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_visible",
+              "displayName": "imgui_assert_visible",
+              "parameters": {
+                "selector": "gui(button, text=\"Generate\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "type-project",
+            "stepId": "upilot.flow.ui.imgui_type",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_type",
+              "displayName": "imgui_type",
+              "parameters": {
+                "selector": "gui(textfield, index=0)",
+                "text": "Flow",
+                "replace": "true"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-project",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(textfield, index=0)",
+                "expected": "Flow"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-project",
+            "stepId": "upilot.flow.ui.imgui_read_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_read_value",
+              "displayName": "imgui_read_value",
+              "parameters": {
+                "selector": "gui(textfield, index=0)"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-project-output",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "expected": {
+                "literal": "Flow"
+              },
+              "actual": {
+                "output": {
+                  "nodeId": "read-project",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "toggle-feature",
+            "stepId": "upilot.flow.ui.imgui_click",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_click",
+              "displayName": "imgui_click",
+              "parameters": {
+                "selector": "gui(toggle, index=0)"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-toggle",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(toggle, index=0)",
+                "expected": "true"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-slider",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(slider, index=0)",
+                "expected": "1"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "type-notes",
+            "stepId": "upilot.flow.ui.imgui_type",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_type",
+              "displayName": "imgui_type",
+              "parameters": {
+                "selector": "gui(textarea, index=0)",
+                "text": "Notes",
+                "replace": "true"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-notes",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(textarea, index=0)",
+                "expected": "Notes"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "select-medium",
+            "stepId": "upilot.flow.ui.imgui_select_option",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_select_option",
+              "displayName": "imgui_select_option",
+              "parameters": {
+                "selector": "gui(dropdown, index=0)",
+                "option": "Medium"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-popup-index",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(dropdown, text=\"Medium\")",
+                "expected": "1"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "generate",
+            "stepId": "upilot.flow.ui.imgui_click",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_click",
+              "displayName": "imgui_click",
+              "parameters": {
+                "selector": "gui(button, text=\"Generate\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-status",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Status: Generated: Flow, Quality=Medium, Scale=1.00, DoubleClicks=0\")",
+                "text": "Status: Generated: Flow, Quality=Medium, Scale=1.00, DoubleClicks=0"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "bind-popup-field",
+            "stepId": "upilot.flow.ui.imgui_select_option",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_select_option",
+              "displayName": "imgui_select_option",
+              "parameters": {
+                "selector": "gui(dropdown, index=0)",
+                "field_name": "_qualityIndex",
+                "index": "2"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-popup-field",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(dropdown, text=\"High\")",
+                "expected": "2"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reset",
+            "stepId": "upilot.flow.ui.imgui_click",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_click",
+              "displayName": "imgui_click",
+              "parameters": {
+                "selector": "gui(button, text=\"Reset\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-reset",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Status: Reset\")",
+                "text": "Status: Reset"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "form/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "pointer",
+      "subtitle": "指针和滚动",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "pointer/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "pointer/prepare-demo",
+            "stepId": "acceptance.imgui_prepare_demo",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "hover",
+            "stepId": "upilot.flow.ui.imgui_hover",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_hover",
+              "displayName": "imgui_hover",
+              "parameters": {
+                "selector": "gui(button, text=\"Generate\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-hover-received",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Hover received\")",
+                "text": "Hover received"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "right-click",
+            "stepId": "upilot.flow.ui.imgui_right_click",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_right_click",
+              "displayName": "imgui_right_click",
+              "parameters": {
+                "selector": "gui(button, text=\"Generate\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-right-click-received",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Right click received\")",
+                "text": "Right click received"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "double-click",
+            "stepId": "upilot.flow.ui.imgui_double_click",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_double_click",
+              "displayName": "imgui_double_click",
+              "parameters": {
+                "selector": "gui(button, text=\"Generate\")"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-double-click",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Double click: 2 activations\")",
+                "text": "Double click: 2 activations"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scroll",
+            "stepId": "upilot.flow.ui.imgui_scroll",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_scroll",
+              "displayName": "imgui_scroll",
+              "parameters": {
+                "selector": "gui(label, text=\"Scroll probe\")",
+                "delta": "480"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-scroll-moved",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Scroll moved\")",
+                "text": "Scroll moved"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "pointer/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "keyboard",
+      "subtitle": "焦点和键盘",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "keyboard/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "keyboard/prepare-demo",
+            "stepId": "acceptance.imgui_prepare_demo",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "focus-project",
+            "stepId": "upilot.flow.ui.imgui_focus",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_focus",
+              "displayName": "imgui_focus",
+              "parameters": {
+                "selector": "gui(textfield, index=0)"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-focused-value",
+            "stepId": "upilot.flow.ui.imgui_assert_value",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_value",
+              "displayName": "imgui_assert_value",
+              "parameters": {
+                "selector": "gui(focused)",
+                "expected": ""
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "press-f2",
+            "stepId": "upilot.flow.ui.imgui_press_key",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_press_key",
+              "displayName": "imgui_press_key",
+              "parameters": {
+                "selector": "gui(textfield, index=0)",
+                "key": "F2"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-f2-received",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"F2 received\")",
+                "text": "F2 received"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "press-shift-f3",
+            "stepId": "upilot.flow.ui.imgui_press_key_combination",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_press_key_combination",
+              "displayName": "imgui_press_key_combination",
+              "parameters": {
+                "selector": "gui(textfield, index=0)",
+                "keys": "Shift+F3"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "check-shift+f3-received",
+            "stepId": "upilot.flow.ui.imgui_assert_text",
+            "arguments": {
+              "contract": "upilot.flow.ui-action/1",
+              "actionKey": "flow.ui.action/imgui_assert_text",
+              "displayName": "imgui_assert_text",
+              "parameters": {
+                "selector": "gui(label, text=\"Shift+F3 received\")",
+                "text": "Shift+F3 received"
+              }
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "keyboard/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "IMGUI",
+    "items": [
+      {
+        "selectionId": "save/default",
+        "caseId": "save",
+        "subtitle": "通用表单保存",
+        "tier": 1000,
+        "inputs": {}
+      },
+      {
+        "selectionId": "form/default",
+        "caseId": "form",
+        "subtitle": "原生表单和下拉选择",
+        "tier": 1000,
+        "inputs": {}
+      },
+      {
+        "selectionId": "pointer/default",
+        "caseId": "pointer",
+        "subtitle": "指针和滚动",
+        "tier": 1,
+        "inputs": {}
+      },
+      {
+        "selectionId": "keyboard/default",
+        "caseId": "keyboard",
+        "subtitle": "焦点和键盘",
+        "tier": 1,
+        "inputs": {}
+      }
+    ]
+  },
+  "fixtureGroups": [
+    {
+      "budget": {
+        "acquireMs": 30000,
+        "releaseMs": 30000
+      },
+      "contractVersion": 2,
+      "groupId": "imgui-demo",
+      "host": {
+        "acquisitionPolicy": "CreateOwned",
+        "closePolicy": "CloseOwned",
+        "kind": "EditorWindow",
+        "typeName": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationImguiWindow"
+      },
+      "lifecyclePolicy": {
+        "acquire": [
+          {
+            "arguments": {},
+            "key": "baseline",
+            "operation": "Prepare",
+            "resource": "Host"
+          },
+          {
+            "arguments": {},
+            "key": "create-host",
+            "operation": "Create",
+            "resource": "Host"
+          },
+          {
+            "arguments": {},
+            "key": "show-host",
+            "operation": "Show",
+            "resource": "Host"
+          },
+          {
+            "arguments": {},
+            "key": "create-session",
+            "operation": "Create",
+            "resource": "UiSession"
+          },
+          {
+            "arguments": {},
+            "key": "bind-session",
+            "operation": "Bind",
+            "resource": "UiSession"
+          },
+          {
+            "arguments": {},
+            "key": "observe-session",
+            "operation": "Observe",
+            "resource": "UiSession"
+          }
+        ],
+        "providerId": "unity.editor.ui-elements/1",
+        "release": [
+          {
+            "arguments": {},
+            "key": "detach-session",
+            "operation": "Detach",
+            "resource": "UiSession"
+          },
+          {
+            "arguments": {},
+            "key": "dispose-session",
+            "operation": "Dispose",
+            "resource": "UiSession"
+          },
+          {
+            "arguments": {},
+            "key": "close-owned-host",
+            "operation": "CloseOwned",
+            "resource": "Host"
+          }
+        ],
+        "version": 1
+      },
+      "selectionIds": [
+        "form/default",
+        "pointer/default",
+        "keyboard/default"
+      ],
+      "sharedStateDefaults": {},
+      "sharedStateSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "imgui_value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "uiSession": {
+        "providerId": "unity.ui-elements/1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "subtitle": "Finally 清理阶段超时",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "finally-cleanup",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Finally 清理阶段超时",
+      "caseId": "finally-cleanup",
+      "expectedErrorCodes": ["STEP_CLEANUP_TIMEOUT"],
+      "caseTimeoutMs": 20000,
+      "finallyTimeoutMs": 6000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "finally-cleanup/normal",
+        "children": []
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally-cleanup/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "finally-cleanup/wait",
+            "stepId": "acceptance.finally_cleanup_wait",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 700,
+            "pollIntervalMs": 20
+          },
+          {
+            "kind": "Action",
+            "nodeId": "finally-cleanup/forbidden",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "Finally 清理阶段超时",
+        "caseId": "finally-cleanup",
+        "selectionId": "finally-cleanup",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

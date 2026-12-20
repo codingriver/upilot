@@ -1,0 +1,7 @@
+{
+  "name": "UPilot.Rendering.Facts.Editor",
+  "rootNamespace": "CodingRiver.UPilot.Rendering",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

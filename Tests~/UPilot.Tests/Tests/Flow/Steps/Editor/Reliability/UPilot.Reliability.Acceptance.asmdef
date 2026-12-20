@@ -1,0 +1,7 @@
+{
+  "name": "UPilot.Reliability.Acceptance",
+  "references": ["UPilot.Editor", "UPilot.Execution.Core", "UPilot.Flow.Contracts", "UPilot.Flow.Core", "UPilot.Flow.Editor", "UPilot.Flow.Steps.Editor", "UPilot.Flow.UPilotIntegration.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false,
+  "defineConstraints": ["UPILOT"]
+}

@@ -1,0 +1,21 @@
+schema: upilot.flow.stepgroup
+schemaVersion: 1
+steps:
+  - kind: Action
+    nodeId: edit
+    stepId: upilot.enter_edit_mode
+    arguments: {}
+    prepare: true
+    onMatchStartAt: create
+    timeoutMs: 10000
+    cleanupTimeoutMs: 2000
+  - kind: Action
+    nodeId: create
+    stepId: upilot.workspace_create
+    arguments:
+      importAssets: false
+      files: [{path: readme.txt, content: "Flow daily smoke"}]
+    timeoutMs: 10000
+    cleanupTimeoutMs: 2000
+outputs:
+  workspaceId: {nodeId: create, scope: currentCase, path: /workspaceId}

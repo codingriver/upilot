@@ -1,0 +1,293 @@
+{
+  "subtitle": "编译中断后的连接恢复契约",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Connection recovery after planned compilation",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "各连接阶段被编译中断",
+      "caseId": "interrupted_stages",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "interrupted_stages/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "interrupted_stages/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "interrupted_stages"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "interrupted_stages/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "重复重载与后继连接",
+      "caseId": "reload_cycles",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "reload_cycles/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reload_cycles/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "reload_cycles"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "reload_cycles/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "已连接状态与显式停止",
+      "caseId": "connected_and_stop",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "connected_and_stop/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "connected_and_stop/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "connected_and_stop"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "connected_and_stop/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "原始期限与不可恢复失败",
+      "caseId": "deadline_and_failures",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "deadline_and_failures/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "deadline_and_failures/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "deadline_and_failures"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "deadline_and_failures/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "维护事务身份与动作回执",
+      "caseId": "transactions",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "transactions/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "transactions/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "transactions"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "transactions/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "本地编辑器事实",
+      "caseId": "local_facts",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "local_facts/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "local_facts/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "local_facts"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "local_facts/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "适配器回调与过期回执",
+      "caseId": "adapter_callbacks",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "adapter_callbacks/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "adapter_callbacks/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "adapter_callbacks"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "adapter_callbacks/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    },
+    {
+      "subtitle": "生命周期快照校验",
+      "caseId": "snapshot_validation",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "snapshot_validation/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "snapshot_validation/verify",
+            "stepId": "acceptance.connection_recovery_contract",
+            "arguments": {
+              "scenario": "snapshot_validation"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "snapshot_validation/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 40000,
+      "finallyTimeoutMs": 6000
+    }
+  ],
+  "suite": {
+    "group": "编译与维护",
+    "items": [
+      {
+        "subtitle": "各连接阶段被编译中断",
+        "selectionId": "connection/interrupted_stages",
+        "tier": 1000,
+        "caseId": "interrupted_stages",
+        "inputs": {}
+      },
+      {
+        "subtitle": "重复重载与后继连接",
+        "selectionId": "connection/reload_cycles",
+        "tier": 1000,
+        "caseId": "reload_cycles",
+        "inputs": {}
+      },
+      {
+        "subtitle": "已连接状态与显式停止",
+        "selectionId": "connection/connected_and_stop",
+        "tier": 1000,
+        "caseId": "connected_and_stop",
+        "inputs": {}
+      },
+      {
+        "subtitle": "原始期限与不可恢复失败",
+        "selectionId": "connection/deadline_and_failures",
+        "tier": 1000,
+        "caseId": "deadline_and_failures",
+        "inputs": {}
+      },
+      {
+        "subtitle": "维护事务身份与动作回执",
+        "selectionId": "connection/transactions",
+        "tier": 1000,
+        "caseId": "transactions",
+        "inputs": {}
+      },
+      {
+        "subtitle": "本地编辑器事实",
+        "selectionId": "connection/local_facts",
+        "tier": 1000,
+        "caseId": "local_facts",
+        "inputs": {}
+      },
+      {
+        "subtitle": "适配器回调与过期回执",
+        "selectionId": "connection/adapter_callbacks",
+        "tier": 1000,
+        "caseId": "adapter_callbacks",
+        "inputs": {}
+      },
+      {
+        "subtitle": "生命周期快照校验",
+        "selectionId": "connection/snapshot_validation",
+        "tier": 1000,
+        "caseId": "snapshot_validation",
+        "inputs": {}
+      }
+    ]
+  }
+}

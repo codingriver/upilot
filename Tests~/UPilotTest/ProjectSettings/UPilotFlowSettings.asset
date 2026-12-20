@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 53
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95a892471010ad942a8362ebbee9aba4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIFlow::codingriver.upilot.UIFlow.UIFlowProjectSettings
+  _runtimeTimeouts:
+    recoveryMs: 60000
+    historyReadMs: 60000
+    stopReleaseMs: 10000
+    caseDispatchMs: 60000
+    consoleReadMs: 30000
+    snapshotWaitMs: 3000
+    snapshotCancelMs: 2000
+    operationMs: 300000
+  _specialStepTimeouts: []
+  _defaultStringLength: 1024
+  _defaultArrayItems: 32
+  _inputJsonMaxLength: 16384
+  _inputJsonMaxDepth: 16
+  _alwaysEnableVerboseLog: 0
+  _logLevelConfigured: 1
+  _logLevel: 1
+  _preStepDelayMs: 0
+  _finallyTimeoutMs: 120000
+  _stepTimeoutMs: 60000
+  _cleanupTimeoutMs: 10000
+  _automaticCaseTimeout: 1
+  _caseTimeoutMs: 300000
+  _modeTimeoutMs: 180000
+  _reportTimeoutMs: 5000
+  _fixtureAcquireMs: 30000
+  _fixtureReleaseMs: 30000
+  _failurePauseTimeoutMs: 30000
+  _failurePauseManual: 0
+  _caseRootDirectory: Packages/io.github.codingriver.upilot.tests
+  _requireOfficialHostByDefault: 0
+  _requireOfficialPointerDriverByDefault: 0
+  _requireInputSystemKeyboardDriverByDefault: 0
+  _runnerContinueOnCaseFailure: 1
+  _runnerContinueOnStepFailure: 1
+  _runnerDebugOnFailure: 0
+  _runnerGenerateJUnit: 0
+  _runnerGenerateMarkdown: 0
+  _performanceDetails: 0
+  _preparationSettingsVersion: 1
+  _filePreparation: 1
+  _csharpPreparation: 1
+  _runnerBatchTimeoutMinutes: 120
+  _runnerPreparationTimeoutSeconds: 60

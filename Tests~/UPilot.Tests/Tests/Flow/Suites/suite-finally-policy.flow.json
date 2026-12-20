@@ -1,0 +1,40 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Suite Finally policy",
+  "subtitle": "套件末项收尾",
+  "budget": { "totalMs": 80000, "reportTimeoutMs": 15000 },
+  "requirements": { "editorModes": ["EditMode"], "requiresReady": true },
+  "caseDefinitions": [
+    {
+      "caseId": "finally-policy",
+      "caseTimeoutMs": 5000,
+      "finallyTimeoutMs": 5000,
+      "normal": {
+        "kind": "Action",
+        "nodeId": "finally-policy/run",
+        "stepId": "upilot.wait_seconds",
+        "arguments": { "seconds": 0 },
+        "timeoutMs": 2000,
+        "cleanupTimeoutMs": 1000
+      },
+      "finally": {
+        "kind": "Action",
+        "nodeId": "finally-policy/finally",
+        "stepId": "upilot.wait_seconds",
+        "arguments": { "seconds": 0 },
+        "timeoutMs": 2000,
+        "cleanupTimeoutMs": 1000
+      }
+    }
+  ],
+  "suite": {
+    "group": "框架与能力",
+    "skipIntermediateFinally": true,
+    "items": [
+      { "selectionId": "first", "caseId": "finally-policy", "inputs": {} },
+      { "selectionId": "second", "caseId": "finally-policy", "inputs": {} },
+      { "selectionId": "last", "caseId": "finally-policy", "inputs": {} }
+    ]
+  }
+}

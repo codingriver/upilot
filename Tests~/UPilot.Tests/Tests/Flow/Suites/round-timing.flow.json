@@ -1,0 +1,129 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Round timing reports",
+  "budget": {
+    "totalMs": 860000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "rounds-1",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "rounds-1/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "rounds-1/emit",
+            "stepId": "test.performance.round_report",
+            "arguments": {
+              "rounds": 1
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "rounds-1/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "rounds-2",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "rounds-2/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "rounds-2/emit",
+            "stepId": "test.performance.round_report",
+            "arguments": {
+              "rounds": 2
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "rounds-2/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "rounds-3",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "rounds-3/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "rounds-3/emit",
+            "stepId": "test.performance.round_report",
+            "arguments": {
+              "rounds": 3
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "rounds-3/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "rounds-4",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "rounds-4/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "rounds-4/emit",
+            "stepId": "test.performance.round_report",
+            "arguments": {
+              "rounds": 4
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "rounds-4/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": [
+    {
+      "selectionId": "rounds-1",
+      "caseId": "rounds-1",
+      "inputs": {}
+    },
+    {
+      "selectionId": "rounds-2",
+      "caseId": "rounds-2",
+      "inputs": {}
+    },
+    {
+      "selectionId": "rounds-3",
+      "caseId": "rounds-3",
+      "inputs": {}
+    },
+    {
+      "selectionId": "rounds-4",
+      "caseId": "rounds-4",
+      "inputs": {}
+    }
+  ]
+}
+

@@ -1,0 +1,14 @@
+{
+    "name": "UPilot.Lifecycle.Core",
+    "rootNamespace": "CodingRiver.UPilot.Lifecycle",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

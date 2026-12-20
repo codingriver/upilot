@@ -1,0 +1,4 @@
+interface:
+  display_name: "UPilot Runtime Development"
+  short_description: "Maintain Unity service lifecycle, setup and updates"
+  default_prompt: "Use $upilot-runtime-development to trace the owning UPilot lifecycle, setup or update contract and its tests."

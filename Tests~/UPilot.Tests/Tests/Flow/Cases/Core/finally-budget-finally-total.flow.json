@@ -1,0 +1,86 @@
+{
+  "subtitle": "Finally 总预算耗尽",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "finally-total",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Finally 总预算耗尽",
+      "caseId": "total",
+      "expectedErrorCodes": ["FLOW_FINALLY_TIMEOUT"],
+      "caseTimeoutMs": 20000,
+      "finallyTimeoutMs": 2500,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "total/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "total/normal-step",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "total/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "total/first",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 1
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          },
+          {
+            "kind": "Action",
+            "nodeId": "total/second",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 10
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          },
+          {
+            "kind": "Action",
+            "nodeId": "total/forbidden",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "Finally 总预算耗尽",
+        "caseId": "total",
+        "selectionId": "total",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

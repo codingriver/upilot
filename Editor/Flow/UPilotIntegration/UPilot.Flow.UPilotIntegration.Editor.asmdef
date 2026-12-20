@@ -1,0 +1,28 @@
+﻿{
+    "name": "UPilot.Flow.UPilotIntegration.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Integration",
+    "references": [
+        "UPilot.FastCapture.Editor",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Core",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.Yaml",
+        "UPilot.Editor",
+        "UPilot.Lifecycle.Core",
+        "UPilot.Flow.Selectors",
+        "UPilot.Flow.UIToolkit.Editor",
+        "UPilot.Flow.IMGUI.Editor",
+        "UPilot.Outputs"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

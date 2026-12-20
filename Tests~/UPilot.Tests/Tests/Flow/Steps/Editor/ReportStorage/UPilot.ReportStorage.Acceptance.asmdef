@@ -1,0 +1,7 @@
+{
+  "name": "UPilot.ReportStorage.Acceptance",
+  "references": ["UPilot.Flow.Contracts", "UPilot.Flow.Core", "UPilot.Flow.Editor", "UPilot.Flow.Steps.Editor", "UPilot.Flow.UPilotIntegration.Editor", "UPilot.Flow.Tools.Editor", "UPilot.Outputs", "UPilot.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false,
+  "defineConstraints": ["UPILOT"]
+}

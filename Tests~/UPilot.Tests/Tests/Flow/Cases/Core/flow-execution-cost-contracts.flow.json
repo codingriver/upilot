@@ -1,0 +1,94 @@
+{
+  "subtitle": "执行耗时直接契约",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow cost direct contracts",
+  "budget": {
+    "totalMs": 600000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "执行耗时直接契约",
+      "caseId": "cost-contracts",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cost-contracts/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cost-contracts/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-contracts/acceptance.flow_fence_decode_contract",
+            "stepId": "acceptance.flow_fence_decode_contract",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-contracts/acceptance.flow_admission_projection_contract",
+            "stepId": "acceptance.flow_admission_projection_contract",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-contracts/acceptance.flow_busy_contract",
+            "stepId": "acceptance.flow_busy_contract",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-contracts/acceptance.flow_timing_contract",
+            "stepId": "acceptance.flow_timing_contract",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "elapsed/timing/wait",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "pollIntervalMs": 100
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cost-contracts/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "性能与耗时",
+    "items": [
+      {
+        "subtitle": "执行耗时直接契约",
+        "selectionId": "cost-contracts/one",
+        "tier": 1000,
+        "caseId": "cost-contracts",
+        "inputs": {}
+      }
+    ]
+  }
+}

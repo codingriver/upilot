@@ -1,0 +1,298 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Six minimal reliability fixes",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "metadata",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "metadata/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "metadata/check",
+            "stepId": "acceptance.reliability_contracts",
+            "arguments": {
+              "scenario": "metadata"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "metadata/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "ids",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "ids/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "ids/check",
+            "stepId": "acceptance.reliability_contracts",
+            "arguments": {
+              "scenario": "ids"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "ids/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "reflection",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "reflection/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reflection/check",
+            "stepId": "acceptance.reliability_contracts",
+            "arguments": {
+              "scenario": "reflection"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "reflection/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "workspace",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "workspace/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "workspace/check",
+            "stepId": "acceptance.reliability_contracts",
+            "arguments": {
+              "scenario": "workspace"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "workspace/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "scenes",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "scenes/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "scenes/check",
+            "stepId": "acceptance.reliability_contracts",
+            "arguments": {
+              "scenario": "scenes"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "scenes/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "workspace-partial-finally",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "workspace-partial-finally/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "workspace-partial-finally/create",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "parent",
+                  "content": "first"
+                },
+                {
+                  "path": "parent/child.txt",
+                  "content": "second"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "workspace-partial-finally/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "workspace-partial-finally/release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "FLOW_WORKSPACE_IO_UNVERIFIED"
+      ]
+    },
+    {
+      "caseId": "pause-admission",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "pause-admission/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/pause",
+            "stepId": "upilot.pause_play_mode",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/metadata",
+            "stepId": "acceptance.reliability_contracts",
+            "arguments": {
+              "scenario": "metadata"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/query",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "contains": "six-fixes-unique-absent-marker"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/assert",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "pause-admission/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "pause-admission/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": [
+    {
+      "selectionId": "metadata/default",
+      "caseId": "metadata",
+      "inputs": {}
+    },
+    {
+      "selectionId": "ids/default",
+      "caseId": "ids",
+      "inputs": {}
+    },
+    {
+      "selectionId": "reflection/default",
+      "caseId": "reflection",
+      "inputs": {}
+    },
+    {
+      "selectionId": "workspace/default",
+      "caseId": "workspace",
+      "inputs": {}
+    },
+    {
+      "selectionId": "scenes/default",
+      "caseId": "scenes",
+      "inputs": {}
+    },
+    {
+      "selectionId": "workspace-partial-finally/default",
+      "caseId": "workspace-partial-finally",
+      "inputs": {}
+    },
+    {
+      "selectionId": "pause-admission/default",
+      "caseId": "pause-admission",
+      "inputs": {}
+    }
+  ]
+}

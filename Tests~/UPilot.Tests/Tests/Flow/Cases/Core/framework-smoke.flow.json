@@ -1,0 +1,112 @@
+{
+  "subtitle": "Flow 框架基础冒烟",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "framework-smoke",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "场景加载与资源身份",
+      "caseId": "scene-loaded/default",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "case0/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "case0/prepare/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 120000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "case0/prepare/observe",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.0
+            },
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "case0/loaded",
+            "stepId": "upilot.scene_assert",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "loaded",
+              "expected": true
+            },
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "case0/asset-type",
+            "stepId": "upilot.asset_assert",
+            "arguments": {
+              "assetPath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "type",
+              "expected": "UnityEditor.SceneAsset"
+            },
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "case0/finally",
+        "children": []
+      }
+    },
+    {
+      "subtitle": "场景资源身份",
+      "caseId": "asset-identity/default",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "case1/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "case1/asset",
+            "stepId": "upilot.asset_assert",
+            "arguments": {
+              "assetPath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "type",
+              "expected": "UnityEditor.SceneAsset"
+            },
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "case1/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "框架与能力",
+    "items": [
+      {
+        "subtitle": "场景加载与资源身份",
+        "selectionId": "scene-loaded/default",
+        "tier": 2000,
+        "caseId": "scene-loaded/default",
+        "inputs": {}
+      },
+      {
+        "subtitle": "场景资源身份",
+        "selectionId": "asset-identity/default",
+        "tier": 1,
+        "caseId": "asset-identity/default",
+        "inputs": {}
+      }
+    ]
+  }
+}

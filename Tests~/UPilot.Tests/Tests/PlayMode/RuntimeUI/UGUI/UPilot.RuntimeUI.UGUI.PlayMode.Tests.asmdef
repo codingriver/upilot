@@ -1,0 +1,33 @@
+{
+    "name": "UPilot.RuntimeUI.UGUI.PlayMode.Tests",
+    "rootNamespace": "CodingRiver.UPilot.Tests",
+    "references": [
+        "UPilot.TestFixtures",
+        "UPilot.RuntimeUI.UGUI.Acceptance.Fixtures",
+        "UPilot.RuntimeUI.Acceptance.Fixtures",
+        "UPilot.Editor",
+        "UPilot.RuntimeUI.UGUI.Editor",
+        "Unity.ugui",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.UPilotIntegration.Editor",
+        "UPilot.Flow.Steps.Editor",
+        "UPilot.Flow.Tools.Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR",
+        "UNITY_INCLUDE_TESTS",
+        "UPILOT_RUNTIME_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "UPILOT_RUNTIME_UGUI"
+        }
+    ]
+}

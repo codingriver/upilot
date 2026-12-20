@@ -1,0 +1,143 @@
+
+# IDE / Editor
+.idea/
+.vscode/
+.vs/
+.fleet/
+/.firecrawl/
+/.qoder/
+/.claude/settings.local.json
+
+# Python
+__pycache__/
+# Unity may generate sidecars for Python caches under the package directory.
+__pycache__.meta
+*.py[cod]
+*.pyc.meta
+*$py.class
+.venv/
+upilotserver~/.venv/
+/.pytest_cache/
+
+# Logs & runtime artifacts
+/log/
+/Log/
+/Logs/
+*.log
+temp_*.cs
+*.tmp
+/__MACOSX/*
+/AI_Docs/
+# Reports & build artifacts
+/Reports/
+/artifacts~/
+/Tests~/AssetProbeAcceptance~/
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# 根目录临时目录
+.tmp/
+.tmp-release-check/
+
+# Unity can create local state at the root when this checkout is opened directly.
+/Library/
+/Library.meta
+/Temp/
+/Temp.meta
+/Obj/
+/Obj.meta
+/UserSettings/
+/UserSettings.meta
+
+# Unity test project generated folders
+Tests~/*/.idea/
+Tests~/*/[Ll]ibrary/
+Tests~/*/[Tt]emp/
+Tests~/*/[Oo]bj/
+Tests~/*/[Bb]uild/
+Tests~/*/[Bb]uilds/
+Tests~/*/[Ll]ogs/
+Tests~/*/[Ll]og/
+Tests~/*/[Rr]eports/
+Tests~/*/[Uu]ser[Ss]ettings/
+Tests~/*/[Mm]emory[Cc]aptures/
+Tests~/*/[Rr]ecordings/
+
+# Unity test project generated files
+Tests~/*/*.csproj
+Tests~/*/*.unityproj
+Tests~/*/*.sln
+Tests~/*/*.suo
+Tests~/*/*.tmp
+Tests~/*/*.user
+Tests~/*/*.userprefs
+Tests~/*/*.pidb
+Tests~/*/*.booproj
+Tests~/*/*.svd
+Tests~/*/*.pdb
+Tests~/*/*.mdb
+Tests~/*/*.opendb
+Tests~/*/*.VC.db
+Tests~/*/*.stacktrace
+Tests~/*/sysinfo.txt
+
+# Standalone host for testing the production Mac distribution code (not a Unity project).
+!/Tests~/MacDistribution.Tests~/MacDistribution.Tests.csproj
+/Tests~/MacDistribution.Tests~/bin/
+
+# Unity test project IDE / 代理配置（测试工程不应提交本地 IDE 和代理配置）
+Tests~/*/.vscode/
+Tests~/*/.opencode/
+Tests~/*/.pytest_cache/
+/Tests~/*/.cursor/
+/Tests~/*/.codex/
+/Tests~/*/.claude/settings.local.json
+/Tests~/*/.mcp.json
+
+# Keep local Agent integrations for the two UPilot acceptance projects.
+/Tests~/UPilotTest/.agents/
+/Tests~/UPilotTest/.claude/
+/Tests~/UPilotTest2022/.agents/
+/Tests~/UPilotTest2022/.claude/
+
+# Keep UPilot test-project state local. Opt in to reviewed shared configuration.
+/Tests~/*/.upilot/*
+/Tests~/*/.upilot-flow.json
+!/Tests~/UPilotTest/.upilot/config.json
+!/Tests~/UPilotTest2022/.upilot/config.json
+
+
+# Documentation~ 临时证据、实现状态、开发计划和一次性分析文件
+Documentation~/P0*
+Documentation~/P1*
+Documentation~/P2*
+Documentation~/Snapshot-Bridge-V1.md
+Documentation~/Unity-Startup-Focus-Analysis-*.md
+
+# Keep (do not ignore)
+!.github/
+!.github/**
+!.gitignore
+!.uiflow.json
+/Tests~/MonoHook2022Acceptance
+/Tests~/UPilotTest/Assets/_Recovery
+
+# Local UPilot files at the package repository root.
+/.upilot/
+/Tests~/UPilotTest2022/Assets/_Recovery/
+/Tests~/UPilotTest2022/Assets/_Recovery.meta
+/Tests~/UPilotTest/Assets/_Recovery/
+/Tests~/UPilotTest/Assets/_Recovery.meta
+
+**/*UPilotTestWorkspace*/
+**/*UPilotFlowWorkspace*/
+
+AI_Docs.meta
+.workbuddy/
+
+# Local working plans only
+/Plans~/

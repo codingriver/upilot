@@ -1,0 +1,22 @@
+{
+    "name": "UPilot.Flow.IMGUI.Actions.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow",
+    "references": [
+        "UPilot.Flow.Editor",
+        "UPilot.Editor",
+        "UPilot.Flow.Core",
+        "UPilot.Flow.IMGUI.Capture.Editor",
+        "UPilot.Flow.Contracts"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

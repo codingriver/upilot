@@ -1,0 +1,45 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "parametersSchema": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "required": [
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "consumer",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "dynamic"
+      },
+      "bindings": {
+        "value": {
+          "input": {
+            "name": "value"
+          }
+        }
+      },
+      "timeoutMs": 10000,
+      "cleanupTimeoutMs": 15000,
+      "pollIntervalMs": 100
+    }
+  ],
+  "outputs": {
+    "number": {
+      "nodeId": "consumer",
+      "scope": "currentCase",
+      "path": "/value"
+    }
+  }
+}

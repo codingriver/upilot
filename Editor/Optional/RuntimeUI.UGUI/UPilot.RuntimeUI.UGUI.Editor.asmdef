@@ -1,0 +1,9 @@
+{
+  "name": "UPilot.RuntimeUI.UGUI.Editor",
+  "rootNamespace": "CodingRiver.UPilot",
+  "references": ["UPilot.Flow.Editor", "UPilot.TargetHighlight.Editor", "UPilot.Editor", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["UPILOT_RUNTIME_UGUI"],
+  "versionDefines": [{"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_RUNTIME_UGUI"}]
+}

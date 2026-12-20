@@ -1,0 +1,36 @@
+format: upilot.flow
+schemaVersion: 2
+name: BattleSmoke
+subtitle: 战场基础冒烟
+budget: { totalMs: 500000 }
+caseDefinitions:
+  - caseId: enter
+    subtitle: 进入战场
+    caseTimeoutMs: 1000
+    finallyTimeoutMs: 1000
+    parametersSchema:
+      type: object
+      properties:
+        map: { type: string }
+    parameterDefaults: { map: city }
+    normal: { kind: Sequence, nodeId: enter-normal, children: [] }
+    finally: { kind: Sequence, nodeId: enter-finally, children: [] }
+  - caseId: exit
+    subtitle: 退出战场（未被套件引用）
+    caseTimeoutMs: 1000
+    finallyTimeoutMs: 1000
+    normal: { kind: Sequence, nodeId: exit-normal, children: [] }
+    finally: { kind: Sequence, nodeId: exit-finally, children: [] }
+suite:
+  group: 运行器清单
+  items:
+    - selectionId: enter-city
+      tier: 1
+      subtitle: 主城地图
+      caseId: enter
+      inputs: { map: city }
+    - selectionId: enter-field
+      tier: 1
+      subtitle: 野外地图
+      caseId: enter
+      inputs: { map: field }

@@ -1,0 +1,503 @@
+{
+  "displayName": "p2p3-shared-services",
+  "consoleCapture": {
+    "enabled": false
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Imported FlowCase",
+    "budget": {
+      "totalMs": 870000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "capture",
+              "stepId": "upilot.console_capture_start",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prepare",
+              "stepId": "acceptance.p2p3_prepare",
+              "arguments": "5bce286561f409e87d2e2fe6abb8daa3",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "active",
+              "stepId": "upilot.scene_set_active",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/fixture.unity"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "source",
+              "stepId": "upilot.object_create",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "name": "P2P3Source",
+                "primitiveType": "Cube"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "duplicate",
+              "stepId": "upilot.object_duplicate",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "source"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "modify",
+              "stepId": "upilot.object_modify",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "name": "P2P3Modified",
+                "tag": "Untagged",
+                "layer": 2,
+                "isStatic": false,
+                "sourceInstanceId": "duplicate"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "modified",
+              "stepId": "upilot.object_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "condition": "name",
+                "expected": "P2P3Modified",
+                "sourceInstanceId": "duplicate"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "material",
+              "stepId": "upilot.material_create",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "materialPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.mat",
+                "shaderName": "Hidden/UPilot/SnapshotDepth"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "material-shader",
+              "stepId": "upilot.material_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "materialPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.mat",
+                "condition": "shaderName",
+                "expected": "Hidden/UPilot/SnapshotDepth"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "material-property-absent",
+              "stepId": "upilot.material_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "materialPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.mat",
+                "condition": "propertyExists",
+                "propertyName": "_UPilotMissing",
+                "expected": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "assign",
+              "stepId": "upilot.material_assign",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "materialPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.mat",
+                "materialIndex": 0,
+                "sourceInstanceId": "duplicate"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prefab",
+              "stepId": "upilot.prefab_create",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "prefabPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.prefab",
+                "sourceInstanceId": "duplicate"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "shader-imported",
+              "stepId": "upilot.shader_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Packages/io.github.codingriver.upilot/Editor/Resources/UPilotSnapshotDepth.shader",
+                "condition": "imported",
+                "expected": true
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "shader-properties",
+              "stepId": "upilot.shader_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Packages/io.github.codingriver.upilot/Editor/Resources/UPilotSnapshotDepth.shader",
+                "condition": "propertyCount",
+                "expected": 0
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prefab-material",
+              "stepId": "upilot.asset_dependencies_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.prefab",
+                "dependencyPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.mat",
+                "expected": true
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "material-dependency",
+              "stepId": "upilot.asset_dependencies_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.mat",
+                "dependencyPath": "Packages/io.github.codingriver.upilot/Editor/Resources/UPilotSnapshotDepth.shader",
+                "expected": true
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "scene-not-dependency",
+              "stepId": "upilot.asset_dependencies_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/created.prefab",
+                "dependencyPath": "Assets/UPilotTestWorkspace/p2p3-5bce286561f409e87d2e2fe6abb8daa3/fixture.unity",
+                "expected": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "business",
+              "stepId": "acceptance.p2p3_verify",
+              "arguments": "5bce286561f409e87d2e2fe6abb8daa3",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "delete-duplicate",
+              "stepId": "upilot.object_delete",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "duplicate"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "delete-source",
+              "stepId": "upilot.object_delete",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "source"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "delete-prefab",
+              "stepId": "upilot.asset_delete",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "prefab"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "delete-material",
+              "stepId": "upilot.asset_delete",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "material"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleanup",
+              "stepId": "acceptance.p2p3_cleanup",
+              "arguments": "5bce286561f409e87d2e2fe6abb8daa3",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "case/row",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[case]/row[row]"
+      },
+      "case0/capture": {
+        "sourcePath": "case[case]/row[row]/steps[capture]"
+      },
+      "case0/prepare": {
+        "sourcePath": "case[case]/row[row]/steps[prepare]"
+      },
+      "case0/active": {
+        "sourcePath": "case[case]/row[row]/steps[active]"
+      },
+      "case0/source": {
+        "sourcePath": "case[case]/row[row]/steps[source]"
+      },
+      "case0/duplicate": {
+        "sourcePath": "case[case]/row[row]/steps[duplicate]"
+      },
+      "case0/modify": {
+        "sourcePath": "case[case]/row[row]/steps[modify]"
+      },
+      "case0/modified": {
+        "sourcePath": "case[case]/row[row]/steps[modified]"
+      },
+      "case0/material": {
+        "sourcePath": "case[case]/row[row]/steps[material]"
+      },
+      "case0/material-shader": {
+        "sourcePath": "case[case]/row[row]/steps[material-shader]"
+      },
+      "case0/material-property-absent": {
+        "sourcePath": "case[case]/row[row]/steps[material-property-absent]"
+      },
+      "case0/assign": {
+        "sourcePath": "case[case]/row[row]/steps[assign]"
+      },
+      "case0/prefab": {
+        "sourcePath": "case[case]/row[row]/steps[prefab]"
+      },
+      "case0/shader-imported": {
+        "sourcePath": "case[case]/row[row]/steps[shader-imported]"
+      },
+      "case0/shader-properties": {
+        "sourcePath": "case[case]/row[row]/steps[shader-properties]"
+      },
+      "case0/prefab-material": {
+        "sourcePath": "case[case]/row[row]/steps[prefab-material]"
+      },
+      "case0/material-dependency": {
+        "sourcePath": "case[case]/row[row]/steps[material-dependency]"
+      },
+      "case0/scene-not-dependency": {
+        "sourcePath": "case[case]/row[row]/steps[scene-not-dependency]"
+      },
+      "case0/business": {
+        "sourcePath": "case[case]/row[row]/steps[business]"
+      },
+      "case0/delete-duplicate": {
+        "sourcePath": "case[case]/row[row]/steps[delete-duplicate]"
+      },
+      "case0/delete-source": {
+        "sourcePath": "case[case]/row[row]/steps[delete-source]"
+      },
+      "case0/delete-prefab": {
+        "sourcePath": "case[case]/row[row]/steps[delete-prefab]"
+      },
+      "case0/delete-material": {
+        "sourcePath": "case[case]/row[row]/steps[delete-material]"
+      },
+      "case0/cleanup": {
+        "sourcePath": "case[case]/row[row]/steps[cleanup]"
+      }
+    }
+  }
+}

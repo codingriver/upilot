@@ -1,0 +1,58 @@
+{
+    "name": "UPilot.Flow.UIToolkit.InputSystem.TestFramework.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Providers.UIToolkitInputSystem",
+    "references": [
+        "UPilot.Flow.Editor",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Core",
+        "UPilot.Flow.UIToolkit.Selectors.Editor",
+        "Unity.Collections",
+        "UPilot.Flow.InputSystem.TestFramework.Editor",
+        "UPilot.Flow.UIToolkit.TestFramework.Editor",
+        "UPilot.Flow.UIToolkit.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UPILOT_FLOW_INPUT_SYSTEM",
+        "UPILOT_FLOW_UITK_NATIVE",
+        "UPILOT_FLOW_INPUT_SYSTEM_1_19",
+        "UPILOT_FLOW_HAS_TEST_FRAMEWORK",
+        "UNITY_6000_3 || UNITY_6000_4",
+        "!UNITY_6000_3 || UPILOT_FLOW_UI_TEST_FRAMEWORK_6_3",
+        "!UNITY_6000_4 || UPILOT_FLOW_UI_TEST_FRAMEWORK_6_4"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "",
+            "define": "UPILOT_FLOW_HAS_TEST_FRAMEWORK"
+        },
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "[1.19.0,1.20.0)",
+            "define": "UPILOT_FLOW_INPUT_SYSTEM_1_19"
+        },
+        {
+            "name": "com.unity.ui.test-framework",
+            "expression": "[6.3.0,6.4.0)",
+            "define": "UPILOT_FLOW_UI_TEST_FRAMEWORK_6_3"
+        },
+        {
+            "name": "com.unity.ui.test-framework",
+            "expression": "[6.4.0,6.5.0)",
+            "define": "UPILOT_FLOW_UI_TEST_FRAMEWORK_6_4"
+        }
+    ],
+    "noEngineReferences": false
+}

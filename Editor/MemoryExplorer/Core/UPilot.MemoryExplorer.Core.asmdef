@@ -1,0 +1,13 @@
+{
+  "name": "UPilot.MemoryExplorer.Core",
+  "rootNamespace": "CodingRiver.UPilot.MemoryExplorer",
+  "references": [],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true,
+  "noEngineReferences": true,
+  "defineConstraints": [
+    "!UPILOT_DISABLE_MEMORY_EXPLORER"
+  ]
+}

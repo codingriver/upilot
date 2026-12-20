@@ -1,0 +1,125 @@
+{
+  "subtitle": "运费循环次数上限（预期失败）",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Shipping loop limit negative tutorial (expected failure)",
+  "budget": {
+    "totalMs": 200000
+  },
+  "continueOnCaseFailure": true,
+  "caseDefinitions": [
+    {
+      "subtitle": "运费循环控制",
+      "caseId": "shipping-repeat",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedFee": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "repeat": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subtotal",
+          "expectedFee",
+          "repeat"
+        ],
+        "additionalProperties": false
+      },
+      "parameterDefaults": {},
+      "normal": {
+        "kind": "BoundedLoop",
+        "nodeId": "repeat-loop",
+        "maxIterations": 2,
+        "timeoutMs": 10000,
+        "finalProbeOnLimit": false,
+        "predicate": {
+          "op": "eq",
+          "left": {
+            "input": {
+              "name": "repeat"
+            }
+          },
+          "right": {
+            "literal": true
+          }
+        },
+        "body": {
+          "kind": "Sequence",
+          "nodeId": "repeat-body",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "repeat-quote",
+              "stepId": "example.shipping.quote",
+              "arguments": {
+                "subtotal": 0,
+                "baseFee": 800,
+                "freeFrom": 10000
+              },
+              "bindings": {
+                "subtotal": {
+                  "input": {
+                    "name": "subtotal"
+                  }
+                }
+              },
+              "timeoutMs": 1000,
+              "cleanupTimeoutMs": 1000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "repeat-assert",
+              "stepId": "example.shipping.assert_fee",
+              "arguments": {
+                "actual": 0,
+                "expected": 0
+              },
+              "bindings": {
+                "actual": {
+                  "output": {
+                    "nodeId": "repeat-quote",
+                    "scope": "currentIteration",
+                    "path": "/fee"
+                  }
+                },
+                "expected": {
+                  "input": {
+                    "name": "expectedFee"
+                  }
+                }
+              },
+              "timeoutMs": 1000,
+              "cleanupTimeoutMs": 1000
+            }
+          ]
+        }
+      },
+      "finallyTimeoutMs": 5000,
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "repeat-finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": [
+    {
+      "subtitle": "循环达到次数上限（预期失败）",
+      "selectionId": "shipping-control/loop-limit",
+      "caseId": "shipping-repeat",
+      "inputs": {
+        "subtotal": 9999,
+        "expectedFee": 800,
+        "repeat": true
+      }
+    }
+  ]
+}

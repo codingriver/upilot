@@ -1,0 +1,17 @@
+# Generated from agents/openai.yaml.template. Do not edit agents/openai.yaml directly.
+interface:
+  display_name: "UPilot Diagnostics"
+  short_description: "Diagnose Unity failures, performance and evidence"
+  brand_color: "#2563EB"
+  default_prompt: "Use $upilot-diagnostics to investigate the original Unity or UPilot issue, compare bounded performance measurements, or locate retained evidence without replaying uncertain operations."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "upilot"
+      description: "Local UPilot MCP server connected to a Unity Editor bridge"
+      transport: "streamable_http"
+      url: "{{mcpUrl}}"
+
+policy:
+  allow_implicit_invocation: true

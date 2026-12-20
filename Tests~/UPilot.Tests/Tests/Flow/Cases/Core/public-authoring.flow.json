@@ -1,0 +1,520 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Public authoring and bounded helpers",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "authoring",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "authoring-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "data",
+            "stepId": "acceptance.public_authoring_values",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "AssertFields",
+            "nodeId": "checks",
+            "from": "data",
+            "fields": [
+              {
+                "path": "/count",
+                "type": "integer",
+                "expected": {
+                  "input": {
+                    "name": "answer"
+                  }
+                }
+              },
+              {
+                "path": "/text",
+                "type": "string",
+                "expected": "雪",
+                "op": "contains"
+              },
+              {
+                "path": "/ready",
+                "type": "boolean",
+                "expected": true
+              },
+              {
+                "path": "/n",
+                "type": "null",
+                "expected": null
+              },
+              {
+                "path": "/ratio",
+                "type": "number",
+                "expected": 0.26,
+                "op": "approx",
+                "tolerance": 0.011
+              },
+              {
+                "path": "/count",
+                "type": "integer",
+                "expected": {
+                  "literal": 40
+                },
+                "op": "gt",
+                "nodeId": "count-again"
+              }
+            ],
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "pollIntervalMs": 20
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "nested",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/Cases/Core/PublicAuthoringAssertions.stepgroup.json",
+            "bindings": {
+              "answer": {
+                "input": {
+                  "name": "answer"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "builder-shape",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "CheckBuilder",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "authoring-finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "authoring-finally-marker",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "FinallyReached",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "caseId": "method",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "method-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "method-data",
+            "stepId": "acceptance.public_authoring_values",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "literal",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "ExactArrays",
+              "parameterTypeNames": [
+                "System.Boolean[]",
+                "System.Int32[]",
+                "System.Int64[]",
+                "System.Single[]",
+                "System.Double[]",
+                "System.String[]"
+              ],
+              "parameters": [
+                [
+                  true,
+                  false
+                ],
+                [],
+                [
+                  9007199254740993
+                ],
+                [
+                  0.5
+                ],
+                [
+                  -0.25
+                ],
+                [
+                  "雪",
+                  null,
+                  ""
+                ]
+              ],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "row",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "ExactArrays",
+              "parameterTypeNames": [
+                "System.Boolean[]",
+                "System.Int32[]",
+                "System.Int64[]",
+                "System.Single[]",
+                "System.Double[]",
+                "System.String[]"
+              ],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "parameters": {
+                "input": {
+                  "name": "argv"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "output",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "Sum",
+              "parameterTypeNames": [
+                "System.Int32",
+                "System.Int32"
+              ],
+              "parameters": [
+                0,
+                0
+              ],
+              "expected": 42
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "parameters": {
+                "output": {
+                  "nodeId": "method-data",
+                  "scope": "currentCase",
+                  "path": "/args"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "method-finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "method-finally-marker",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "FinallyReached",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "argv": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "argv"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "caseId": "helpers",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "helpers-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "sample-window",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "CheckSamples",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-set",
+            "stepId": "acceptance.public_file_set",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "helpers-finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "helpers-finally-marker",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "FinallyReached",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "fail-fast",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "fail-fast-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "fail-fast-data",
+            "stepId": "acceptance.public_authoring_values",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "AssertFields",
+            "nodeId": "mismatch",
+            "from": "fail-fast-data",
+            "fields": [
+              {
+                "path": "/ready",
+                "type": "boolean",
+                "expected": true
+              },
+              {
+                "path": "/count",
+                "type": "integer",
+                "expected": 41,
+                "message": "wrong count"
+              },
+              {
+                "path": "/text",
+                "type": "string",
+                "expected": "not executed"
+              }
+            ],
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "fail-fast-finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "fail-fast-finally-marker",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "FinallyReached",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "FLOW_ASSERT_OUTPUT_MISMATCH"
+      ]
+    },
+    {
+      "caseId": "reject-bound",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "reject-bound-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reject-bound-data",
+            "stepId": "acceptance.public_authoring_values",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reject",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "Forbidden",
+              "parameterTypeNames": [
+                "System.String[]"
+              ],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "parameters": {
+                "output": {
+                  "nodeId": "reject-bound-data",
+                  "scope": "currentCase",
+                  "path": "/bad"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "reject-bound-finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reject-bound-finally-marker",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.FlowPublicAuthoringAcceptance",
+              "methodName": "FinallyReached",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "METHOD_CALL_ARGUMENT_INVALID"
+      ]
+    }
+  ],
+  "suite": {
+    "group": "参数与绑定",
+    "items": [
+      {
+        "selectionId": "authoring",
+        "caseId": "authoring",
+        "inputs": {
+          "answer": 42
+        }
+      },
+      {
+        "selectionId": "method",
+        "caseId": "method",
+        "inputs": {
+          "argv": [
+            [
+              true,
+              false
+            ],
+            [],
+            [
+              9007199254740993
+            ],
+            [
+              0.5
+            ],
+            [
+              -0.25
+            ],
+            [
+              "雪",
+              null,
+              ""
+            ]
+          ]
+        }
+      },
+      {
+        "selectionId": "helpers",
+        "caseId": "helpers",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fail-fast",
+        "caseId": "fail-fast",
+        "inputs": {}
+      },
+      {
+        "selectionId": "reject-bound",
+        "caseId": "reject-bound",
+        "inputs": {}
+      }
+    ]
+  }
+}

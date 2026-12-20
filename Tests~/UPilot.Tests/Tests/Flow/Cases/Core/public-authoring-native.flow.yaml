@@ -1,0 +1,23 @@
+format: upilot.flow
+schemaVersion: 2
+name: Native YAML field assertions
+budget: {totalMs: 400000}
+caseDefinitions:
+  - caseId: native-fields
+    normal:
+      kind: Sequence
+      nodeId: normal
+      children:
+        - {kind: Action, nodeId: producer, stepId: acceptance.public_authoring_values, arguments: {}, timeoutMs: 10000, cleanupTimeoutMs: 5000}
+        - kind: AssertFields
+          nodeId: native-checks
+          from: producer
+          timeoutMs: 10000
+          cleanupTimeoutMs: 5000
+          fields:
+            - {path: /count, type: integer, expected: 42}
+            - {path: /n, type: "null", expected: null}
+    finally: {kind: Sequence, nodeId: finally, children: []}
+suite:
+  items:
+    - {selectionId: native-fields, caseId: native-fields, inputs: {}}

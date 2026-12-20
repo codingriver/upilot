@@ -1,0 +1,130 @@
+{
+  "subtitle": "对象上下文跨域恢复",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow object Case restore across domain reload",
+  "budget": {
+    "totalMs": 900000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "对象上下文跨域恢复",
+      "caseId": "object-reload",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-reload/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/seed",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "seed",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/enter",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/play-observe",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "afterReload",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-reload/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-reload/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/exit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/edit-observe",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "afterReload",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "参数与绑定",
+    "items": [
+      {
+        "subtitle": "对象上下文跨域恢复",
+        "selectionId": "object-reload/once",
+        "tier": 1,
+        "caseId": "object-reload",
+        "inputs": {
+          "seed": 9007199254740993
+        }
+      }
+    ]
+  }
+}

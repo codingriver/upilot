@@ -1,0 +1,63 @@
+{
+  "subtitle": "Flow 时序契约",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow timing contract",
+  "budget": {
+    "totalMs": 240000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Flow 时序契约",
+      "caseId": "flow-timing",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "timing/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "timing/contract",
+            "stepId": "acceptance.flow_timing_contract",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "pollIntervalMs": 100
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timing/wait",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "pollIntervalMs": 100
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "timing/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "执行控制",
+    "items": [
+      {
+        "subtitle": "Flow 时序契约",
+        "selectionId": "timing/one",
+        "tier": 1,
+        "caseId": "flow-timing",
+        "inputs": {}
+      }
+    ]
+  }
+}

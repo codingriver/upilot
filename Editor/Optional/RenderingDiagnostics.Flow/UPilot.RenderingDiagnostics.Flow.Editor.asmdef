@@ -1,0 +1,7 @@
+{
+  "name": "UPilot.RenderingDiagnostics.Flow.Editor",
+  "references": ["UPilot.Diagnostics.Editor", "UPilot.RenderingDiagnostics.Editor", "UPilot.Rendering.Facts.Editor", "UPilot.Flow.Editor", "UPilot.Flow.Contracts"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_RENDERING_DIAGNOSTICS"]
+}

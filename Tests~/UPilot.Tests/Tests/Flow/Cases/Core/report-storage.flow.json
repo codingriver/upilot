@@ -1,0 +1,77 @@
+{
+  "subtitle": "报告存储与回读",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Report storage contract",
+  "budget": {
+    "totalMs": 600000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "报告存储与回读",
+      "caseId": "report-storage",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "report/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "report/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "report/contract",
+            "stepId": "acceptance.report_storage_contract",
+            "arguments": {
+              "fixture": ""
+            },
+            "timeoutMs": 90000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "report/finally",
+        "children": []
+      },
+      "logPolicy": [
+        {
+          "id": "expected-contract-error",
+          "action": "allow",
+          "levels": [
+            "Error"
+          ],
+          "messageContains": "REPORT_STORAGE_EXPECTED_ERROR",
+          "nodeIds": [
+            "report/contract"
+          ],
+          "maximumCount": 1
+        }
+      ]
+    }
+  ],
+  "suite": {
+    "group": "报告与日志",
+    "items": [
+      {
+        "subtitle": "第 1 次报告写入",
+        "selectionId": "report/first",
+        "tier": 1000,
+        "caseId": "report-storage",
+        "inputs": {}
+      },
+      {
+        "subtitle": "第 2 次报告写入",
+        "selectionId": "report/second",
+        "tier": 1000,
+        "caseId": "report-storage",
+        "inputs": {}
+      }
+    ]
+  }
+}

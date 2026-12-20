@@ -1,0 +1,8 @@
+{
+    "name": "UPilot.Outputs",
+    "rootNamespace": "CodingRiver.UPilot",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

@@ -1,0 +1,49 @@
+schema: upilot.flow.stepgroup
+schemaVersion: 1
+parametersSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    match:
+      type: boolean
+    faultLow:
+      type: boolean
+    value:
+      type: integer
+    middle:
+      type: boolean
+parameterDefaults:
+  match: false
+  faultLow: false
+  value: 7
+  middle: false
+steps:
+- kind: StepGroup
+  nodeId: environment
+  path: __PREPARE_FIXTURES__/environment.stepgroup.json
+  bindings:
+    match:
+      input:
+        name: match
+    faultLow:
+      input:
+        name: faultLow
+    middle:
+      input:
+        name: middle
+- kind: Action
+  nodeId: required
+  stepId: acceptance.prepare.record
+  arguments:
+    label: required
+    value: 0
+  bindings:
+    value:
+      input:
+        name: value
+  cleanupTimeoutMs: 1000
+outputs:
+  number:
+    nodeId: required
+    scope: currentCase
+    path: /value

@@ -1,0 +1,83 @@
+// Teaching source: this .cs.txt file is inert until deliberately copied as project C#.
+// This source builds the same two selections as shipping.flow.json at the default rates.
+// It constructs a plan only; official validation and execution remain separate.
+#if UNITY_EDITOR && UPILOT
+using System;
+using CodingRiver.UPilot.Flow;
+
+namespace UPilot.FlowExamples.Shipping
+{
+    public static class ShippingFlowPlanSources
+    {
+        [FlowPlanSource("example.shipping", DisplayName = "Shipping fee", BackgroundSafe = true)]
+        public static string ShippingFee() => BuildPlanJson(800, 10000);
+
+        // Pure reusable construction. These guards reject invalid builder inputs;
+        // the returned plan still requires official schema and Step argument validation.
+        public static string BuildPlanJson(long baseFee, long freeFrom)
+        {
+            if (freeFrom < 1)
+                throw new ArgumentOutOfRangeException(nameof(freeFrom), "Expected a positive threshold.");
+            if (baseFee < 0 || baseFee > freeFrom)
+                throw new ArgumentOutOfRangeException(nameof(baseFee), "Expected 0 <= baseFee <= freeFrom.");
+            long belowThreshold = freeFrom - 1;
+
+            // All interpolated values are checked integers, formatted invariantly.
+            // Expected fees come from the teaching contract, never from calling the quote Step.
+            return FormattableString.Invariant($@"{{
+  ""format"": ""upilot.flow"",
+  ""schemaVersion"": 2,
+  ""name"": ""Shipping fee tutorial"",
+  ""budget"": {{ ""totalMs"": 500000 }},
+  ""caseDefinitions"": [
+    {{
+      ""caseId"": ""shipping-fee"",
+      ""parametersSchema"": {{
+        ""type"": ""object"",
+        ""properties"": {{
+          ""subtotal"": {{ ""type"": ""integer"", ""minimum"": 0 }},
+          ""expectedFee"": {{ ""type"": ""integer"", ""minimum"": 0 }}
+        }},
+        ""required"": [""subtotal"", ""expectedFee""],
+        ""additionalProperties"": false
+      }},
+      ""parameterDefaults"": {{}},
+      ""normal"": {{
+        ""kind"": ""Sequence"",
+        ""nodeId"": ""normal"",
+        ""children"": [
+          {{
+            ""kind"": ""Action"",
+            ""nodeId"": ""quote"",
+            ""stepId"": ""example.shipping.quote"",
+            ""arguments"": {{ ""subtotal"": 0, ""baseFee"": {baseFee}, ""freeFrom"": {freeFrom} }},
+            ""bindings"": {{ ""subtotal"": {{ ""input"": {{ ""name"": ""subtotal"" }} }} }},
+            ""timeoutMs"": 1000,
+            ""cleanupTimeoutMs"": 1000
+          }},
+          {{
+            ""kind"": ""Action"",
+            ""nodeId"": ""assert-fee"",
+            ""stepId"": ""example.shipping.assert_fee"",
+            ""arguments"": {{ ""actual"": 0, ""expected"": 0 }},
+            ""bindings"": {{
+              ""actual"": {{ ""output"": {{ ""nodeId"": ""quote"", ""scope"": ""currentCase"", ""path"": ""/fee"" }} }},
+              ""expected"": {{ ""input"": {{ ""name"": ""expectedFee"" }} }}
+            }},
+            ""timeoutMs"": 1000,
+            ""cleanupTimeoutMs"": 1000
+          }}
+        ]
+      }},
+      ""finally"": {{ ""kind"": ""Sequence"", ""nodeId"": ""finally"", ""children"": [] }}
+    }}
+  ],
+  ""suite"": [
+    {{ ""selectionId"": ""shipping/below"", ""caseId"": ""shipping-fee"", ""inputs"": {{ ""subtotal"": {belowThreshold}, ""expectedFee"": {baseFee} }} }},
+    {{ ""selectionId"": ""shipping/threshold"", ""caseId"": ""shipping-fee"", ""inputs"": {{ ""subtotal"": {freeFrom}, ""expectedFee"": 0 }} }}
+  ]
+}}");
+        }
+    }
+}
+#endif

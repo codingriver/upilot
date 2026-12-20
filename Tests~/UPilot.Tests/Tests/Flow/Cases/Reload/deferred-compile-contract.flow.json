@@ -1,0 +1,51 @@
+{
+  "subtitle": "延后编译契约",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Deferred compilation contract",
+  "budget": {
+    "totalMs": 600000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "延后编译契约",
+      "caseId": "deferred-compile",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "deferred/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "deferred/contract",
+            "stepId": "acceptance.deferred_compile_contract",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "deferred/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "编译与维护",
+    "items": [
+      {
+        "subtitle": "延后编译契约",
+        "selectionId": "deferred/one",
+        "tier": 1000,
+        "caseId": "deferred-compile",
+        "inputs": {}
+      }
+    ]
+  }
+}

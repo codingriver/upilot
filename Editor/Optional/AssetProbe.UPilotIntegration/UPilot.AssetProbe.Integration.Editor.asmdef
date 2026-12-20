@@ -1,0 +1,8 @@
+{
+    "name": "UPilot.AssetProbe.Integration.Editor",
+    "rootNamespace": "CodingRiver.UPilot.AssetProbe",
+    "references": ["UPilot.Editor", "UPilot.Lifecycle.Core", "UPilot.Outputs", "Codingriver.AssetProbe.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true,
+    "defineConstraints": ["!UPILOT_DISABLE_ASSETPROBE"]
+}

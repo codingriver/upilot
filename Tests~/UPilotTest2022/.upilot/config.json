@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "mcp": {
+    "httpHost": "127.0.0.1",
+    "wsHost": "127.0.0.1",
+    "httpPort": 8014,
+    "wsPort": 8768
+  },
+  "cache": {
+    "contextStaleMs": 2000
+  },
+  "runtime": {
+    "mode": "python"
+  },
+  "agents": {
+    "selectionInitialized": true,
+    "enabledClients": [
+      "codex",
+      "claude-code",
+      "cursor",
+      "opencode"
+    ]
+  },
+  "safety": {
+    "writeAccessApproved": true,
+    "writeAccessApprovedAtUtc": "2026-12-14T03:16:28.6126527Z"
+  }
+}

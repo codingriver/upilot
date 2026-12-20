@@ -1,0 +1,69 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "native-test-bridge",
+  "subtitle": "Flow 与原生测试交接",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "native-editmode",
+      "subtitle": "一个原生 EditMode 测试的权威结果与释放回执",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "native-editmode/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "utf/official",
+            "stepId": "upilot.unity_test_run",
+            "arguments": {
+              "testMode": "EditMode",
+              "testNames": [
+                "CodingRiver.UPilot.Flow.Tests.FlowPlanV2PolicyTests.AllPoliciesRoundtripTogetherWithoutChangingOriginalBudget"
+              ]
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 25000,
+            "pollIntervalMs": 100
+          },
+          {
+            "kind": "Action",
+            "nodeId": "utf/receipt",
+            "stepId": "test.regression_utf_receipt",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "bindings": {
+              "result": {
+                "output": {
+                  "nodeId": "utf/official",
+                  "scope": "currentCase",
+                  "path": "/result"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "native-editmode/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "框架与能力",
+    "items": [
+      {
+        "selectionId": "native-editmode",
+        "caseId": "native-editmode",
+        "subtitle": "一个原生 EditMode 测试的权威结果与释放回执",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

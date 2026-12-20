@@ -1,0 +1,72 @@
+// Teaching source: this .cs.txt file is inert until deliberately copied as project C#.
+// Amounts use integer minor currency units. Replace the teaching quote formula with
+// the project's real business API; do not calculate the test's expected value here.
+#if UNITY_EDITOR && UPILOT
+using CodingRiver.UPilot.Flow;
+
+namespace UPilot.FlowExamples.Shipping
+{
+    [FlowStep("example.shipping.quote",
+        Description = "Teaching shipping quote in integer minor currency units.",
+        ArgumentsExample = "{\"subtotal\":5000,\"baseFee\":800,\"freeFrom\":10000}")]
+    public sealed class ShippingQuoteStep : FlowJsonStepBase
+    {
+        protected override FlowArgumentSchema Arguments => new FlowArgumentSchema()
+            .Integer("subtotal", min: 0, required: true)
+            .Integer("baseFee", defaultValue: 800, min: 0)
+            .Integer("freeFrom", defaultValue: 10000, min: 1);
+
+        protected override FlowArgumentSchema Outputs => new FlowArgumentSchema()
+            .Integer("fee", min: 0, required: true);
+
+        protected override string PhasePrefix => "example.shipping.quote";
+
+        // Pure parameter relationship. Never query a service, create a fixture or
+        // calculate/assert the business result during parameter validation.
+        protected override void ValidateArguments(FlowArgumentReader arguments)
+        {
+            RequireArgument(arguments.Integer("baseFee") <= arguments.Integer("freeFrom"),
+                "baseFee", "EXAMPLE_SHIPPING_RATE_INVALID",
+                "baseFee must not exceed freeFrom in this teaching rate policy.");
+        }
+
+        protected override void Begin(FlowCommittedPhase phase, FlowArgumentReader arguments)
+        {
+            long subtotal = arguments.Integer("subtotal");
+            long baseFee = arguments.Integer("baseFee");
+            long freeFrom = arguments.Integer("freeFrom");
+
+            // Teaching business implementation: the threshold is inclusive.
+            // Real projects call their actual shipping business API in this callback.
+            long fee = subtotal >= freeFrom ? 0 : baseFee;
+            Output(phase, "fee", fee);
+            Succeed();
+        }
+    }
+
+    [FlowStep("example.shipping.assert_fee",
+        Description = "Asserts a quoted shipping fee against independent test data.",
+        ArgumentsExample = "{\"actual\":0,\"expected\":800}")]
+    public sealed class ShippingAssertFeeStep : FlowJsonStepBase
+    {
+        protected override FlowArgumentSchema Arguments => new FlowArgumentSchema()
+            .Integer("actual", min: 0, required: true)
+            .Integer("expected", min: 0, required: true);
+
+        protected override string PhasePrefix => "example.shipping.assert_fee";
+
+        protected override void Begin(FlowCommittedPhase phase, FlowArgumentReader arguments)
+        {
+            long actual = arguments.Integer("actual");
+            long expected = arguments.Integer("expected");
+
+            // Equality is the test assertion, not a parameter-validity rule.
+            if (actual != expected)
+                throw new FlowStepException("EXAMPLE_SHIPPING_FEE_MISMATCH",
+                    "Expected shipping fee " + expected + " but received " + actual + ".");
+
+            Succeed();
+        }
+    }
+}
+#endif

@@ -1,0 +1,46 @@
+{
+    "name": "UPilot.Flow.Menu.Steps.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow",
+    "references": [
+        "UPilot.Editor",
+        "UPilot.Flow.Contracts",
+        "UPilot.Lifecycle.Core",
+        "UPilot.Flow.UIToolkit.Editor",
+        "UPilot.Flow.UIToolkit.Selectors.Editor",
+        "UPilot.Flow.UIToolkit.TestFramework.Editor",
+        "UPilot.Flow.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UPILOT_FLOW_UITK_NATIVE",
+        "!UNITY_6000_3 || UPILOT_FLOW_UI_TEST_FRAMEWORK_6_3",
+        "!UNITY_6000_4 || UPILOT_FLOW_UI_TEST_FRAMEWORK_6_4",
+        "UPILOT_FLOW_HAS_TEST_FRAMEWORK",
+        "UNITY_6000_3 || UNITY_6000_4"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ui.test-framework",
+            "expression": "[6.3.0,6.4.0)",
+            "define": "UPILOT_FLOW_UI_TEST_FRAMEWORK_6_3"
+        },
+        {
+            "name": "com.unity.ui.test-framework",
+            "expression": "[6.4.0,6.5.0)",
+            "define": "UPILOT_FLOW_UI_TEST_FRAMEWORK_6_4"
+        },
+        {
+            "name": "com.unity.test-framework",
+            "expression": "",
+            "define": "UPILOT_FLOW_HAS_TEST_FRAMEWORK"
+        }
+    ],
+    "noEngineReferences": false
+}

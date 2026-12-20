@@ -1,0 +1,21 @@
+{
+    "name": "UPilot.Flow.Yaml",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Yaml",
+    "references": [
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "YamlDotNet.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

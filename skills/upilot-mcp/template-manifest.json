@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "agentRulesVersion": 111,
+  "skillPackVersion": 179,
+  "defaultHttpPort": 8011,
+  "templates": {
+    "agentRules": "AGENTS.md.template",
+    "skill": "SKILL.md.template",
+    "openai": "agents/openai.yaml.template"
+  },
+  "skills": [
+    {
+      "name": "upilot-mcp",
+      "directory": "upilot-mcp",
+      "sharedFiles": []
+    },
+    {
+      "name": "upilot-flow",
+      "directory": "upilot-flow",
+      "sharedFiles": [
+        {
+          "source": "upilot-mcp/references/common.md",
+          "target": "references/common.md"
+        },
+        {
+          "source": "upilot-mcp/references/safety.md",
+          "target": "references/safety.md"
+        },
+        {
+          "source": "upilot-mcp/references/workflows.md",
+          "target": "references/workflows.md"
+        }
+      ]
+    },
+    {
+      "name": "upilot-diagnostics",
+      "directory": "upilot-diagnostics",
+      "sharedFiles": [
+        {
+          "source": "upilot-mcp/references/common.md",
+          "target": "references/common.md"
+        },
+        {
+          "source": "upilot-mcp/references/safety.md",
+          "target": "references/safety.md"
+        },
+        {
+          "source": "upilot-mcp/references/workflows.md",
+          "target": "references/workflows.md"
+        }
+      ]
+    },
+    {
+      "name": "upilot-tracer",
+      "directory": "upilot-tracer",
+      "sharedFiles": [
+        {
+          "source": "upilot-mcp/references/common.md",
+          "target": "references/common.md"
+        },
+        {
+          "source": "upilot-mcp/references/safety.md",
+          "target": "references/safety.md"
+        },
+        {
+          "source": "upilot-mcp/references/workflows.md",
+          "target": "references/workflows.md"
+        }
+      ]
+    },
+    {
+      "name": "upilot-assetprobe",
+      "directory": "upilot-assetprobe",
+      "sharedFiles": [
+        {
+          "source": "upilot-mcp/references/common.md",
+          "target": "references/common.md"
+        },
+        {
+          "source": "upilot-mcp/references/safety.md",
+          "target": "references/safety.md"
+        },
+        {
+          "source": "upilot-mcp/references/workflows.md",
+          "target": "references/workflows.md"
+        }
+      ]
+    },
+    {
+      "name": "upilot-setup",
+      "directory": "upilot-setup",
+      "sharedFiles": [
+        {
+          "source": "upilot-mcp/references/common.md",
+          "target": "references/common.md"
+        },
+        {
+          "source": "upilot-mcp/references/safety.md",
+          "target": "references/safety.md"
+        },
+        {
+          "source": "upilot-mcp/references/workflows.md",
+          "target": "references/workflows.md"
+        }
+      ]
+    }
+  ],
+  "legacySkillNames": [
+    "upilot-unity-mcp"
+  ]
+}

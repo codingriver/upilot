@@ -1,0 +1,35 @@
+{
+    "name": "UPilot.Flow.TestFramework.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow",
+    "references": [
+        "UPilot.Editor",
+        "UPilot.Flow.Yaml",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.UPilotIntegration.Editor",
+        "UPilot.Outputs"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UPILOT_FLOW_HAS_TEST_FRAMEWORK"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "",
+            "define": "UPILOT_FLOW_HAS_TEST_FRAMEWORK"
+        }
+    ],
+    "noEngineReferences": false
+}

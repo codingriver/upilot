@@ -1,0 +1,190 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Capture bookmark scope contracts",
+  "budget": {
+    "totalMs": 900000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "allow-levels",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "allow-levels/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "allow-levels/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "allow-levels/emit",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "allow-levels/only-self",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "contains": "UPILOT_CONSOLE_PROBE",
+              "toSequenceExclusive": -1
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "allow-levels/not-historical",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "allow-levels/only-self",
+                  "scope": "currentCase",
+                  "path": "/count"
+                }
+              },
+              "expected": {
+                "literal": 0
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "allow-levels/finally",
+        "children": []
+      },
+      "logPolicy": [
+        {
+          "id": "any-arbitrary-name",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Assert",
+            "Exception"
+          ],
+          "maximumCount": -1
+        }
+      ]
+    },
+    {
+      "caseId": "empty-capture",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "empty-capture/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "empty-capture/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "empty-capture/read",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "fromSequence": 0,
+              "toSequenceExclusive": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "empty-capture/zero",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "empty-capture/read",
+                  "scope": "currentCase",
+                  "path": "/count"
+                }
+              },
+              "expected": {
+                "literal": 0
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "empty-capture/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "no-capture",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "no-capture/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "no-capture/coords",
+            "stepId": "acceptance.flow_capture_positions",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "no-capture/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "报告与日志",
+    "items": [
+      {
+        "selectionId": "allow-levels",
+        "caseId": "allow-levels",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "允许级别与查询范围"
+      },
+      {
+        "selectionId": "empty-capture",
+        "caseId": "empty-capture",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "有采集的空查询区间"
+      },
+      {
+        "selectionId": "no-capture",
+        "caseId": "no-capture",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "无采集与游标区间边界"
+      }
+    ]
+  }
+}

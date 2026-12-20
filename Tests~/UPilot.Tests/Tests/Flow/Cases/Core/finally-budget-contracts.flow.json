@@ -1,0 +1,49 @@
+{
+  "subtitle": "Finally 预算与终止契约",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "contracts",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Finally 预算与终止契约",
+      "caseId": "contracts",
+      "caseTimeoutMs": 20000,
+      "finallyTimeoutMs": 6000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "contracts/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "contracts/check",
+            "stepId": "acceptance.finally_budget_contract",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "contracts/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "Finally 预算与终止契约",
+        "caseId": "contracts",
+        "selectionId": "contracts",
+        "tier": 1,
+        "inputs": {}
+      }
+    ]
+  }
+}

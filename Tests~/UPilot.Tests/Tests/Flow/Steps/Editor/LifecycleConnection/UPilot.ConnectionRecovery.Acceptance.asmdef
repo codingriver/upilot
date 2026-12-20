@@ -1,0 +1,17 @@
+{
+  "name": "UPilot.ConnectionRecovery.Acceptance",
+  "references": [
+    "UPilot.Editor",
+    "UPilot.Lifecycle.Core",
+    "UPilot.Flow.Contracts",
+    "UPilot.Flow.Core",
+    "UPilot.Flow.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UPILOT"
+  ]
+}

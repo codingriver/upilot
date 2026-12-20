@@ -1,0 +1,141 @@
+{
+  "subtitle": "跨运行模式重载保留 Finally 期限",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Finally deadline survives actual Play/Edit Reload",
+  "budget": {
+    "totalMs": 3000000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "跨运行模式重载保留 Finally 期限",
+      "caseId": "object-reload",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-reload/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 50
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/seed",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "seed",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/enter",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/play-observe",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "afterReload",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-reload/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-reload/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/exit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-reload/edit-observe",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "afterReload",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "prepareMode": "EditMode",
+      "finallyTimeoutMs": 60000
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "跨运行模式重载保留 Finally 期限",
+        "selectionId": "object-reload/once",
+        "tier": 1,
+        "caseId": "object-reload",
+        "inputs": {
+          "seed": 9007199254740993
+        }
+      }
+    ]
+  }
+}

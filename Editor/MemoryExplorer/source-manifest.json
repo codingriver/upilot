@@ -1,0 +1,286 @@
+{
+  "source": "https://github.com/pschraut/UnityHeapExplorer",
+  "version": "4.0.0",
+  "files": [
+    {
+      "source": "Editor\\Scripts\\AbstractTreeView.cs",
+      "sha256": "afada030c673d6a319adca9f4ec0ee0d770f35a7303679c877c84236b761719f"
+    },
+    {
+      "source": "Editor\\Scripts\\AbstractView.cs",
+      "sha256": "51a86dcae43236aff9704b0daa3acff93447176250f9866b30a1adef8e9e879c"
+    },
+    {
+      "source": "Editor\\Scripts\\CompareSnapshotsView\\CompareSnapshotsControl.cs",
+      "sha256": "98ee87eb6cc74e544d158e93cacc2cdc606f066387b155d5b591e724689d0568"
+    },
+    {
+      "source": "Editor\\Scripts\\CompareSnapshotsView\\CompareSnapshotsView.cs",
+      "sha256": "25315c5bfac8ea503efc18eca87b796fa5d9846f3593aa7f8abf5c0ed08a41d4"
+    },
+    {
+      "source": "Editor\\Scripts\\ConnectionsView\\ConnectionsControl.cs",
+      "sha256": "2b74aee9b024ae2fa1c854584fc7ba0392f9ae22b75d60961ae78c6ab203744f"
+    },
+    {
+      "source": "Editor\\Scripts\\ConnectionsView\\ConnectionsView.cs",
+      "sha256": "a337731983fac717320fbebad6612e2f04e5aafd7048641fae89f8d1b1b925bb"
+    },
+    {
+      "source": "Editor\\Scripts\\CsvExport\\CsvExportView.cs",
+      "sha256": "99694dddd412bf36e8eed15359d757a94a599cb0bc4eaa50f9a2bc822c9acb0c"
+    },
+    {
+      "source": "Editor\\Scripts\\DataVisualizer\\DataVisualizer.cs",
+      "sha256": "2f3e62cf1f0732ec6967139c1b065bcda048325ce5bdc46abc212ec5034bbd63"
+    },
+    {
+      "source": "Editor\\Scripts\\GCHandlesView\\GCHandlesControl.cs",
+      "sha256": "8e4ed4bf198d3dda8998ab3a8e2bdcebfea28a754f25d6117ce79136ca19a249"
+    },
+    {
+      "source": "Editor\\Scripts\\GCHandlesView\\GCHandlesView.cs",
+      "sha256": "27a611aa180a00735bfbf733c31129ea789e1ae22204b5fb1db24fc639dd5968"
+    },
+    {
+      "source": "Editor\\Scripts\\HeapExplorerWindow.cs",
+      "sha256": "0e8c056926b3010b24d3cda87034d016fc8f9c059ded5044c3f12e034cbebdb5"
+    },
+    {
+      "source": "Editor\\Scripts\\HeEditorGUI.cs",
+      "sha256": "66ab3f41854154a950555b362f7d280b920e48309cad4c7b2e489173b65d42a3"
+    },
+    {
+      "source": "Editor\\Scripts\\HeEditorStyles.cs",
+      "sha256": "ccd4435699003201b1a857bf20fbb27791862fd5da521b6f3122b30415ce8f70"
+    },
+    {
+      "source": "Editor\\Scripts\\HeEditorUtility.cs",
+      "sha256": "424cca9ec026d2caf59a5891cc87e48b8cb311ffcffcb37f26a3c66df9491c2a"
+    },
+    {
+      "source": "Editor\\Scripts\\HeGlobals.cs",
+      "sha256": "90667eca8e65383de148875690cb9fa38b3ff121f8f006c651e272129a73c3ee"
+    },
+    {
+      "source": "Editor\\Scripts\\HeMruFiles.cs",
+      "sha256": "9fe0ef8d459efcd34f41dad58d8ffbf187bdef87f5a8e0a20c8a80ca6d2d613f"
+    },
+    {
+      "source": "Editor\\Scripts\\HexViewControl.cs",
+      "sha256": "0cae8925e8747b4ab04a03c8f05779939ffc0fa6ef1196e751bf371514dbaec0"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedHeapSectionsView\\ManagedHeapSectionsControl.cs",
+      "sha256": "08f2518b59fc8ea042865d2e117923d6d42506ed2dedd2f105a1ceef59d14222"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedHeapSectionsView\\ManagedHeapSectionsView.cs",
+      "sha256": "4156abdabca03bfc6650d404763fe6545aea62254322d7ea74499988ecd7e6dd"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedObjectDuplicatesView\\ManagedObjectDuplicatesControl.cs",
+      "sha256": "21f646ce0f4ced60b3a7b06763a470249cf616a0d7b165d90bdaa611ab5ce330"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedObjectDuplicatesView\\ManagedObjectDuplicatesView.cs",
+      "sha256": "a30e869ed3b0ce9f343c4fb401ab376ceb521c910f1f85820b867539eb276289"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedObjectsView\\ManagedObjectsControl.cs",
+      "sha256": "8855b4aa10e67392f7f3d467c7c7c372d5ec269e746a402c03a18d7dbd0071c8"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedObjectsView\\ManagedObjectsView.cs",
+      "sha256": "0a6fa5a95178b640818c02cdd1d39bd72fde14e76f8f635e57895bfd44781f2d"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedTypesView\\ManagedTypesControl.cs",
+      "sha256": "395b0d704c9c043e48e9698d2dc056760f022ded840a56826314e2d15e306bbc"
+    },
+    {
+      "source": "Editor\\Scripts\\ManagedTypesView\\ManagedTypesView.cs",
+      "sha256": "c271de23224c9ad52390ec27f3773b95bb8b3692b7a370bc94999b38204d2a29"
+    },
+    {
+      "source": "Editor\\Scripts\\MemoryReader.cs",
+      "sha256": "4c385481fe6097cd7836bb5f7fe00138e6ece014527eaa1b74d9799de31c50e4"
+    },
+    {
+      "source": "Editor\\Scripts\\MemoryWindow.cs",
+      "sha256": "cded9a3b2791c5a2a2cf09ef3b193f2a9c9c47c0ef80ab2ef144e525bcb30175"
+    },
+    {
+      "source": "Editor\\Scripts\\NativeObjectsView\\AbstractNativeObjectsView.cs",
+      "sha256": "7c2ba60c9a40c78241df232e634455597f2d344900c34cd0521a73bd57bb7854"
+    },
+    {
+      "source": "Editor\\Scripts\\NativeObjectsView\\NativeObjectControl.cs",
+      "sha256": "600ac118dbeb3057b5dc98f3d25c7eb017f448d9fa9d45182d4b5c18d8bdf58f"
+    },
+    {
+      "source": "Editor\\Scripts\\NativeObjectsView\\NativeObjectDuplicatesView.cs",
+      "sha256": "ae61e9d1d7a51d6fdbe0e988c29934436c9a1a7f09b1a9dd0802621b50008bca"
+    },
+    {
+      "source": "Editor\\Scripts\\NativeObjectsView\\NativeObjectPreviewView.cs",
+      "sha256": "a6ad4dba1343cf0b30d60370f0275f994e0214c87baa98a8526763fa03ff49d1"
+    },
+    {
+      "source": "Editor\\Scripts\\NativeObjectsView\\NativeObjectsControl.cs",
+      "sha256": "bf543433971626416a431ca9deb48b500ad50d2940e04a0aff62b34f0235ffdf"
+    },
+    {
+      "source": "Editor\\Scripts\\NativeObjectsView\\NativeObjectsView.cs",
+      "sha256": "6df3fc27f4d3b08f8079ede63db11aa006780d8e61956d4c23b171a90b5e9430"
+    },
+    {
+      "source": "Editor\\Scripts\\OverviewView\\OverviewView.cs",
+      "sha256": "5ae93c79669ddd57e82351dbbbe7db1f7633207db42805db262a34949dc6ed01"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedConnection.cs",
+      "sha256": "e665fbadb71462982f056be481e8fef4d527aae59b8b0eda3aab8737b2985ced"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedCoreTypes.cs",
+      "sha256": "c4e5beaf1dcf862898cc581ee1a2da498d67927ee8d11b414524c65100edc7df"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedGCHandle.cs",
+      "sha256": "3038a5c2189f8ebdb14cc0182c4c05d8bf588012985978a4106482c6a4e0d242"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedManagedField.cs",
+      "sha256": "09b622acf5a5594798150c27ff1b8e7fd925b269ac480c73f059dd8ac2883f5d"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedManagedObject.cs",
+      "sha256": "8e8e1a0f2764b920e6f7d609b30bd46405e592c906e94cc6968b707f99478e59"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedManagedObjectCrawler.cs",
+      "sha256": "02496bcd93d5f6b953d823de0444776e2842dfa2a739ccecf315387248c2e99f"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedManagedStaticField.cs",
+      "sha256": "982d461f95fb35fbfb6670dca13dfb1a8820b12c6f0605fd6f8f61019d9600b1"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedManagedType.cs",
+      "sha256": "5007ad1c82c434017f119d21a6616c94585fcfa111056f1d3782e73dcabd314f"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedMemorySection.cs",
+      "sha256": "ebc6f089afdd714dcb420d3b58b5947d18b875a7b7f981baf9e80d7905891680"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedMemorySnapshot.cs",
+      "sha256": "008c43205480e57263736994ff68548540c9f74362bcb7d913944c022df5ffbd"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedMemorySnapshotEx.cs",
+      "sha256": "a2bf602420045c46d0a9c30e63b4178917011ef9ebc2e31b52f2df5f3d7bef80"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedMemorySnapshotHeader.cs",
+      "sha256": "4ebf5e9d6a26f69f226909e28dcca879eec1b5ac39d78a4d29d527882894b0b9"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedNativeType.cs",
+      "sha256": "bd2b2725faa33ab6666272272c348f47f6cad272c34053b7febcf62a654eaf60"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedNativeUnityEngineObject.cs",
+      "sha256": "8d92e926d5ae588da6623df96ce161614c1f928ec9b464bfac0e7cac96345eb0"
+    },
+    {
+      "source": "Editor\\Scripts\\PackedTypes\\PackedVirtualMachineInformation.cs",
+      "sha256": "e7ec98bee8d948355547e4b4b6ac83c23c3fb9f7e15a8d30fa44bb0e806712d0"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\ArrayElementPropertyGridItem.cs",
+      "sha256": "fe2f0201634bdcb0a190d7040b656269fb8455afd47e8a17769012266f928e20"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\ArrayPropertyGridItem.cs",
+      "sha256": "142e5961daca8852ebd3800b37b368a3e8a873897742d721ebaf6156c90b39f0"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\BaseClassPropertyGridItem.cs",
+      "sha256": "dbf8d8d47c6b19a4e0937cb07e3f5417b933829070780fe560d8e0a5794ae8e2"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\PrimitiveTypePropertyGridItem.cs",
+      "sha256": "f4c1e87cee80d755ee97792071494647eee2e4dcbe12c5a80d0651ffed7b854c"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\PropertyGridControl.cs",
+      "sha256": "b70818ca1a0a65a52a09de9608ec39f5adee60e31599d72dc11892995a52815a"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\PropertyGridItem.cs",
+      "sha256": "5f8641b70c2285fed508892cd1a15b6acf9614bfec3325aabbe63d0e86d36b25"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\PropertyGridView.cs",
+      "sha256": "543c8e7dcf2b5c648ec6644e6026b659aa34259f86088e11e54935cbd249d077"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\ReferenceTypePropertyGridItem.cs",
+      "sha256": "cde4a11de6f42a208a44e5ac743438ede48640efd990385c92477846ad52dc54"
+    },
+    {
+      "source": "Editor\\Scripts\\PropertyGrid\\ValueTypePropertyGridItem.cs",
+      "sha256": "c9534d63c44c4115f5a6b9e4c7c8fe89a8bfa912dbfd7ca34883ee968cb7cc79"
+    },
+    {
+      "source": "Editor\\Scripts\\RichTypes\\RichGCHandle.cs",
+      "sha256": "0498072f45a1feeb35700042d6e436c4f5e19931abbfdc2ac88ca3bf9f3a9641"
+    },
+    {
+      "source": "Editor\\Scripts\\RichTypes\\RichManagedObject.cs",
+      "sha256": "48502cb3d6ab6385cac05bd8e063be1082e93dd325dfab63acbd0f9bf977faf9"
+    },
+    {
+      "source": "Editor\\Scripts\\RichTypes\\RichManagedType.cs",
+      "sha256": "31177259cffaa09ac23e8c322b43d7703f3c252dcda822a506ca4bbc4a1d21a8"
+    },
+    {
+      "source": "Editor\\Scripts\\RichTypes\\RichNativeObject.cs",
+      "sha256": "5188371927a7eb8f1295526bb2b628a58938c2968aadc2f24ce88832e92891a5"
+    },
+    {
+      "source": "Editor\\Scripts\\RichTypes\\RichNativeType.cs",
+      "sha256": "875515ef7e4a8a914c5072487dae9c3640c922fe2bcc34bc627ded2c3428af7c"
+    },
+    {
+      "source": "Editor\\Scripts\\RichTypes\\RichStaticField.cs",
+      "sha256": "fec82311251af8d2927ca7f19904f03ef70b966371924ac0d8d6a7b233f33f49"
+    },
+    {
+      "source": "Editor\\Scripts\\RootPathView\\RootPathControl.cs",
+      "sha256": "6cf067c3568f62d9de1406ea7bc6dbeb248540adb3734b955de010f49e9d032b"
+    },
+    {
+      "source": "Editor\\Scripts\\RootPathView\\RootPathView.cs",
+      "sha256": "b0312e660b16d91763d03dd4da3b3bee429a13c7264c63d5106b98f6953f8229"
+    },
+    {
+      "source": "Editor\\Scripts\\SearchTextParser.cs",
+      "sha256": "96d8c19428774b0b116312c09b0a059bd3f0dcf5ffe4c499e2ad4f74f4d17410"
+    },
+    {
+      "source": "Editor\\Scripts\\StaticFieldsView\\StaticFieldsControl.cs",
+      "sha256": "fcadac49f93ebf933c22cbcbdf2d65c4fb899d6ac61cfdee8070ab95d03e964a"
+    },
+    {
+      "source": "Editor\\Scripts\\StaticFieldsView\\StaticFieldsView.cs",
+      "sha256": "b3c249d1dbeefec3a8a0cb89c87472d3e79afef9a8c75ca5717f2e2cd544d239"
+    },
+    {
+      "source": "Editor\\Scripts\\WelcomeView\\WelcomeView.cs",
+      "sha256": "031e3188444a5e137a2e958f7e5082ca84e4fe51ff980d8f7bc7bfee43c5ad14"
+    }
+  ]
+}

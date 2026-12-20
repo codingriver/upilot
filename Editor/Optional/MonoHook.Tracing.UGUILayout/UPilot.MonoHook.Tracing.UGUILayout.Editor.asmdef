@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.MonoHook.Tracing.UGUILayout.Editor",
+  "references": ["UPilot.MonoHook.Tracing.Editor", "UPilot.UGUILayout.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_MONOHOOK_TRACING", "!UPILOT_DISABLE_UGUI_LAYOUT", "UPILOT_UGUI_LAYOUT"],
+  "versionDefines": [{"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_UGUI_LAYOUT"}]
+}

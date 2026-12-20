@@ -1,0 +1,5 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Editor.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.ReportStorage.Acceptance")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.Tools.Editor")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.RuntimeUI.PlayMode.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.TestFramework.Editor")]

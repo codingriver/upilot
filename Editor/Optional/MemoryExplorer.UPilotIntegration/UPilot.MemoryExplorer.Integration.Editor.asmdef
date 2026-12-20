@@ -1,0 +1,20 @@
+{
+  "name": "UPilot.MemoryExplorer.Integration.Editor",
+  "rootNamespace": "CodingRiver.UPilot.MemoryExplorer",
+  "references": [
+    "UPilot.Diagnostics.Editor",
+    "UPilot.MemoryExplorer.Core",
+    "UPilot.MemoryExplorer.Editor",
+    "UPilot.Editor",
+    "UPilot.Lifecycle.Core",
+    "UPilot.Outputs"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true,
+  "noEngineReferences": false,
+  "defineConstraints": [
+    "!UPILOT_DISABLE_MEMORY_EXPLORER"
+  ]
+}

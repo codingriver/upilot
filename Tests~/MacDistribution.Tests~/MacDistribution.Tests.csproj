@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="../../Editor/Core/UPilotMacServerBundle*.cs" Link="Production/%(Filename)%(Extension)" />
+    <Compile Include="../../Editor/Core/MacServerStopControl.cs" Link="Production/MacServerStopControl.cs" />
+    <Compile Include="../../Editor/Core/MacServerProcessVerifier.cs" Link="Production/MacServerProcessVerifier.cs" />
+    <Compile Include="../../Editor/Core/DarwinProcessEvidence.cs" Link="Production/DarwinProcessEvidence.cs" />
+    <Compile Include="../../Editor/Core/MonotonicProbeBudget.cs" Link="Production/MonotonicProbeBudget.cs" />
+  </ItemGroup>
+</Project>

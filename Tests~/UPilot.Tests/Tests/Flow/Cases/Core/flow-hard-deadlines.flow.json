@@ -1,0 +1,49 @@
+{
+  "subtitle": "固定期限与强制终止",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow hard deadline acceptance",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "固定期限与强制终止",
+      "caseId": "contracts",
+      "caseTimeoutMs": 90000,
+      "finallyTimeoutMs": 6000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "contracts/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "hard-deadline/check",
+            "stepId": "acceptance.flow_hard_deadlines",
+            "arguments": {},
+            "timeoutMs": 60000,
+            "cleanupTimeoutMs": 3000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "contracts/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "固定期限与强制终止",
+        "caseId": "contracts",
+        "selectionId": "contracts",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

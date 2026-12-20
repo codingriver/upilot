@@ -1,0 +1,50 @@
+schemaVersion: 2
+name: "35-menu-advanced"
+subtitle: "高级菜单交互"
+description: Covers open_popup_menu, select_popup_menu_item, assert_menu_item, assert_menu_item_disabled, open_context_menu, select_context_menu_item.
+fixture:
+  host_window:
+    type: CodingRiver.UPilot.Flow.Examples.UPilotEditorAutomationToolkitWindow
+    reopen_if_open: false
+steps:
+  - action: click
+    selector: "#fixture-input"
+  # ToolbarMenu uses a native OS menu; this sample exercises the panel popup provider.
+  - name: Open panel popup menu
+    action: open_popup_menu
+    timeout: '30s'
+    selector: "#action-popup"
+  - name: Assert enabled menu item in popup
+    action: assert_menu_item
+    timeout: '30s'
+    selector: "#action-popup"
+    item: "Refresh"
+  - name: Select popup menu item
+    action: select_popup_menu_item
+    timeout: '30s'
+    selector: "#action-popup"
+    item: "Refresh"
+  - name: Assert popup selection result
+    action: assert_text
+    selector: "#toolbar-status"
+    expected: "Toolbar: refresh"
+  - name: Open context menu
+    action: open_context_menu
+    timeout: '30s'
+    selector: "#context-target"
+  - name: Assert enabled context menu item
+    action: assert_menu_item
+    timeout: '30s'
+    item: "Copy"
+  - name: Assert disabled context menu item
+    action: assert_menu_item_disabled
+    timeout: '30s'
+    item: "Paste"
+  - name: Select context menu item
+    action: select_context_menu_item
+    timeout: '30s'
+    item: "Copy"
+  - name: Assert context menu selection result
+    action: assert_text
+    selector: "#command-status"
+    expected: "Context: Copy"

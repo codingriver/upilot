@@ -1,0 +1,584 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "UIToolkit-Runtime",
+  "subtitle": "运行时交互与 RenderTexture 面板",
+  "budget": {
+    "totalMs": 4800000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "uitoolkit/runtime",
+      "subtitle": "UI Toolkit 运行时完整交互",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "uitoolkit/runtime/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/launch",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "pages-toolkit"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/states",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/states.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/click",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/click.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/input",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/input.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/fast-input",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/fast-input.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/focus",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/focus.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/values",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/values.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/swipe",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/swipe.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/wheel",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/wheel.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/horizontal",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/horizontal.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/position",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/position.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/viewport",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/viewport.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/drag",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/drag.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/hold",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/hold.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/double",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/double.stepgroup.json"
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/checkout",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/checkout.stepgroup.json"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "gestures-shared-panel"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/source-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance"
+                ]
+              },
+              "elementName": "item",
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/target-ready",
+            "stepId": "upilot.runtime_ui_wait",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "drop-document"
+                ]
+              },
+              "elementName": "slot",
+              "condition": "interactable",
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/drag",
+            "stepId": "upilot.runtime_ui_drag",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance"
+                ]
+              },
+              "elementName": "item",
+              "endTarget": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance",
+                  "drop-document"
+                ]
+              },
+              "endElementName": "slot"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/shared-panel/drop-readback",
+            "stepId": "upilot.runtime_ui_assert",
+            "arguments": {
+              "backend": "uitoolkit",
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot Runtime UI Acceptance"
+                ]
+              },
+              "elementName": "result",
+              "condition": "text",
+              "expected": "equipped"
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "uitoolkit/runtime/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/runtime/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "caseTimeoutMs": 1200000,
+      "finallyTimeoutMs": 240000
+    },
+    {
+      "caseId": "uitoolkit/texture",
+      "subtitle": "RenderTexture 面板",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "uitoolkit/texture/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/launch",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "pages-texture"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "texture/input",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/input.stepgroup.json"
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "uitoolkit/texture/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/texture/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "caseTimeoutMs": 1200000,
+      "finallyTimeoutMs": 240000
+    },
+    {
+      "caseId": "uitoolkit/negative",
+      "subtitle": "UI Toolkit 无效果点击反例",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "uitoolkit/negative/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/launch",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/open",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Open",
+              "parameterTypeNames": [
+                "System.String"
+              ],
+              "parameters": [
+                "pages-toolkit"
+              ]
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "UIToolkitRuntime/wrong-value",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/StepGroups/UIToolkitRuntime/wrong-value.stepgroup.json"
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "uitoolkit/negative/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/release",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "Release",
+              "parameterTypeNames": [],
+              "parameters": []
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/released",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilot UI release"
+                ]
+              },
+              "condition": "exists",
+              "expected": false
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/restore",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+              "methodName": "VerifyRelease",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": true
+            },
+            "timeoutMs": 20000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "uitoolkit/negative/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "caseTimeoutMs": 1200000,
+      "finallyTimeoutMs": 240000,
+      "expectedErrorCodes": [
+        "RUNTIME_UI_ASSERT_FAILED"
+      ]
+    }
+  ],
+  "suite": {
+    "group": "UI Toolkit",
+    "items": [
+      {
+        "selectionId": "uitoolkit/runtime/default",
+        "caseId": "uitoolkit/runtime",
+        "subtitle": "UI Toolkit 运行时完整交互",
+        "tier": 1000,
+        "inputs": {}
+      },
+      {
+        "selectionId": "uitoolkit/texture/default",
+        "caseId": "uitoolkit/texture",
+        "subtitle": "RenderTexture 面板",
+        "tier": 1,
+        "inputs": {}
+      },
+      {
+        "selectionId": "uitoolkit/negative/default",
+        "caseId": "uitoolkit/negative",
+        "subtitle": "UI Toolkit 无效果点击反例",
+        "tier": 1,
+        "inputs": {}
+      }
+    ]
+  }
+}

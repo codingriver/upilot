@@ -1,0 +1,54 @@
+{
+    "name": "UPilot.Flow.Tests",
+    "rootNamespace": "",
+    "references": [
+        "UPilot.Flow.UPilotIntegration.Editor",
+        "UPilot.Editor",
+        "UPilot.Flow.Examples",
+        "Unity.UI.TestFramework.Runtime",
+        "Unity.UI.TestFramework.Editor",
+        "UPilot.Flow.Yaml",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Core",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.Selectors",
+        "UPilot.Flow.UIToolkit.Editor",
+        "UPilot.Flow.UIToolkit.Selectors.Editor",
+        "UPilot.Flow.IMGUI.Editor",
+        "UPilot.Flow.UIToolkit.TestFramework.Editor",
+        "UPilot.Flow.UIToolkit.Steps.Editor",
+        "UPilot.Flow.TestFramework.Editor",
+        "UPilot.Flow.Steps.Editor",
+        "UPilot.Flow.Tools.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UPILOT_FLOW_UITK_NATIVE",
+        "UPILOT_FLOW_HAS_TEST_FRAMEWORK",
+        "UNITY_6000_4",
+        "UPILOT_FLOW_UI_TEST_FRAMEWORK_6_4"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ui.test-framework",
+            "expression": "[6.4.0,6.5.0)",
+            "define": "UPILOT_FLOW_UI_TEST_FRAMEWORK_6_4"
+        },
+        {
+            "name": "com.unity.test-framework",
+            "expression": "",
+            "define": "UPILOT_FLOW_HAS_TEST_FRAMEWORK"
+        }
+    ],
+    "noEngineReferences": false
+}

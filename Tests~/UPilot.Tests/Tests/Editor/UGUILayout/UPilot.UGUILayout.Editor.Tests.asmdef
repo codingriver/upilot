@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.UGUILayout.Editor.Tests",
+  "references": ["UPilot.Diagnostics.Editor", "UPilot.UGUILayout.Editor", "Unity.ugui", "UPilot.Flow.Editor", "UPilot.Flow.Contracts", "UPilot.Editor"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS", "!UPILOT_DISABLE_UGUI_LAYOUT", "UPILOT_UGUI_LAYOUT"],
+  "versionDefines": [{"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_UGUI_LAYOUT"}]
+}

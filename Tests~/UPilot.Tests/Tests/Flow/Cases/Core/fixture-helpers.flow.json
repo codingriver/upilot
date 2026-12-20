@@ -1,0 +1,459 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Scoped fixture public APIs",
+  "budget": {
+    "totalMs": 4200000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "cleanup",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cleanup/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cleanup/verify",
+            "stepId": "acceptance.fixture_helpers",
+            "arguments": {
+              "scenario": "cleanup"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cleanup/assert",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "cleanup/verify",
+                  "scope": "currentCase",
+                  "path": "/passed"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cleanup/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "preview",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "preview/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "preview/verify",
+            "stepId": "acceptance.fixture_helpers",
+            "arguments": {
+              "scenario": "preview"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "preview/assert",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "preview/verify",
+                  "scope": "currentCase",
+                  "path": "/passed"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "preview/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "override",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "override/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "override/verify",
+            "stepId": "acceptance.fixture_helpers",
+            "arguments": {
+              "scenario": "override"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "override/assert",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "override/verify",
+                  "scope": "currentCase",
+                  "path": "/passed"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "override/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "editor",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "editor/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "editor/verify",
+            "stepId": "acceptance.fixture_helpers",
+            "arguments": {
+              "scenario": "editor"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "editor/assert",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "editor/verify",
+                  "scope": "currentCase",
+                  "path": "/passed"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "editor/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "prefab",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "prefab/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "prefab/workspace",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "ownedPaths": [
+                "fixture.prefab"
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "prefab/verify",
+            "stepId": "acceptance.fixture_helpers",
+            "arguments": {
+              "scenario": "prefab"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000,
+            "bindings": {
+              "workspace": {
+                "output": {
+                  "nodeId": "prefab/workspace",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "prefab/assert",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "prefab/verify",
+                  "scope": "currentCase",
+                  "path": "/passed"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "prefab/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "prefab/release-workspace",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 12000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "partial",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "partial/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "partial/verify",
+            "stepId": "acceptance.fixture_helpers",
+            "arguments": {
+              "scenario": "partial"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "partial/finally",
+        "children": []
+      },
+      "expectedErrorCodes": [
+        "FIXTURE_EXPECTED_PARTIAL"
+      ]
+    },
+    {
+      "caseId": "cross-step",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cross-step/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cross-step/prepare",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "prepare"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cross-step/apply",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "apply"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cross-step/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cross-step/restore",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "restore"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "reload",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "reload/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reload/prepare",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "prepare"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/apply",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "apply"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/lost",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "lost"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "reload/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reload/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 12000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/restore",
+            "stepId": "acceptance.fixture_receipt",
+            "arguments": {
+              "action": "restore"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 12000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "Public fixture helpers",
+    "items": [
+      {
+        "selectionId": "fixture/cleanup",
+        "caseId": "cleanup",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/preview",
+        "caseId": "preview",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/override",
+        "caseId": "override",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/editor",
+        "caseId": "editor",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/prefab",
+        "caseId": "prefab",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/partial",
+        "caseId": "partial",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/cross-step",
+        "caseId": "cross-step",
+        "inputs": {}
+      },
+      {
+        "selectionId": "fixture/reload",
+        "caseId": "reload",
+        "inputs": {}
+      }
+    ]
+  }
+}

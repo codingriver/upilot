@@ -1,0 +1,231 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Prepare and StepGroup targeted contracts",
+  "budget": {
+    "totalMs": 5000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "cold",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cold/normal",
+        "children": [
+          {
+            "kind": "StepGroup",
+            "nodeId": "cold/setup",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/setup.stepgroup.yaml"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cold/assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "P1,monitor,P2,data,P3,required,",
+              "expectedValue": 7
+            },
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "cold/setup",
+                  "scope": "currentCase",
+                  "path": "/number"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cold/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "warm",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "warm/normal",
+        "children": [
+          {
+            "kind": "StepGroup",
+            "nodeId": "warm/setup",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/setup.stepgroup.yaml",
+            "arguments": {
+              "match": true,
+              "faultLow": true,
+              "value": 9
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "warm/assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "monitor,data,required,",
+              "expectedValue": 9
+            },
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "warm/setup",
+                  "scope": "currentCase",
+                  "path": "/number"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "warm/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "repeat",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "repeat/normal",
+        "children": [
+          {
+            "kind": "StepGroup",
+            "nodeId": "repeat/a",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/setup.stepgroup.yaml",
+            "arguments": {
+              "match": true
+            }
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "repeat/b",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/setup.stepgroup.yaml",
+            "arguments": {
+              "match": false
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "repeat/assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "monitor,data,required,P1,monitor,P2,data,P3,required,",
+              "expectedValue": 7
+            },
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "repeat/b",
+                  "scope": "currentCase",
+                  "path": "/number"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "repeat/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "param",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "param/normal",
+        "children": [
+          {
+            "kind": "StepGroup",
+            "nodeId": "param/setup",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/setup.stepgroup.yaml",
+            "bindings": {
+              "match": {
+                "input": {
+                  "name": "reuse"
+                }
+              },
+              "value": {
+                "input": {
+                  "name": "value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "param/assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "monitor,data,required,",
+              "expectedValue": 23
+            },
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "param/setup",
+                  "scope": "currentCase",
+                  "path": "/number"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "param/finally",
+        "children": []
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "reuse": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reuse",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "selection": [
+    {
+      "selectionId": "cold",
+      "caseId": "cold",
+      "inputs": {}
+    },
+    {
+      "selectionId": "warm",
+      "caseId": "warm",
+      "inputs": {}
+    },
+    {
+      "selectionId": "repeat",
+      "caseId": "repeat",
+      "inputs": {}
+    },
+    {
+      "selectionId": "param",
+      "caseId": "param",
+      "inputs": {
+        "reuse": true,
+        "value": 23
+      }
+    }
+  ]
+}

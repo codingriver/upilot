@@ -1,0 +1,656 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Capture writer seal vs. independent audit",
+  "budget": {
+    "totalMs": 2150000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "read-warning-scope",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "read-warning-scope/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/emit",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/second-probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/whole",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "fromSequence": 0,
+              "contains": "[UPilot][Flow][CaptureRead]"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/empty",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "fromSequence": 0,
+              "toSequenceExclusive": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/check",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "fromSequence": 0,
+              "contains": "[UPilot][Flow][CaptureRead]"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-warning-scope/out-of-band",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "read-warning-scope/check",
+                  "scope": "currentCase",
+                  "path": "/count"
+                }
+              },
+              "expected": {
+                "literal": 0
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "read-warning-scope/finally",
+        "children": []
+      },
+      "logPolicy": [
+        {
+          "id": "broad-text",
+          "action": "allow",
+          "messageContains": "unused-read-warning-sentinel"
+        },
+        {
+          "id": "no-read-warning-as-business",
+          "action": "deny",
+          "levels": [
+            "Warning"
+          ],
+          "messageContains": "[UPilot][Flow][CaptureRead]"
+        }
+      ]
+    },
+    {
+      "caseId": "auto-writer",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "auto-writer/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "auto-writer/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "auto-writer/emit",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "auto-writer/finally",
+        "children": []
+      },
+      "logPolicy": [
+        {
+          "id": "any-arbitrary-name",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Assert",
+            "Exception"
+          ],
+          "maximumCount": -1
+        }
+      ]
+    },
+    {
+      "caseId": "audit",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "audit/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "audit/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {
+              "verification": "full"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "audit/emit",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "audit/finally",
+        "children": []
+      },
+      "logPolicy": [
+        {
+          "id": "any-arbitrary-name",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Assert",
+            "Exception"
+          ],
+          "maximumCount": -1
+        }
+      ]
+    },
+    {
+      "caseId": "deny",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "deny/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "deny/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deny/outside-scope",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deny/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deny/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "deny/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.25
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [
+        {
+          "id": "probe-deny",
+          "action": "deny",
+          "levels": [
+            "Error"
+          ],
+          "messageContains": "UPILOT_CONSOLE_PROBE error",
+          "nodeIds": [
+            "deny/probe"
+          ]
+        }
+      ],
+      "expectedErrorCodes": [
+        "STEP_CONSOLE_POLICY_FAILED"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "deny/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "exceeded-allow",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "exceeded-allow/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "exceeded-allow/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "exceeded-allow/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "exceeded-allow/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "exceeded-allow/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.25
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [
+        {
+          "id": "probe-budget",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Exception",
+            "Assert"
+          ],
+          "messageContains": "UPILOT_CONSOLE_PROBE",
+          "maximumCount": 2
+        }
+      ],
+      "expectedErrorCodes": [
+        "STEP_CONSOLE_POLICY_FAILED"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "exceeded-allow/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "seal-contract",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "seal/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "seal/workspace",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": false,
+              "files": [
+                {
+                  "path": "fixture.txt",
+                  "content": "Seal contract workspace"
+                }
+              ]
+            },
+            "timeoutMs": 60000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "seal/probe",
+            "stepId": "acceptance.capture_seal_contract",
+            "arguments": {
+              "workspaceId": ""
+            },
+            "timeoutMs": 60000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "scope": "currentCase",
+                  "nodeId": "seal/workspace",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "seal/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "seal/release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 60000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    },
+    {
+      "subtitle": "同一采集跨 PlayMode 与 EditMode 后复用严格回读的记录头",
+      "caseId": "mode-cycle",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "mode-cycle/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/commit-prefix",
+            "stepId": "upilot.console_query",
+            "arguments": {
+              "fromSequence": 0,
+              "toSequenceExclusive": -1,
+              "contains": "UPILOT_CONSOLE_PROBE"
+            },
+            "timeoutMs": 15000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/enter-play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/after-reload",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "mode-cycle/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/return-edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "mode-cycle/emit-after-reload",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [
+        {
+          "id": "any-arbitrary-name",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Assert",
+            "Exception"
+          ],
+          "maximumCount": -1
+        }
+      ]
+    },
+    {
+      "caseId": "header-budget",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "header-budget/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "header-budget/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "header-budget/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "header-budget/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "header-budget/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.25
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [
+        {
+          "id": "probe-budget",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Exception",
+            "Assert"
+          ],
+          "maximumCount": 2
+        }
+      ],
+      "expectedErrorCodes": [
+        "STEP_CONSOLE_POLICY_FAILED"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "header-budget/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "报告与日志",
+    "items": [
+      {
+        "selectionId": "read-warning-scope",
+        "caseId": "read-warning-scope",
+        "inputs": {}
+      },
+      {
+        "selectionId": "auto-writer",
+        "caseId": "auto-writer",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "默认写入方封口"
+      },
+      {
+        "selectionId": "audit",
+        "caseId": "audit",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "显式完整审计"
+      },
+      {
+        "selectionId": "deny",
+        "caseId": "deny",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "拒绝范围内的日志"
+      },
+      {
+        "selectionId": "exceeded-allow",
+        "caseId": "exceeded-allow",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "消息匹配次数超限"
+      },
+      {
+        "selectionId": "seal-contract",
+        "caseId": "seal-contract",
+        "inputs": {}
+      },
+      {
+        "caseId": "mode-cycle",
+        "selectionId": "mode-cycle",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "跨模式采集与封口"
+      },
+      {
+        "caseId": "header-budget",
+        "selectionId": "header-budget",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "按记录头统计次数超限"
+      }
+    ]
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  }
+}

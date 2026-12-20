@@ -1,0 +1,40 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow Runner source compile diagnostics",
+  "budget": {
+    "totalMs": 60000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "source-compile-diagnostic",
+      "subtitle": "编译拒绝身份、预览与历史报告",
+      "caseTimeoutMs": 30000,
+      "finallyTimeoutMs": 3000,
+      "normal": {
+        "kind": "Action",
+        "nodeId": "verify",
+        "stepId": "acceptance.flow_source_compile_diagnostics",
+        "arguments": {},
+        "timeoutMs": 20000,
+        "cleanupTimeoutMs": 3000,
+        "pollIntervalMs": 50
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "items": [
+      {
+        "selectionId": "source-compile-diagnostic/contract",
+        "caseId": "source-compile-diagnostic",
+        "subtitle": "来源编译诊断契约",
+        "inputs": {}
+      }
+    ]
+  }
+}

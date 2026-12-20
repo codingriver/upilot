@@ -1,0 +1,92 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Prepare committed selection across Reload",
+  "budget": {
+    "totalMs": 5000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "reload",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "reload/normal",
+        "children": [
+          {
+            "kind": "Sequence",
+            "nodeId": "reload/prepare",
+            "children": [
+              {
+                "kind": "Action",
+                "nodeId": "reload/P1",
+                "stepId": "acceptance.prepare.record",
+                "arguments": {
+                  "label": "skipped",
+                  "matchThrows": true
+                },
+                "cleanupTimeoutMs": 1000,
+                "prepare": true,
+                "onMatchStartAt": "reload/mode"
+              },
+              {
+                "kind": "Action",
+                "nodeId": "reload/check",
+                "stepId": "acceptance.prepare.record",
+                "arguments": {
+                  "label": "check",
+                  "matches": true
+                },
+                "cleanupTimeoutMs": 1000,
+                "prepare": "check",
+                "onMatchStartAt": "reload/mode"
+              },
+              {
+                "kind": "Action",
+                "nodeId": "reload/mode",
+                "stepId": "upilot.enter_play_mode",
+                "arguments": {}
+              },
+              {
+                "kind": "Action",
+                "nodeId": "reload/mandatory",
+                "stepId": "acceptance.prepare.record",
+                "arguments": {
+                  "label": "mandatory"
+                },
+                "cleanupTimeoutMs": 1000
+              }
+            ]
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "mandatory,"
+            },
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "reload/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reload/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {}
+          }
+        ]
+      }
+    }
+  ],
+  "selection": [
+    {
+      "selectionId": "reload",
+      "caseId": "reload",
+      "inputs": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+    "name": "UPilot.Renderer.URP.Editor",
+    "rootNamespace": "CodingRiver.UPilot",
+    "references": [
+        "UPilot.Editor",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["UPILOT_RENDERER_URP_17_6", "UNITY_6000_0_OR_NEWER"],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.6.0",
+            "define": "UPILOT_RENDERER_URP_17_6"
+        }
+    ],
+    "noEngineReferences": false
+}

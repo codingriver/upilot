@@ -1,0 +1,175 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "ready",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "interactable",
+        "expected": true,
+        "elementName": "tab-form"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "click-tab-form",
+      "stepId": "upilot.runtime_ui_click",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "tab-form"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "selected",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "states",
+        "elementName": "page"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "save-exists",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "exists",
+        "expected": true,
+        "elementName": "save"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "save-visible",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "visible",
+        "expected": true,
+        "elementName": "save"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "save-enabled",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "enabled",
+        "expected": true,
+        "elementName": "save"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "no-effect-interactable",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "interactable",
+        "expected": false,
+        "elementName": "no-effect"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "covered-interactable",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "interactable",
+        "expected": false,
+        "elementName": "covered"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "absent-exists",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "exists",
+        "expected": false,
+        "elementName": "absent"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    }
+  ]
+}

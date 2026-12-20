@@ -1,0 +1,6 @@
+{
+  "name": "UPilot.RuntimeUI.Acceptance.Fixtures",
+  "rootNamespace": "CodingRiver.UPilot.Acceptance",
+  "references": [],
+  "autoReferenced": true
+}

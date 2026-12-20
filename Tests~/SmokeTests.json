@@ -1,0 +1,922 @@
+{
+  "schemaVersion": 2,
+  "description": "Module smoke only. Exact authored test identities; no runtime downsampling, retries or skipped passes.",
+  "project": "Tests~/UPilotTest",
+  "unity": [
+    {
+      "module": "flow.plan",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowPlanV2PolicyTests.AllPoliciesRoundtripTogetherWithoutChangingOriginalBudget"
+    },
+    {
+      "module": "flow.predicates",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowPredicateEvaluatorTests.InputReadsFrozenSelectedValuesAndRecordsTheirProvenance"
+    },
+    {
+      "module": "flow.persistence",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowV2PersistenceCodecTests.CodecAcceptsAnExplicitNullActiveChildWithoutInventingOne"
+    },
+    {
+      "module": "flow.storage",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowCheckpointFileStoreTests.InitialCreateUsesOneMoveAndExactReadbackWithoutInventingAnActiveChild"
+    },
+    {
+      "module": "flow.execution",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowV2OwnerBoundaryTests.SameHandleV2SuccessorKeepsOldAcceptedStateUntilExactWriteTerminates"
+    },
+    {
+      "module": "flow.handoff",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowHandoffDiagnosticTests.FailedBusinessWithVerifiedFinalizationPassesSnapshotChecksWithoutGrantingExecution"
+    },
+    {
+      "module": "flow.yaml",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Yaml.Tests.FlowYamlPlanImporterTests.BasicPathUsesActualRegistryAndSingleCompilerWithoutFactoriesOrExecution"
+    },
+    {
+      "module": "flow.selectors",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowSelectorAssemblyBoundaryTests.SelectorChildAndPseudoCoordinatesRetainTheirOriginalMeaning"
+    },
+    {
+      "module": "flow.ui.command",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowUiCommandBindingTests.ConsumedCommandsHaveOneActualTargetReceiptWithoutRootBubbleFallback"
+    },
+    {
+      "module": "lifecycle",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.Lifecycle.ServiceLifecycleMachineTests.BootstrapSuccess_RequiresCurrentConnectionAndVerifiedReceipt"
+    },
+    {
+      "module": "bridge.ready",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotBridgeReadinessTests.ExactAckCommitsManagerReadyOnceAndRetainsSnapshotIdentity"
+    },
+    {
+      "module": "bridge.transport",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotBridgeSendTests.NormalResultPreservesContextTimingAndUtf8Payload"
+    },
+    {
+      "module": "compile",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotCompileStartupTests.ConfiguredOwnerRejectsIdentityReplacementWithoutChangingState(\"producer\")"
+    },
+    {
+      "module": "compile",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotCompileStartupTests.ConfiguredOwnerRejectsIdentityReplacementWithoutChangingState(\"project\")"
+    },
+    {
+      "module": "ports",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotPortRegistryTests.CorruptRegistrationUsesEmptyTableAndStillProbesWithoutWriting(\"null\")"
+    },
+    {
+      "module": "ports",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotPortRegistryTests.CorruptRegistrationUsesEmptyTableAndStillProbesWithoutWriting(\"{\\\"D:/Project\\\":[18001,65536]}\")"
+    },
+    {
+      "module": "downloads",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotGitHubReleaseClientTests.EmptyTokenUsesBrowserAssetWithoutReleaseApi"
+    },
+    {
+      "module": "setup",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotSetupConfigurationTests.EmptyProjectAndUnrelatedAgentFilesRemainFirstSetupWithoutWrites"
+    },
+    {
+      "module": "execution.tools",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotExecutionCoreTests.CSharpValidatePreflightsBackendsWithoutExecutingBusinessCode"
+    },
+    {
+      "module": "console.capture",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.Automation.UPilotConsoleCaptureApiTests.CaptureSubscriptionsExistOnlyWhileOwnedCaptureIsActive"
+    },
+    {
+      "module": "snapshot",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotSnapshotTests.CameraDiscoveryIncludesInactiveSceneCameras"
+    },
+    {
+      "module": "test.runner",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotTestSelectionTests.ExactSelectorsUnionDeduplicatesAndReportsEachMatch"
+    },
+    {
+      "module": "assets",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotAssetTransferTests.CopyFilesPreservesSourcesAndImporterSettingsAndRefreshesOnce"
+    },
+    {
+      "module": "gizmos",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.Automation.AutomationGizmosTests.ValidOptionalFieldsAndPureValidation"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotServiceMaintenanceTests.AuthorizationRequiresExactProjectNotPackageVersion"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotReflectionPreflightTests.LegalCallExecutesExactlyOnce"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotServerLaunchTests.FrozenLogIdentityKeepsOneExactPathWhenOutputDefaultsChange"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotLifecycleEffectsTests.DuplicateStopRequestDispatchesTerminationOnceAndKeepsOriginalDeadline"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotQueueCleanupTests.MissingDisconnectedOrIncompleteSnapshotIsNotEmpty"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotDiagnosticLoggingTests.FirstIsImmediateAndRepeatsAreCountedWithoutQuietPollingNoise"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotProjectSettingsTests.JsonSaveMergesLatestSelectedFieldsAndPreservesUnknownAndAuthorization"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.Automation.AutomationStepRegistryTests.PublicValidationInvokesValidatorButNeverExecutesOrWritesRun"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowUiPointerBindingTests.SingleClickHasRealTargetReceiptsAndFailureAfterDownNeverSendsBusinessUp"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotPrefabPatchTests.DryRunDoesNotWriteAndApplyReloadsVerifiedFields"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotOutputPathsTests.DefaultDiagnosticsUseOwningProjectEvenWhenWorkingDirectoryChanges"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotExecutionResourceTests.CompiledValidationWarmsExecutionCacheWithoutBusinessInvocation"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotUserSettingsTests.AgentAuthorizationNoOpSaveDoesNotReadOrRepairMalformedDocument"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotBridgeHandshakeTests.EmptyServerLifetimeFailsAuthenticationWithoutAdvancingLocalLifetime"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowActionBindingResolverTests.AcceptedResolverDetachesParentAndRequiresEarlierCompletedVerifiedRecord"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowCaseOutcomeContextTests.FailureContextKeepsOriginalIdentitiesAndDetachedCommittedFailures"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowCompiledPlanReaderTests.NestedControlLegacyJsonAndUnicodeRoundtripWithoutResolvingBusinessTypes"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowControlReducerTests.SequenceRunsNormalThenFinallyWithoutRewritingAstOrCreatingExtraRuns"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowControlStateValidationTests.CompletedRequiresItsFinallyCompletionMarker"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowControlStorageMapperTests.CheckpointAndRestoredStateDoNotShareMutableFieldGraphs"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowControlWorkBoundTests.AbsorbingHardFinallyFactCostsZeroStructuralWork"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowExecutionPolicyContractTests.PolicyIsCanonicalHashedDecodedAndPreservesObservationalCallerFields"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowFixtureGroupContractTests.BorrowCannotAcquireCloseRightsAndOwnedCannotAcceptFabricatedExistingHandles"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowPhaseProtocolDeclarationTests.FrozenMetadataReaderUsesCompiledSchemaObjectsAndDetachedCopies"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowPlanV2CompilerTests.CanonicalGoldenSortsEscapesNumbersAndHashesExactUtf8"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowPolicyScreenshotExportTests.ExportUsesOnlyActualVerifiedPngBytesAndRecordsExactDestination"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowRuntimeCheckpointCodecTests.RuntimeShapeRoundtripsAllClosedReceiptFieldsWithoutSharedResultCopies"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowStoreLongPathTests.FileStreamPathConversionPreservesShortAndExplicitPathsAndNormalizesLongRelativeAndUncPaths"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowV2CheckpointValidatorTests.HardFinallyRetainsOriginalCleanupBudgetAndSkipsOrdinaryEvidenceBudget"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowV2ParentPhaseCheckpointTests.ValidationDetachesInputAndLeavesOriginalAcceptedGraphUnchangedOnFailure"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Yaml.Tests.FlowSourceParserTests.CsvAndJsonResolveRelativeToExplicitSourceAndPreserveOriginalSourceString"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Yaml.Tests.FlowYamlCaseDiscoveryTests.RecursiveDirectorySelectionExcludesOnlyExplicitFixtureScope"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Yaml.Tests.FlowYamlCodecTests.TypedJsonRoundTripPreservesReportFieldsAndEscaping"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowControlReducerTests.FinallyActionFailureDoesNotRequestRemainingFinallyBusinessWork"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.CommandLineParser_RejectsDuplicateArguments"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.CommandLineParser_ReadsExplicitYamlPath"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.MarkdownReporter_WritesCaseSuiteAndArtifactManifest"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.ReportPaths_SanitizeNamesAndPreserveArtifactLayout"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.YamlTestCaseFilter_MatchesFileNameAndCaseName"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowUnifiedImportTests.Importer_BuildsTwoCasesFromOriginalCsvSample"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowUnifiedImportTests.Importer_CompilesLoopAndConditionSelectorsPredicatesAndBounds"
+    },
+    {
+      "module": "assembly.smoke",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowUnifiedImportTests.Importer_ExpandsSetupMainAndFinallyForEveryRow"
+    },
+    {
+      "module": "flow.input.provider",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.InputSystem.TestFramework.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Providers.InputSystem.Tests.FlowInputProviderTests.RepeatedReadinessAndDisposeAcquireAndReleaseOneFixture"
+    },
+    {
+      "module": "flow.official.uitk",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.UIToolkit.TestFramework.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowOfficialUIToolkitAssemblyBoundaryTests.OfficialSdkHostTypesDoNotReferenceLegacyFlowOrOtherProviders"
+    },
+    {
+      "module": "tracer",
+      "testMode": "EditMode",
+      "assembly": "UPilot.MonoHook.Tracing.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.UPilotImportTracingTests.ImportPointsDefaultToDisabledAndPreservePassThroughPolicy"
+    },
+    {
+      "module": "test.assembly.identity",
+      "testMode": "EditMode",
+      "assembly": "UPilot.SelectionA.Tests.dll",
+      "testName": "CodingRiver.UPilot.SelectionEvidence.SharedFixture.Leaf"
+    },
+    {
+      "module": "test.assembly.identity",
+      "testMode": "EditMode",
+      "assembly": "UPilot.SelectionB.Tests.dll",
+      "testName": "CodingRiver.UPilot.SelectionEvidence.SharedFixture.Leaf"
+    },
+    {
+      "module": "runtime.uitk.pointer",
+      "testMode": "PlayMode",
+      "assembly": "UPilot.RuntimeUI.PlayMode.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.RuntimeUiToolkitPlayModeTests.RealUidocumentClickReportsDispatchAndInvokesNativeButtonOnce"
+    },
+    {
+      "module": "runtime.uitk.keyboard",
+      "testMode": "PlayMode",
+      "assembly": "UPilot.RuntimeUI.PlayMode.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.RuntimeUiToolkitPlayModeTests.InputAutomaticallyFocusesThenReplacesAppendsAndClearsThroughKeyboardEvents"
+    },
+    {
+      "module": "runtime.ugui.pointer",
+      "testMode": "PlayMode",
+      "assembly": "UPilot.RuntimeUI.UGUI.PlayMode.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.RuntimeUiUguiPlayModeTests.NativePointerClickRunsOnceAndNoEffectIsNotBusinessSuccess"
+    },
+    {
+      "module": "runtime.ugui.keyboard",
+      "testMode": "PlayMode",
+      "assembly": "UPilot.RuntimeUI.UGUI.PlayMode.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.RuntimeUiUguiPlayModeTests.AutomaticNativeFocusReplacesAppendsAndClearsWithActualValueEvents"
+    },
+    {
+      "module": "runtime.tmp.pointer",
+      "testMode": "PlayMode",
+      "assembly": "UPilot.RuntimeUI.TMP.PlayMode.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.RuntimeUiTmpPlayModeTests.NativePointerClickRunsOnceAndNoEffectIsNotBusinessSuccess"
+    },
+    {
+      "module": "runtime.tmp.keyboard",
+      "testMode": "PlayMode",
+      "assembly": "UPilot.RuntimeUI.TMP.PlayMode.Tests.dll",
+      "testName": "CodingRiver.UPilot.Tests.RuntimeUiTmpPlayModeTests.AutomaticNativeFocusReplacesAppendsAndClearsWithActualValueEvents"
+    },
+    {
+      "module": "flow.yaml",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowParsingAndPlanningTests.CurrentSchemaPreservesCustomParametersAndRejectsInvalidDefinitions"
+    },
+    {
+      "module": "flow.yaml",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowParsingAndPlanningTests.DataSourcesResolveExplicitRelativeCsvJsonAndInlineRows"
+    },
+    {
+      "module": "flow.yaml",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowParsingAndPlanningTests.LiteralTemplateDurationAndSelectorValidationRemainStrict"
+    },
+    {
+      "module": "flow.yaml",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowParsingAndPlanningTests.SampleAssetsAndRegisteredCustomStepUseCurrentMetadata"
+    },
+    {
+      "module": "flow.cli",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.CommandLineParser_ToFlowRunOptions_MapsStrictFlags"
+    },
+    {
+      "module": "flow.cli",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowReportingAndCliTests.CommandLineParser_ExplicitArgumentsOverrideCurrentEnvironment"
+    },
+    {
+      "module": "flow.schema",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.UPilotFlowSchemaTests.ActionDescriptorsGenerateSchemaMetadata"
+    },
+    {
+      "module": "flow.yaml",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Yaml.Tests.FlowYamlWaitMigrationTests.NoImplicitBuiltinAliasAndCustomMappingUsesUiContract"
+    },
+    {
+      "module": "flow.lifetime",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Flow.Core.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowV2OwnerBoundaryTests.CurrentLifetimeRecoveryIgnoresHistoricalCorruptionAndRejectsCurrentCorruption"
+    },
+    {
+      "module": "flow.text",
+      "testMode": "EditMode",
+      "assembly": "UPilot.Editor.Tests.dll",
+      "testName": "CodingRiver.UPilot.Flow.Tests.FlowUiPointerBindingTests.TextEdgesEditTheOwnedInputAndPreserveDelayedValueAndReplayRefusal"
+    }
+  ],
+  "python": [
+    {
+      "module": "mcp.registry",
+      "nodeId": "tests/test_v02_contracts.py::test_registry_is_stable_and_reports_flow_availability"
+    },
+    {
+      "module": "mcp.discovery",
+      "nodeId": "tests/test_v02_contracts.py::test_registry_find_supports_multi_token_queries_and_runtime_availability"
+    },
+    {
+      "module": "mcp.dispatch",
+      "nodeId": "tests/test_v02_contracts.py::test_dispatcher_preserves_authoritative_bridge_context"
+    },
+    {
+      "module": "mcp.transport",
+      "nodeId": "tests/test_bridge_frame_boundaries.py::test_production_handler_utf8_message_boundary[fragmented_unicode--1-None]"
+    },
+    {
+      "module": "mcp.transport",
+      "nodeId": "tests/test_bridge_frame_boundaries.py::test_production_handler_utf8_message_boundary[fragmented_unicode-1-None]"
+    },
+    {
+      "module": "lifecycle",
+      "nodeId": "tests/test_lifecycle_simplification.py::test_terminal_once_and_new_service_cannot_revive_history[test]"
+    },
+    {
+      "module": "lifecycle",
+      "nodeId": "tests/test_lifecycle_simplification.py::test_terminal_once_and_new_service_cannot_revive_history[operation]"
+    },
+    {
+      "module": "compile.state",
+      "nodeId": "tests/test_editor_execution_state_v2.py::test_only_correlated_terminal_snapshot_verifies_pending_batch"
+    },
+    {
+      "module": "compile.round",
+      "nodeId": "tests/test_write_batch_rounds.py::test_frozen_members_share_raw_evidence_not_historical_hashes[completed]"
+    },
+    {
+      "module": "compile.round",
+      "nodeId": "tests/test_write_batch_rounds.py::test_frozen_members_share_raw_evidence_not_historical_hashes[failed]"
+    },
+    {
+      "module": "config",
+      "nodeId": "tests/test_config_refresh_reads.py::test_explicit_project_path_controls_first_config_state_and_output_root[False]"
+    },
+    {
+      "module": "console",
+      "nodeId": "tests/test_console_evidence.py::test_capture_boundaries_are_reused_without_stop_authority"
+    },
+    {
+      "module": "console.tools",
+      "nodeId": "tests/test_console_capture_tools.py::test_console_capture_public_tools_are_registered_with_safety_metadata"
+    },
+    {
+      "module": "flow.ci",
+      "nodeId": "tests/test_flow_ci.py::test_ci_start_once_observes_original_operation_and_exports"
+    },
+    {
+      "module": "flow.yaml",
+      "nodeId": "tests/test_flow_yaml_import.py::test_ui_yaml_import_preserves_sources_and_rejects_old_or_mismatched_receipts"
+    },
+    {
+      "module": "flow.native.plan",
+      "nodeId": "tests/test_operation_flow_plan.py::test_retired_plan_presence_never_dispatches_import_or_allocates_an_operation[operation_start-None-stepPlan]"
+    },
+    {
+      "module": "flow.native.fixture",
+      "nodeId": "tests/test_operation_flow_fixture_wire.py::test_closed_nested_fixture_shape_rejects_before_core[path0-True]"
+    },
+    {
+      "module": "assets",
+      "nodeId": "tests/test_asset_transfer_batches.py::test_native_and_proxy_transfer_forward_identical_payload_once[arguments0-payload0-copy]"
+    },
+    {
+      "module": "snapshot",
+      "nodeId": "tests/test_snapshot_tools.py::test_snapshot_capture_applies_strict_defaults_and_polls_to_terminal"
+    },
+    {
+      "module": "execution",
+      "nodeId": "tests/test_execution_tools.py::test_csharp_eval_dispatches_once_with_normalized_contract"
+    },
+    {
+      "module": "execution.validation",
+      "nodeId": "tests/test_execution_tools.py::test_csharp_validate_dispatches_read_only_type_shape_without_values"
+    },
+    {
+      "module": "queue",
+      "nodeId": "tests/test_queue_cleanup.py::test_queue_authorization_defaults_and_explicit_values"
+    },
+    {
+      "module": "queue.bulk",
+      "nodeId": "tests/test_queue_bulk.py::test_bulk_single_use_and_incomplete_inventory_never_claims_all_cleared"
+    },
+    {
+      "module": "request.identity",
+      "nodeId": "tests/test_request_origin.py::test_registered_mcp_entry_isolates_concurrent_chat_metadata[tool_names0]"
+    },
+    {
+      "module": "skills",
+      "nodeId": "tests/test_skill_validation.py::test_clean_installed_copy_is_verified_without_repository_or_meta[.agents-installed]"
+    },
+    {
+      "module": "tests.inventory",
+      "nodeId": "tests/test_flow_test_inventory.py::test_closest_assembly_and_guid_reference_preserve_optional_boundary"
+    },
+    {
+      "module": "tests.acceptance",
+      "nodeId": "tests/test_flow_test_acceptance.py::test_uncertain_run_never_submits_second_start[timeout]"
+    },
+    {
+      "module": "tests.acceptance",
+      "nodeId": "tests/test_flow_test_acceptance.py::test_uncertain_run_never_submits_second_start[identity]"
+    },
+    {
+      "module": "acceptance",
+      "nodeId": "tests/test_acceptance_compact_shader.py::test_acceptance_checks_correlated_clean_result_without_cross_capture_cleanup"
+    },
+    {
+      "module": "shader",
+      "nodeId": "tests/test_acceptance_compact_shader.py::test_shader_diagnostics_forward_and_register_as_read_only"
+    }
+  ],
+  "flow": [
+    {
+      "module": "flow.yaml.expansion",
+      "path": "Tests~/UPilot.Tests/Tests/Flow/Suites/NativeSmoke.flow.yaml",
+      "caseIds": [
+        "typed_values",
+        "case_inputs",
+        "output_binding",
+        "expected_failure",
+        "file_workspace",
+        "prefab_patch",
+        "console_query",
+        "settings_document"
+      ],
+      "selection": [
+        {
+          "selectionId": "typed_values",
+          "caseId": "typed_values",
+          "inputs": {}
+        },
+        {
+          "selectionId": "case_inputs",
+          "caseId": "case_inputs",
+          "inputs": {
+            "status": "ready"
+          }
+        },
+        {
+          "selectionId": "output_binding",
+          "caseId": "output_binding",
+          "inputs": {}
+        },
+        {
+          "selectionId": "expected_failure",
+          "caseId": "expected_failure",
+          "inputs": {}
+        },
+        {
+          "selectionId": "file_workspace",
+          "caseId": "file_workspace",
+          "inputs": {}
+        },
+        {
+          "selectionId": "prefab_patch",
+          "caseId": "prefab_patch",
+          "inputs": {}
+        },
+        {
+          "selectionId": "console_query",
+          "caseId": "console_query",
+          "inputs": {}
+        },
+        {
+          "selectionId": "settings_document",
+          "caseId": "settings_document",
+          "inputs": {}
+        }
+      ]
+    },
+    {
+      "module": "flow.prepare.stepgroup",
+      "path": "Tests~/UPilot.Tests/Tests/Fixtures/Flow/PrepareSmoke/PrepareSmoke.plan.yaml",
+      "fixtures": "Tests~/UPilot.Tests/Tests/Fixtures/Flow/PrepareSmoke",
+      "caseIds": [
+        "cold",
+        "warm",
+        "middle",
+        "repeat",
+        "param",
+        "dynamic-8",
+        "warm_capture",
+        "reload"
+      ],
+      "selection": [
+        {
+          "selectionId": "cold",
+          "caseId": "cold",
+          "inputs": {}
+        },
+        {
+          "selectionId": "warm",
+          "caseId": "warm",
+          "inputs": {}
+        },
+        {
+          "selectionId": "middle",
+          "caseId": "middle",
+          "inputs": {}
+        },
+        {
+          "selectionId": "repeat",
+          "caseId": "repeat",
+          "inputs": {}
+        },
+        {
+          "selectionId": "param",
+          "caseId": "param",
+          "inputs": {
+            "reuse": true,
+            "value": 23
+          }
+        },
+        {
+          "selectionId": "dynamic-8",
+          "caseId": "dynamic-8",
+          "inputs": {}
+        },
+        {
+          "selectionId": "warm_capture",
+          "caseId": "warm_capture",
+          "inputs": {}
+        },
+        {
+          "selectionId": "reload",
+          "caseId": "reload",
+          "inputs": {}
+        }
+      ],
+      "prepareReports": {
+        "cold": [
+          {
+            "sequenceId": "cold/setup/environment",
+            "matchedNodeId": "",
+            "entryNodeId": "cold/setup/environment/P1",
+            "matched": [],
+            "notMatched": [
+              "cold/setup/environment/P1",
+              "cold/setup/environment/P2",
+              "cold/setup/environment/P3",
+              "cold/setup/environment/P7"
+            ],
+            "notChecked": [],
+            "skipped": []
+          }
+        ],
+        "warm": [
+          {
+            "sequenceId": "warm/setup/environment",
+            "matchedNodeId": "warm/setup/environment/P7",
+            "entryNodeId": "$end",
+            "matched": [
+              "warm/setup/environment/P7"
+            ],
+            "notMatched": [],
+            "notChecked": [
+              "warm/setup/environment/P1",
+              "warm/setup/environment/P2",
+              "warm/setup/environment/P3"
+            ],
+            "skipped": [
+              "warm/setup/environment/P1",
+              "warm/setup/environment/P2",
+              "warm/setup/environment/P3"
+            ]
+          }
+        ],
+        "middle": [
+          {
+            "sequenceId": "middle/setup/environment",
+            "matchedNodeId": "middle/setup/environment/P2",
+            "entryNodeId": "middle/setup/environment/P3",
+            "matched": [
+              "middle/setup/environment/P2"
+            ],
+            "notMatched": [
+              "middle/setup/environment/P3",
+              "middle/setup/environment/P7"
+            ],
+            "notChecked": [
+              "middle/setup/environment/P1"
+            ],
+            "skipped": [
+              "middle/setup/environment/P1",
+              "middle/setup/environment/P2"
+            ]
+          }
+        ],
+        "repeat": [
+          {
+            "sequenceId": "repeat/a/environment",
+            "matchedNodeId": "repeat/a/environment/P7",
+            "entryNodeId": "$end",
+            "matched": [
+              "repeat/a/environment/P7"
+            ],
+            "notMatched": [],
+            "notChecked": [
+              "repeat/a/environment/P1",
+              "repeat/a/environment/P2",
+              "repeat/a/environment/P3"
+            ],
+            "skipped": [
+              "repeat/a/environment/P1",
+              "repeat/a/environment/P2",
+              "repeat/a/environment/P3"
+            ]
+          },
+          {
+            "sequenceId": "repeat/b/environment",
+            "matchedNodeId": "",
+            "entryNodeId": "repeat/b/environment/P1",
+            "matched": [],
+            "notMatched": [
+              "repeat/b/environment/P1",
+              "repeat/b/environment/P2",
+              "repeat/b/environment/P3",
+              "repeat/b/environment/P7"
+            ],
+            "notChecked": [],
+            "skipped": []
+          }
+        ],
+        "param": [
+          {
+            "sequenceId": "param/setup/environment",
+            "matchedNodeId": "param/setup/environment/P7",
+            "entryNodeId": "$end",
+            "matched": [
+              "param/setup/environment/P7"
+            ],
+            "notMatched": [],
+            "notChecked": [
+              "param/setup/environment/P1",
+              "param/setup/environment/P2",
+              "param/setup/environment/P3"
+            ],
+            "skipped": [
+              "param/setup/environment/P1",
+              "param/setup/environment/P2",
+              "param/setup/environment/P3"
+            ]
+          }
+        ],
+        "dynamic-8": [],
+        "warm_capture": [
+          {
+            "sequenceId": "warm_capture/normal",
+            "matchedNodeId": "warm_capture/check",
+            "entryNodeId": "warm_capture/query",
+            "matched": [
+              "warm_capture/check"
+            ],
+            "notMatched": [],
+            "notChecked": [
+              "warm_capture/skip"
+            ],
+            "skipped": [
+              "warm_capture/skip"
+            ]
+          }
+        ],
+        "reload": [
+          {
+            "sequenceId": "reload/prepare",
+            "matchedNodeId": "reload/check",
+            "entryNodeId": "reload/mode",
+            "matched": [
+              "reload/check"
+            ],
+            "notMatched": [],
+            "notChecked": [
+              "reload/P1"
+            ],
+            "skipped": [
+              "reload/P1"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

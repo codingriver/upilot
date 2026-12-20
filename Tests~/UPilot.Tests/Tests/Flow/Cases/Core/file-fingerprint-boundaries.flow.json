@@ -1,0 +1,767 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "文件指纹：范围与读取失败",
+  "budget": {
+    "totalMs": 3000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "file-wrong-owner",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-wrong-owner-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-wrong-owner-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-wrong-owner-read",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "seed.txt",
+              "workspaceId": "foreign/resource/Workspace/case"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-wrong-owner-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-wrong-owner-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-wrong-owner-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_WORKSPACE_OWNER"
+      ]
+    },
+    {
+      "caseId": "file-oversize",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-oversize-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-oversize-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-oversize-setup",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "oversize"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-oversize-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-oversize-read",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "probe.bin",
+              "allowMissing": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "file-oversize-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-oversize-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-oversize-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-oversize-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_READ_FAILED"
+      ]
+    },
+    {
+      "caseId": "file-locked",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-locked-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-locked-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-locked-setup",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "locked"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-locked-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-locked-read",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "probe.bin",
+              "allowMissing": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "file-locked-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-locked-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-locked-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-locked-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_READ_FAILED"
+      ]
+    },
+    {
+      "caseId": "file-directory",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-directory-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-directory-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-directory-setup",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "directory"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-directory-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-directory-read",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "probe.bin",
+              "allowMissing": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "file-directory-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-directory-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-directory-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-directory-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_READ_FAILED"
+      ]
+    },
+    {
+      "caseId": "file-link",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-link-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-link-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-link-setup",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "link"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-link-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-link-read",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "path": "probe.bin",
+              "allowMissing": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "file-link-ws",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-link-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-link-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-link-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_FINGERPRINT_READ_FAILED"
+      ]
+    },
+    {
+      "caseId": "file-asset",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-asset-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-asset-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-asset-setup",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "asset"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-asset-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-asset-read",
+            "stepId": "upilot.file_fingerprint",
+            "arguments": {
+              "scope": "asset",
+              "path": "Assets/probe.txt"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-asset-setup",
+                  "scope": "currentCase",
+                  "path": "/assetPath"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-asset-hash",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "file-asset-read",
+                  "scope": "currentCase",
+                  "path": "/sha256"
+                }
+              },
+              "expected": {
+                "input": {
+                  "name": "expected"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-asset-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-asset-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-asset-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "expected": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      }
+    },
+    {
+      "caseId": "file-interleaved-replace",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-interleaved-replace-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-interleaved-replace-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin",
+                "replacement.tmp"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-interleaved-replace-race",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "interleaved-replace"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-interleaved-replace-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-interleaved-replace-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-interleaved-replace-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-interleaved-replace-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "file-absent-changed",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "file-absent-changed-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-absent-changed-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "files": [
+                {
+                  "path": "seed.txt",
+                  "content": "abc"
+                }
+              ],
+              "ownedPaths": [
+                "probe.bin",
+                "replacement.tmp"
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-absent-changed-race",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "create",
+              "variant": "absent-changed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "file-absent-changed-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "file-absent-changed-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "file-absent-changed-free",
+            "stepId": "upilot.acceptance.file_boundary",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "file-absent-changed-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "Flow Editor",
+    "items": [
+      {
+        "selectionId": "file-wrong-owner",
+        "caseId": "file-wrong-owner",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-oversize",
+        "caseId": "file-oversize",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-locked",
+        "caseId": "file-locked",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-directory",
+        "caseId": "file-directory",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-link",
+        "caseId": "file-link",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-asset",
+        "caseId": "file-asset",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-interleaved-replace",
+        "caseId": "file-interleaved-replace",
+        "inputs": {}
+      },
+      {
+        "selectionId": "file-absent-changed",
+        "caseId": "file-absent-changed",
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# Generated template artifacts are checked byte-for-byte on Linux and Windows.
+skills/*/SKILL.md text eol=lf
+skills/*/agents/openai.yaml text eol=lf
+.agents/skills/*/SKILL.md text eol=lf
+Documentation~/AgentRules/AGENTS.upilot.md text eol=lf

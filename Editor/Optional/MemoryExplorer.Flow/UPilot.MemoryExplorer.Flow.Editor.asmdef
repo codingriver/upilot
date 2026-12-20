@@ -1,0 +1,7 @@
+{
+  "name": "UPilot.MemoryExplorer.Flow.Editor",
+  "references": ["UPilot.Diagnostics.Editor", "UPilot.MemoryExplorer.Core", "UPilot.MemoryExplorer.Editor", "UPilot.MemoryExplorer.Integration.Editor", "UPilot.Flow.Contracts", "UPilot.Flow.Editor", "UPilot.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_MEMORY_EXPLORER", "!UPILOT_DISABLE_FLOW"]
+}

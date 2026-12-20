@@ -1,0 +1,20 @@
+{
+    "name": "UPilot.Flow.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Editor",
+    "references": [
+        "UPilot.TargetHighlight.Editor",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

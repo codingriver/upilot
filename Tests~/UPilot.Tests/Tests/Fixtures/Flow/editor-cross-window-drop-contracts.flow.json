@@ -1,0 +1,1779 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "EditorCrossWindowDropContracts",
+  "subtitle": "跨窗口拖放模块边界契约",
+  "budget": {
+    "totalMs": 9000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "drop-gameobject",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-gameobject-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-gameobject-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-gameobject-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "gameobject"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-gameobject-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-gameobject-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-gameobject-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-gameobject-assert",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "check",
+              "variant": "gameobject"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-gameobject-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-gameobject-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-gameobject-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "drop-ignore",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-ignore-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-ignore-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ignore-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "ignore"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-ignore-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ignore-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "notAccepted"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-ignore-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ignore-assert",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "check",
+              "variant": "ignore"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-ignore-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-ignore-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ignore-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "drop-detach",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-detach-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "detach"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-detach-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-detach-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-assert",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "check",
+              "variant": "detach"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-detach-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "drop-imgui",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-imgui-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-imgui-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-imgui-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "imgui"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-imgui-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-imgui-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-imgui-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-imgui-assert",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "check",
+              "variant": "imgui"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-imgui-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-imgui-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-imgui-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "drop-uitk-source",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-uitk-source-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-uitk-source-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-uitk-source-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "uitk-source"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-uitk-source-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-uitk-source-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-uitk-source-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-uitk-source-assert",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "check",
+              "variant": "uitk-source"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-uitk-source-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-uitk-source-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-uitk-source-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "drop-ambiguous",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-ambiguous-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-ambiguous-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ambiguous-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "ambiguous"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-ambiguous-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ambiguous-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-ambiguous-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-ambiguous-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-ambiguous-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "ambiguous"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-ambiguous-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_WINDOW_AMBIGUOUS"
+      ]
+    },
+    {
+      "caseId": "drop-stale",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-stale-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-stale-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-stale-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "stale"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-stale-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-stale-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "inputHandle": "window:expired:999",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-stale-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-stale-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-stale-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "stale"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-stale-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_WINDOW_MISSING"
+      ]
+    },
+    {
+      "caseId": "drop-outside",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-outside-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-outside-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-outside-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "outside"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-outside-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-outside-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "point": {
+                  "x": 90000,
+                  "y": 90000
+                }
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-outside-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-outside-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-outside-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "outside"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-outside-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_POINT_OUTSIDE"
+      ]
+    },
+    {
+      "caseId": "drop-missing-object",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-missing-object-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-missing-object-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-missing-object-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "missing-object"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-missing-object-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-missing-object-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/__absent_drop_probe__.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-missing-object-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-missing-object-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "missing-object"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-missing-object-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_PAYLOAD_INVALID"
+      ]
+    },
+    {
+      "caseId": "drop-foreign",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-foreign-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "foreign"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-foreign-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-foreign-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-foreign-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "foreign"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_ALREADY_ACTIVE"
+      ]
+    },
+    {
+      "caseId": "drop-detach-before",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-detach-before-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-before-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-before-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "detach-before"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-detach-before-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-before-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-detach-before-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-detach-before-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-before-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "detach-before"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-detach-before-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_ENDPOINT_CHANGED"
+      ]
+    },
+    {
+      "caseId": "drop-no-receipt",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-no-receipt-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-no-receipt-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-no-receipt-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "no-receipt"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-no-receipt-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-no-receipt-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-no-receipt-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-no-receipt-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-no-receipt-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "no-receipt"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-no-receipt-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_TARGET_RECEIPT_UNVERIFIED"
+      ]
+    },
+    {
+      "caseId": "drop-perform-no-receipt",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-perform-no-receipt-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-perform-no-receipt-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-perform-no-receipt-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "perform-no-receipt"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-perform-no-receipt-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-perform-no-receipt-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-perform-no-receipt-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-perform-no-receipt-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-perform-no-receipt-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "perform-no-receipt"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-perform-no-receipt-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_TARGET_RECEIPT_UNVERIFIED"
+      ]
+    },
+    {
+      "caseId": "drop-source-prepared",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-source-prepared-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-source-prepared-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-source-prepared-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "source-prepared"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-source-prepared-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-source-prepared-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-source-prepared-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-source-prepared-assert",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "check",
+              "variant": "source-prepared"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-source-prepared-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-source-prepared-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "source-prepared"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-source-prepared-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "drop-foreign-generic",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "drop-foreign-generic-normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-generic-ws",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "first.txt",
+                  "content": "a"
+                },
+                {
+                  "path": "second.txt",
+                  "content": "b"
+                }
+              ]
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-generic-setup",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "setup",
+              "variant": "foreign-generic"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "drop-foreign-generic-ws",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-generic-transfer",
+            "stepId": "upilot.editor_drag_drop",
+            "arguments": {
+              "source": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropSourceProbeWindow",
+                "elementName": "source-region"
+              },
+              "target": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-zone"
+              },
+              "payload": {
+                "kind": "asset",
+                "assetPaths": [
+                  "Assets/probe.txt"
+                ]
+              },
+              "expect": "performed"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "payload": {
+                "output": {
+                  "nodeId": "drop-foreign-generic-setup",
+                  "scope": "currentCase",
+                  "path": "/payload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "drop-foreign-generic-cleanup",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-generic-close",
+            "stepId": "upilot.acceptance.cross_window_fixture",
+            "arguments": {
+              "action": "close",
+              "variant": "foreign-generic"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "drop-foreign-generic-release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_DROP_ALREADY_ACTIVE"
+      ]
+    }
+  ],
+  "suite": {
+    "group": "编辑器契约",
+    "items": [
+      {
+        "selectionId": "drop-gameobject",
+        "caseId": "drop-gameobject",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-ignore",
+        "caseId": "drop-ignore",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-detach",
+        "caseId": "drop-detach",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-imgui",
+        "caseId": "drop-imgui",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-uitk-source",
+        "caseId": "drop-uitk-source",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-ambiguous",
+        "caseId": "drop-ambiguous",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-stale",
+        "caseId": "drop-stale",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-outside",
+        "caseId": "drop-outside",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-missing-object",
+        "caseId": "drop-missing-object",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-foreign",
+        "caseId": "drop-foreign",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-detach-before",
+        "caseId": "drop-detach-before",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-no-receipt",
+        "caseId": "drop-no-receipt",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-perform-no-receipt",
+        "caseId": "drop-perform-no-receipt",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-source-prepared",
+        "caseId": "drop-source-prepared",
+        "inputs": {}
+      },
+      {
+        "selectionId": "drop-foreign-generic",
+        "caseId": "drop-foreign-generic",
+        "inputs": {}
+      }
+    ]
+  },
+  "continueOnCaseFailure": true
+}

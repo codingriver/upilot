@@ -1,0 +1,21 @@
+{
+    "name": "UPilot.Flow.UIToolkit.Selectors.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Flow",
+    "references": [
+        "UPilot.Editor",
+        "UPilot.Flow.UIToolkit.Editor",
+        "UPilot.Flow.Selectors",
+        "UPilot.Flow.Contracts"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

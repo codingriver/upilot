@@ -1,0 +1,9 @@
+{
+  "name": "UPilot.MonoHook.Tracing.UGUI.Editor",
+  "rootNamespace": "CodingRiver.UPilot",
+  "references": ["UPilot.MonoHook.Tracing.Editor", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["UPILOT_TRACING_UGUI", "!UPILOT_DISABLE_MONOHOOK_TRACING"],
+  "versionDefines": [{"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_TRACING_UGUI"}]
+}

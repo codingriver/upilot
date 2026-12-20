@@ -1,0 +1,114 @@
+{
+  "displayName": "Explicit output binding",
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "binding-example",
+    "budget": {
+      "totalMs": 340000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "scene",
+              "stepId": "upilot.open_scene",
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 120000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "read-scene",
+              "stepId": "upilot.scene_assert",
+              "cleanupTimeoutMs": 5000,
+              "allowSkipped": false,
+              "timeoutMs": 10000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "condition": "loaded",
+                "expected": true
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "bound-expectation",
+              "stepId": "upilot.scene_assert",
+              "cleanupTimeoutMs": 5000,
+              "allowSkipped": false,
+              "timeoutMs": 10000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "bindings": {
+                "expectedJson": {
+                  "output": {
+                    "nodeId": "read-scene",
+                    "scope": "currentCase",
+                    "path": "/valueJson"
+                  }
+                }
+              },
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "condition": "loaded",
+                "expected": false
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": []
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "scene-output-binding/default",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[scene-output-binding]/row[default]"
+      },
+      "case0/scene": {
+        "sourcePath": "case[scene-output-binding]/row[default]/steps[scene]"
+      },
+      "case0/read-scene": {
+        "sourcePath": "case[scene-output-binding]/row[default]/steps[read-scene]"
+      },
+      "case0/bound-expectation": {
+        "sourcePath": "case[scene-output-binding]/row[default]/steps[bound-expectation]"
+      }
+    }
+  }
+}

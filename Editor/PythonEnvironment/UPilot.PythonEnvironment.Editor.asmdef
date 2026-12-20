@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.PythonEnvironment.Editor",
+  "rootNamespace": "CodingRiver.UPilot",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

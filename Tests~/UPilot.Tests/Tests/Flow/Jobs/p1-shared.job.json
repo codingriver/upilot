@@ -1,0 +1,391 @@
+{
+  "displayName": "p1-shared-services",
+  "consoleCapture": {
+    "enabled": false
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Imported FlowCase",
+    "budget": {
+      "totalMs": 720000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "capture",
+              "stepId": "upilot.console_capture_start",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prepare",
+              "stepId": "acceptance.p1_prepare",
+              "arguments": "897687171cfc4f07983b1c2fe5ce9037",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "active",
+              "stepId": "upilot.scene_set_active",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Assets/UPilotTestWorkspace/p1-897687171cfc4f07983b1c2fe5ce9037/fixture.unity"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "folder",
+              "stepId": "upilot.asset_create_folder",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "parentFolder": "Assets/UPilotTestWorkspace/p1-897687171cfc4f07983b1c2fe5ce9037",
+                "newFolderName": "generated"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "folder-existing",
+              "stepId": "upilot.asset_create_folder",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "parentFolder": "Assets/UPilotTestWorkspace/p1-897687171cfc4f07983b1c2fe5ce9037",
+                "newFolderName": "generated"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "create",
+              "stepId": "upilot.object_create",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "name": "P1Object"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "add",
+              "stepId": "upilot.component_add",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "componentType": "UnityEngine.BoxCollider",
+                "sourceInstanceId": "create"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "object-observed",
+              "stepId": "upilot.object_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "condition": "name",
+                "expected": "P1Object",
+                "sourceInstanceId": "create"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "component-observed",
+              "stepId": "upilot.component_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "add"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prefab",
+              "stepId": "upilot.prefab_instantiate",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "prefabPath": "Assets/UPilotTestWorkspace/p1-897687171cfc4f07983b1c2fe5ce9037/fixture.prefab"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prefab-observed",
+              "stepId": "upilot.object_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "condition": "name",
+                "expected": "fixture",
+                "sourceInstanceId": "prefab"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "save",
+              "stepId": "upilot.scene_save",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Assets/UPilotTestWorkspace/p1-897687171cfc4f07983b1c2fe5ce9037/fixture.unity"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "saved",
+              "stepId": "upilot.scene_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Assets/UPilotTestWorkspace/p1-897687171cfc4f07983b1c2fe5ce9037/fixture.unity",
+                "condition": "dirty",
+                "expected": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "persisted",
+              "stepId": "acceptance.p1_saved_content",
+              "arguments": "897687171cfc4f07983b1c2fe5ce9037",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "remove",
+              "stepId": "upilot.component_remove",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "add"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "delete-prefab",
+              "stepId": "upilot.object_delete",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "prefab"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "delete",
+              "stepId": "upilot.object_delete",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "sourceInstanceId": "create"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleanup",
+              "stepId": "acceptance.p1_cleanup",
+              "arguments": "897687171cfc4f07983b1c2fe5ce9037",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "case/row",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[case]/row[row]"
+      },
+      "case0/capture": {
+        "sourcePath": "case[case]/row[row]/steps[capture]"
+      },
+      "case0/prepare": {
+        "sourcePath": "case[case]/row[row]/steps[prepare]"
+      },
+      "case0/active": {
+        "sourcePath": "case[case]/row[row]/steps[active]"
+      },
+      "case0/folder": {
+        "sourcePath": "case[case]/row[row]/steps[folder]"
+      },
+      "case0/folder-existing": {
+        "sourcePath": "case[case]/row[row]/steps[folder-existing]"
+      },
+      "case0/create": {
+        "sourcePath": "case[case]/row[row]/steps[create]"
+      },
+      "case0/add": {
+        "sourcePath": "case[case]/row[row]/steps[add]"
+      },
+      "case0/object-observed": {
+        "sourcePath": "case[case]/row[row]/steps[object-observed]"
+      },
+      "case0/component-observed": {
+        "sourcePath": "case[case]/row[row]/steps[component-observed]"
+      },
+      "case0/prefab": {
+        "sourcePath": "case[case]/row[row]/steps[prefab]"
+      },
+      "case0/prefab-observed": {
+        "sourcePath": "case[case]/row[row]/steps[prefab-observed]"
+      },
+      "case0/save": {
+        "sourcePath": "case[case]/row[row]/steps[save]"
+      },
+      "case0/saved": {
+        "sourcePath": "case[case]/row[row]/steps[saved]"
+      },
+      "case0/persisted": {
+        "sourcePath": "case[case]/row[row]/steps[persisted]"
+      },
+      "case0/remove": {
+        "sourcePath": "case[case]/row[row]/steps[remove]"
+      },
+      "case0/delete-prefab": {
+        "sourcePath": "case[case]/row[row]/steps[delete-prefab]"
+      },
+      "case0/delete": {
+        "sourcePath": "case[case]/row[row]/steps[delete]"
+      },
+      "case0/cleanup": {
+        "sourcePath": "case[case]/row[row]/steps[cleanup]"
+      }
+    }
+  }
+}

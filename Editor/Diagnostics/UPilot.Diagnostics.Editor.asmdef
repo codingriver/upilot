@@ -1,0 +1,5 @@
+{
+    "name": "UPilot.Diagnostics.Editor",
+    "rootNamespace": "CodingRiver.UPilot",
+    "includePlatforms": ["Editor"]
+}

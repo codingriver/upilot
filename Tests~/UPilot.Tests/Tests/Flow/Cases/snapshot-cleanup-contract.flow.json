@@ -1,0 +1,24 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Snapshot cleanup and evidence contracts",
+  "budget": { "totalMs": 700000 },
+  "caseDefinitions": [
+    {
+      "caseId": "snapshot-cleanup",
+      "parametersSchema": { "type": "object", "properties": { "scenario": { "type": "string" } }, "required": ["scenario"], "additionalProperties": false },
+      "normal": {
+        "kind": "Action", "nodeId": "contract", "stepId": "acceptance.snapshot_cleanup_contract",
+        "arguments": { "scenario": "cleanup-guard" },
+        "bindings": { "scenario": { "input": { "name": "scenario" } } },
+        "timeoutMs": 30000, "cleanupTimeoutMs": 10000
+      },
+      "finally": { "kind": "Sequence", "nodeId": "finally", "children": [] }
+    }
+  ],
+  "suite": { "items": [
+    { "selectionId": "cleanup-guard", "caseId": "snapshot-cleanup", "inputs": { "scenario": "cleanup-guard" } },
+    { "selectionId": "failure-record", "caseId": "snapshot-cleanup", "inputs": { "scenario": "failure-record" } },
+    { "selectionId": "success", "caseId": "snapshot-cleanup", "inputs": { "scenario": "success" } }
+  ] }
+}

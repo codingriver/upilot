@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.RenderingDiagnostics.Integration.Editor",
+  "rootNamespace": "CodingRiver.UPilot.Rendering",
+  "references": ["UPilot.Editor", "UPilot.Lifecycle.Core", "UPilot.Outputs", "UPilot.RenderingDiagnostics.Editor", "UPilot.Rendering.Facts.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_RENDERING_DIAGNOSTICS"]
+}

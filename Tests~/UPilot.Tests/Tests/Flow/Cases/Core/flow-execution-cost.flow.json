@@ -1,0 +1,744 @@
+{
+  "subtitle": "完整执行耗时对比",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow complete execution cost",
+  "budget": {
+    "totalMs": 2400000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ],
+    "requiresReady": true
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "8 步骤完整执行耗时",
+      "caseId": "cost-8",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cost-8/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-0",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-1",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-2",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-3",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-4",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-5",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-6",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-7",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cost-8/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cost-8/assert-finally",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "subtitle": "24 步骤完整执行耗时",
+      "caseId": "cost-24",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cost-24/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-0",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-1",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-2",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-3",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-4",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-5",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-6",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-7",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-8",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-9",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-10",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-11",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-12",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-13",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-14",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-15",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-16",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-17",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-18",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-19",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-20",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-21",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-22",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-23",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cost-24/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cost-24/assert-finally",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "性能与耗时",
+    "items": [
+      {
+        "subtitle": "第 1 轮 · 8 步骤",
+        "selectionId": "round-1/cost-8",
+        "tier": 1,
+        "caseId": "cost-8",
+        "inputs": {}
+      },
+      {
+        "subtitle": "第 1 轮 · 24 步骤",
+        "selectionId": "round-1/cost-24",
+        "tier": 1,
+        "caseId": "cost-24",
+        "inputs": {}
+      },
+      {
+        "subtitle": "第 2 轮 · 8 步骤",
+        "selectionId": "round-2/cost-8",
+        "tier": 1,
+        "caseId": "cost-8",
+        "inputs": {}
+      },
+      {
+        "subtitle": "第 2 轮 · 24 步骤",
+        "selectionId": "round-2/cost-24",
+        "tier": 1,
+        "caseId": "cost-24",
+        "inputs": {}
+      }
+    ]
+  }
+}

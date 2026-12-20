@@ -1,0 +1,38 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "SettingsSmoke",
+  "subtitle": "设置检查",
+  "budget": {
+    "totalMs": 500000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "run",
+      "subtitle": "进入设置",
+      "caseTimeoutMs": 1000,
+      "finallyTimeoutMs": 1000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "run-normal",
+        "children": []
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "run-finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "运行器清单",
+    "items": [
+      {
+        "selectionId": "run-default",
+        "tier": 1,
+        "caseId": "run",
+        "inputs": {}
+      }
+    ]
+  }
+}

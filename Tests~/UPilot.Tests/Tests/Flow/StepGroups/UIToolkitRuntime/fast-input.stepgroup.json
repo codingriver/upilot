@@ -1,0 +1,292 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "prepare-scenario",
+      "stepId": "upilot.method_call",
+      "arguments": {
+        "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+        "methodName": "PrepareScenario",
+        "parameterTypeNames": [
+          "System.String"
+        ],
+        "parameters": [
+          "fast-input"
+        ]
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 5000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "selected",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "fast-input",
+        "elementName": "page"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "field",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "interactable",
+        "expected": true,
+        "elementName": "input"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "unfocused",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "condition": "focused",
+        "expected": false
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "set",
+      "stepId": "upilot.runtime_ui_input",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "mode": "replace",
+        "strategy": "set",
+        "text": "订单 A-9 / \"UPilot\" \\ & < > + % # ! ? | 0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-结束"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "changes-1",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "changes",
+        "condition": "text",
+        "expected": "1"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "set-value",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "condition": "value",
+        "expected": "订单 A-9 / \"UPilot\" \\ & < > + % # ! ? | 0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-结束"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "still-unfocused",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "condition": "focused",
+        "expected": false
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "append",
+      "stepId": "upilot.runtime_ui_input",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "mode": "append",
+        "strategy": "set",
+        "text": " + 完成"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "changes-2",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "changes",
+        "condition": "text",
+        "expected": "2"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "appended",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "condition": "text",
+        "expected": "订单 A-9 / \"UPilot\" \\ & < > + % # ! ? | 0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-结束 + 完成"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "no-focus",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "condition": "focused",
+        "expected": false
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "clear",
+      "stepId": "upilot.runtime_ui_input",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "mode": "replace",
+        "strategy": "set",
+        "text": ""
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "changes-3",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "changes",
+        "condition": "text",
+        "expected": "3"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "empty",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "input",
+        "condition": "value",
+        "expected": ""
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    }
+  ]
+}

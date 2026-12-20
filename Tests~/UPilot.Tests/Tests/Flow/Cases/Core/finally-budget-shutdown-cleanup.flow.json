@@ -1,0 +1,62 @@
+{
+  "subtitle": "停止服务时的资源清理",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "shutdown-cleanup",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "停止服务时的资源清理",
+      "caseId": "shutdown-cleanup",
+      "expectedErrorCodes": ["FLOW_CASE_TIMEOUT", "FLOW_FINALLY_TIMEOUT"],
+      "caseTimeoutMs": 1200,
+      "finallyTimeoutMs": 1700,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "shutdown-cleanup/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "shutdown-cleanup/wait",
+            "stepId": "acceptance.finally_cleanup_wait",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "shutdown-cleanup/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "shutdown-cleanup/forbidden",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "停止服务时的资源清理",
+        "caseId": "shutdown-cleanup",
+        "selectionId": "shutdown-cleanup",
+        "tier": 1,
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+name: UPilot Contract Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, node24
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0, node24
+        with:
+          python-version: "3.11"
+      - name: Install locked contract dependencies
+        run: |
+          python -m pip install uv
+          uv sync --directory upilotserver~ --frozen --extra dev
+      - name: Generate Skill outputs
+        run: python skills/upilot-mcp/scripts/render_skill_pack.py --write
+      - name: Check contracts and Skill pack
+        run: uv run --directory upilotserver~ --frozen --extra dev python scripts/check_release_quality.py
+      - name: Preserve source-bound quality evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1, node24
+        with:
+          name: upilot-quality-${{ matrix.os }}-${{ github.sha }}
+          path: Logs/UPilot/Reports/Quality/

@@ -1,0 +1,106 @@
+﻿{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "FastCapture Flow boundary acceptance",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "continueOnCaseFailure": true,
+  "caseDefinitions": [
+    {
+      "caseId": "cancel",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "cancel/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cancel/open",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "open",
+              "target": "camera"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cancel/arm",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "arm"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cancel/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 60000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "cancel/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "cancel/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cancel/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cancel/verify-gate",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "verify-gate"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cancel/close",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "items": [
+      {
+        "selectionId": "cancel/default",
+        "caseId": "cancel",
+        "inputs": {}
+      }
+    ]
+  }
+}

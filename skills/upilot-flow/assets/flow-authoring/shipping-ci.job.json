@@ -1,0 +1,117 @@
+{
+  "displayName": "Shipping fee CI tutorial",
+  "timeoutSec": 600,
+  "pollIntervalSec": 1,
+  "consoleCapture": {
+    "enabled": false
+  },
+  "cleanup": {
+    "requireEditMode": false,
+    "timeoutSec": 30
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Shipping fee tutorial",
+    "budget": {
+      "totalMs": 500000
+    },
+    "caseDefinitions": [
+      {
+        "caseId": "shipping-fee",
+        "parametersSchema": {
+          "type": "object",
+          "properties": {
+            "subtotal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expectedFee": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "subtotal",
+            "expectedFee"
+          ],
+          "additionalProperties": false
+        },
+        "parameterDefaults": {},
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "quote",
+              "stepId": "example.shipping.quote",
+              "arguments": {
+                "subtotal": 0,
+                "baseFee": 800,
+                "freeFrom": 10000
+              },
+              "bindings": {
+                "subtotal": {
+                  "input": {
+                    "name": "subtotal"
+                  }
+                }
+              },
+              "timeoutMs": 1000,
+              "cleanupTimeoutMs": 1000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "assert-fee",
+              "stepId": "example.shipping.assert_fee",
+              "arguments": {
+                "actual": 0,
+                "expected": 0
+              },
+              "bindings": {
+                "actual": {
+                  "output": {
+                    "nodeId": "quote",
+                    "scope": "currentCase",
+                    "path": "/fee"
+                  }
+                },
+                "expected": {
+                  "input": {
+                    "name": "expectedFee"
+                  }
+                }
+              },
+              "timeoutMs": 1000,
+              "cleanupTimeoutMs": 1000
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "finally",
+          "children": []
+        }
+      }
+    ],
+    "suite": [
+      {
+        "selectionId": "shipping/below",
+        "caseId": "shipping-fee",
+        "inputs": {
+          "subtotal": 9999,
+          "expectedFee": 800
+        }
+      },
+      {
+        "selectionId": "shipping/threshold",
+        "caseId": "shipping-fee",
+        "inputs": {
+          "subtotal": 10000,
+          "expectedFee": 0
+        }
+      }
+    ]
+  }
+}

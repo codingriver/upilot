@@ -1,0 +1,37 @@
+{
+    "name": "UPilot.RuntimeUI.TMP.PlayMode.Tests",
+    "rootNamespace": "CodingRiver.UPilot.Tests",
+    "references": [
+        "UPilot.Editor",
+        "UPilot.RuntimeUI.TMP.Editor",
+        "UPilot.RuntimeUI.UGUI.PlayMode.Tests",
+        "Unity.ugui",
+        "Unity.TextMeshPro",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.UPilotIntegration.Editor",
+        "UPilot.Flow.Steps.Editor",
+        "UPilot.Flow.Tools.Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR",
+        "UNITY_INCLUDE_TESTS",
+        "UPILOT_RUNTIME_TMP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.textmeshpro",
+            "expression": "1.0.0",
+            "define": "UPILOT_RUNTIME_TMP"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "UPILOT_RUNTIME_TMP"
+        }
+    ]
+}

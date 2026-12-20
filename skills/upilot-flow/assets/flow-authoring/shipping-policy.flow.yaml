@@ -1,0 +1,87 @@
+format: upilot.flow
+schemaVersion: 2
+name: Shipping Console policy tutorial
+subtitle: "运费计算与 Console 策略"
+budget:
+  totalMs: 240000
+caseDefinitions:
+- caseId: policy-shipping-fee
+  subtitle: "运费计算与 Console 策略"
+  parametersSchema:
+    type: object
+    properties:
+      subtotal:
+        type: integer
+        minimum: 0
+      expectedFee:
+        type: integer
+        minimum: 0
+    required:
+    - subtotal
+    - expectedFee
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: policy-normal
+    children:
+    - kind: Action
+      nodeId: policy-capture
+      stepId: upilot.console_capture_start
+      arguments: {}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+    - kind: Action
+      nodeId: policy-quote
+      stepId: example.shipping.quote
+      arguments:
+        subtotal: 0
+        baseFee: 800
+        freeFrom: 10000
+      bindings:
+        subtotal:
+          input:
+            name: subtotal
+      timeoutMs: 1000
+      cleanupTimeoutMs: 1000
+    - kind: Action
+      nodeId: policy-assert
+      stepId: example.shipping.assert_fee
+      arguments:
+        actual: 0
+        expected: 0
+      bindings:
+        actual:
+          output:
+            nodeId: policy-quote
+            scope: currentCase
+            path: /fee
+        expected:
+          input:
+            name: expectedFee
+      timeoutMs: 1000
+      cleanupTimeoutMs: 1000
+  finally:
+    kind: Sequence
+    nodeId: policy-finally
+    children: []
+  logPolicy:
+  - id: deny-degraded-shipping-warning
+    action: deny
+    levels:
+    - Warning
+    messageContains: SHIPPING_QUOTE_DEGRADED
+    phaseIds:
+    - Normal
+    nodeIds:
+    - policy-quote
+    maximumCount: -1
+  expectedErrorCodes: []
+suite:
+- selectionId: shipping-policy/threshold
+  subtitle: "阈值输入与日志策略"
+  caseId: policy-shipping-fee
+  inputs:
+    subtotal: 10000
+    expectedFee: 0
+continueOnCaseFailure: true

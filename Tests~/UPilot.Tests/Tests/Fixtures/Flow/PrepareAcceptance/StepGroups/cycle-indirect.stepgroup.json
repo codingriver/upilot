@@ -1,0 +1,11 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "StepGroup",
+      "nodeId": "loop",
+      "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/cycle.stepgroup.json"
+    }
+  ]
+}

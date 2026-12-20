@@ -1,0 +1,184 @@
+name: Mac Server Candidate Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["codex/macos-server-*"]
+    paths:
+      - ".github/workflows/macos-server-validation.yml"
+      - "upilotserver~/**"
+      - "skills/**"
+      - "package.json"
+      - "Editor/Core/**"
+      - "Editor/Setup/**"
+      - "Tests~/MacDistribution.Tests~/**"
+      - "Tests~/UPilot.Tests/Tests/Editor/Integration/*Mac*"
+  pull_request:
+    paths:
+      - ".github/workflows/macos-server-validation.yml"
+      - "upilotserver~/**"
+      - "skills/**"
+      - "package.json"
+      - "Editor/Core/**"
+      - "Editor/Setup/**"
+      - "Tests~/MacDistribution.Tests~/**"
+      - "Tests~/UPilot.Tests/Tests/Editor/Integration/*Mac*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-server-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  UV_VERSION: "0.13.12"
+
+jobs:
+  build:
+    name: Build candidate (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+      - name: Verify native runner and Darwin ABI
+        run: >-
+          python upilotserver~/deploy/check_macos_environment.py
+          --architecture ${{ matrix.arch }} --output artifacts~/macos-build/environment.json
+      - name: Install frozen dependencies and pinned build tool
+        run: |
+          python -m pip install "uv==$UV_VERSION"
+          uv export --directory upilotserver~ --frozen --extra dev --no-emit-project --output-file requirements-locked.txt
+          python -m pip install --require-hashes -r upilotserver~/requirements-locked.txt
+          python -m pip install "pyinstaller==6.22.3"
+      - name: Generate declared Skill pack
+        run: python skills/upilot-mcp/scripts/render_skill_pack.py --write
+      - name: Run targeted packaging and protocol contracts
+        run: >-
+          python -m pytest -q upilotserver~/tests/test_macos_bundle.py
+          upilotserver~/tests/test_macos_build.py upilotserver~/tests/test_macos_runtime.py
+          upilotserver~/tests/test_release_contracts.py upilotserver~/tests/test_bridge_frame_boundaries.py
+          upilotserver~/tests/test_darwin_process.py upilotserver~/tests/test_managed_stop.py
+          --junitxml=artifacts~/macos-build/contracts.xml
+      - name: Build ad-hoc signed candidate ZIP
+        run: >-
+          python upilotserver~/deploy/build_server_macos.py --architecture ${{ matrix.arch }}
+          --commit "$GITHUB_SHA" --output-dir artifacts~/macos-build/dist
+          --report artifacts~/macos-build/build.json
+      - name: Upload immutable candidate
+        id: candidate
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-candidate-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: artifacts~/macos-build/dist/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve build evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-build-evidence-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            artifacts~/macos-build/*.json
+            artifacts~/macos-build/*.xml
+            artifacts~/macos-build/dist/pyinstaller-*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Summarize candidate identity
+        env:
+          CANDIDATE_ID: ${{ steps.candidate.outputs.artifact-id }}
+          CANDIDATE_URL: ${{ steps.candidate.outputs.artifact-url }}
+        run: |
+          echo "Mac ${{ matrix.arch }} candidate: artifact $CANDIDATE_ID ($CANDIDATE_URL)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Ad-hoc signed, not notarized. Unity acceptance: not run." >> "$GITHUB_STEP_SUMMARY"
+
+  runtime:
+    name: Verify ZIP (${{ matrix.runner }})
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+          - { runner: macos-26, arch: arm64 }
+          - { runner: macos-26-intel, arch: x64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+      - name: Verify fresh runner identity
+        run: >-
+          python upilotserver~/deploy/check_macos_environment.py --architecture ${{ matrix.arch }}
+          --output artifacts~/macos-runtime/environment.json
+      - name: Install frozen verifier dependencies
+        run: |
+          python -m pip install "uv==$UV_VERSION"
+          uv export --directory upilotserver~ --frozen --no-emit-project --output-file requirements-locked.txt
+          python -m pip install --require-hashes -r upilotserver~/requirements-locked.txt
+      - name: Download original candidate bytes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-candidate-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: artifacts~/candidate
+      - name: Install .NET test host
+        uses: actions/setup-dotnet@2016bd2012dba4e32de620c46fe006a3ac9f0602 # v5.0.1
+        with:
+          dotnet-version: "6.0.428"
+      - name: Verify extracted runtime and simulated Bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          archives=(artifacts~/candidate/*.zip)
+          [[ ${#archives[@]} -eq 1 && -f "${archives[0]}" ]]
+          python upilotserver~/deploy/verify_macos_runtime.py \
+            --archive "${archives[0]}" --manifest "artifacts~/candidate/manifest-macos-${{ matrix.arch }}.json" \
+            --architecture ${{ matrix.arch }} --commit "$GITHUB_SHA" \
+            --output-dir artifacts~/macos-runtime
+      - name: Verify production C# installer and its actual worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          archives=("$GITHUB_WORKSPACE"/artifacts~/candidate/*.zip)
+          [[ ${#archives[@]} -eq 1 && -f "${archives[0]}" ]]
+          export UPILOT_TEST_MAC_ARCHIVE="${archives[0]}"
+          export UPILOT_TEST_MAC_MANIFEST="$GITHUB_WORKSPACE/artifacts~/candidate/manifest-macos-${{ matrix.arch }}.json"
+          export UPILOT_TEST_MAC_COMMIT="$GITHUB_SHA"
+          export UPILOT_TEST_VERIFIER_PYTHON="$(command -v python)"
+          export UPILOT_TEST_VERIFIER_OUTPUT="$GITHUB_WORKSPACE/artifacts~/mac-distribution/runtime"
+          export UPILOT_TEST_MAC_ABI="$GITHUB_WORKSPACE/artifacts~/macos-runtime/environment.json"
+          dotnet test 'Tests~/MacDistribution.Tests~/MacDistribution.Tests.csproj' \
+            --configuration Release --logger 'trx;LogFileName=mac-distribution.trx' \
+            --results-directory artifacts~/mac-distribution
+      - name: Preserve C# installer evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-installer-evidence-${{ matrix.runner }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: artifacts~/mac-distribution/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Preserve actual runtime evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-runtime-evidence-${{ matrix.runner }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: artifacts~/macos-runtime/
+          if-no-files-found: error
+          retention-days: 14

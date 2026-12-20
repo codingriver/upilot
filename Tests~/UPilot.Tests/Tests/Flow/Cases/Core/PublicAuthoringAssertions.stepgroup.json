@@ -1,0 +1,80 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "parametersSchema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "additionalProperties": false
+  },
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "data",
+      "stepId": "acceptance.public_authoring_values",
+      "arguments": {},
+      "timeoutMs": 10000,
+      "cleanupTimeoutMs": 5000
+    },
+    {
+      "kind": "AssertFields",
+      "nodeId": "fields",
+      "from": {
+        "nodeId": "data",
+        "scope": "currentCase"
+      },
+      "fields": [
+        {
+          "path": "/count",
+          "type": "integer",
+          "expected": {
+            "input": {
+              "name": "answer"
+            }
+          }
+        },
+        {
+          "path": "/text",
+          "type": "string",
+          "expected": "雪",
+          "op": "contains"
+        },
+        {
+          "path": "/ready",
+          "type": "boolean",
+          "expected": true
+        },
+        {
+          "path": "/n",
+          "type": "null",
+          "expected": null
+        },
+        {
+          "path": "/ratio",
+          "type": "number",
+          "expected": 0.26,
+          "op": "approx",
+          "tolerance": 0.011
+        },
+        {
+          "path": "/count",
+          "type": "integer",
+          "expected": {
+            "literal": 40
+          },
+          "op": "gt",
+          "nodeId": "count-again"
+        }
+      ],
+      "timeoutMs": 10000,
+      "cleanupTimeoutMs": 5000,
+      "pollIntervalMs": 20
+    }
+  ]
+}

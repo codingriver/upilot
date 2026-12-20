@@ -1,0 +1,11 @@
+{
+  "name": "UPilot.RuntimeUI.TMP.Acceptance.Fixtures",
+  "rootNamespace": "CodingRiver.UPilot.Acceptance",
+  "references": ["UPilot.RuntimeUI.Acceptance.Fixtures", "UPilot.RuntimeUI.UGUI.Acceptance.Fixtures", "Unity.ugui", "Unity.TextMeshPro"],
+  "autoReferenced": true,
+  "defineConstraints": ["UPILOT_RUNTIME_TMP"],
+  "versionDefines": [
+    {"name":"com.unity.textmeshpro","expression":"1.0.0","define":"UPILOT_RUNTIME_TMP"},
+    {"name":"com.unity.ugui","expression":"2.0.0","define":"UPILOT_RUNTIME_TMP"}
+  ]
+}

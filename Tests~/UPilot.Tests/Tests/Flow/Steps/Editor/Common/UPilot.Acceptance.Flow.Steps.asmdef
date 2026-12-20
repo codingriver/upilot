@@ -1,0 +1,53 @@
+﻿{
+  "name": "UPilot.Acceptance.Flow.Steps",
+  "references": [
+    "UPilot.UI.Acceptance.Editor.Fixtures",
+    "UPilot.Flow.Yaml",
+    "UPilot.Editor",
+    "UPilot.Flow.Contracts",
+    "UPilot.Flow.Core",
+    "UPilot.Flow.Editor",
+    "UPilot.Flow.UPilotIntegration.Editor",
+    "UPilot.Flow.Steps.Editor",
+    "UPilot.Flow.UIToolkit.Editor",
+    "UPilot.Flow.UIToolkit.Selectors.Editor",
+    "UPilot.Flow.IMGUI.Editor",
+    "UPilot.Flow.Selectors",
+    "UPilot.RuntimeUI.Acceptance.Fixtures",
+    "UPilot.TestFixtures",
+    "UPilot.Acceptance.Editor.Fixtures",
+    "UPilot.Flow.Tools.Editor",
+    "UPilot.Outputs",
+    "UPilot.FastCapture.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UPILOT",
+    "UPILOT_TESTS_NEWTONSOFT"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.nuget.newtonsoft-json",
+      "expression": "3.0.0",
+      "define": "UPILOT_TESTS_NEWTONSOFT"
+    },
+    {
+      "name": "com.unity.ugui",
+      "expression": "1.0.0",
+      "define": "UPILOT_RUNTIME_UGUI"
+    },
+    {
+      "name": "com.unity.textmeshpro",
+      "expression": "1.0.0",
+      "define": "UPILOT_RUNTIME_TMP"
+    },
+    {
+      "name": "com.unity.ugui",
+      "expression": "2.0.0",
+      "define": "UPILOT_RUNTIME_TMP"
+    }
+  ]
+}

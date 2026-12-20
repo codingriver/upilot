@@ -1,0 +1,142 @@
+name: 发布版本
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example 0.3.12 or v0.3.12"
+        required: true
+        type: string
+      acceptanceRunId:
+        description: "Optional successful UPilot Unity Release Evidence workflow run ID"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: prepare-release-${{ github.event.inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-release:
+    runs-on: windows-latest
+    permissions:
+      actions: write
+      contents: write
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+
+    steps:
+      - name: Configure canonical source checkout
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, node24
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0, node24
+        with:
+          python-version: "3.11"
+
+      - name: Resolve source and release version
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPILOT_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Release preparation requires main.' }
+          $raw = $env:UPILOT_VERSION.Trim()
+          if ($raw -notmatch '^v?([0-9]+\.[0-9]+\.[0-9]+)$') { throw 'Release version must use MAJOR.MINOR.PATCH.' }
+          $version = $Matches[1]
+          $tag = "v$version"
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -ne $env:GITHUB_SHA) { throw 'Checkout does not match the dispatched source.' }
+          git fetch origin main --tags
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python upilotserver~/scripts/check_release_remote.py --source-commit $source --tag $tag
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "source=$source" >> $env:GITHUB_OUTPUT
+
+      - name: Confirm successful source CI
+        id: quality
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPILOT_SOURCE: ${{ steps.release.outputs.source }}
+          UPILOT_ACCEPTANCE_RUN_ID: ${{ inputs.acceptanceRunId }}
+        run: |
+          python upilotserver~/scripts/verify_release_ci.py --source-commit $env:UPILOT_SOURCE --status-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Commit release versions
+        id: release_commit
+        shell: pwsh
+        env:
+          UPILOT_VERSION: ${{ steps.release.outputs.version }}
+          UPILOT_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          python upilotserver~/deploy/sync_release_version.py $env:UPILOT_VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git config user.name 'github-actions[bot]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git add -- package.json upilotserver~/pyproject.toml upilotserver~/uv.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --cached --quiet -- package.json upilotserver~/pyproject.toml upilotserver~/uv.lock
+          if ($LASTEXITCODE -eq 1) {
+            git commit --only -m "release: prepare $env:UPILOT_TAG" -- package.json upilotserver~/pyproject.toml upilotserver~/uv.lock
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } elseif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $releaseCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "commit=$releaseCommit" >> $env:GITHUB_OUTPUT
+
+      - name: Push release commit and tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPILOT_SOURCE: ${{ steps.release.outputs.source }}
+          UPILOT_TAG: ${{ steps.release.outputs.tag }}
+          UPILOT_RELEASE_COMMIT: ${{ steps.release_commit.outputs.commit }}
+          UPILOT_ACCEPTANCE_RUN_ID: ${{ inputs.acceptanceRunId }}
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:UPILOT_RELEASE_COMMIT) { throw 'Release commit changed.' }
+          python upilotserver~/scripts/check_release_remote.py --source-commit $env:UPILOT_SOURCE --tag $env:UPILOT_TAG
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $message = "Release $env:UPILOT_TAG"
+          $acceptance = ([string]$env:UPILOT_ACCEPTANCE_RUN_ID).Trim()
+          if ($acceptance) { $message += "`nUPilot-Acceptance-Run: $acceptance" }
+          git tag -a $env:UPILOT_TAG -m $message
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Reject a concurrent main change after the remote check.
+          git push "--force-with-lease=refs/heads/main:$($env:UPILOT_SOURCE)" origin "$($env:UPILOT_RELEASE_COMMIT):refs/heads/main"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python upilotserver~/scripts/check_release_remote.py --source-commit $env:UPILOT_RELEASE_COMMIT --tag $env:UPILOT_TAG
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin "refs/tags/$($env:UPILOT_TAG):refs/tags/$($env:UPILOT_TAG)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Dispatch tag build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPILOT_VERSION: ${{ steps.release.outputs.version }}
+          UPILOT_TAG: ${{ steps.release.outputs.tag }}
+          UPILOT_SOURCE: ${{ steps.release.outputs.source }}
+          UPILOT_QUALITY_RUN: ${{ steps.quality.outputs.quality_run_id }}
+          UPILOT_QUALITY_ATTEMPT: ${{ steps.quality.outputs.quality_run_attempt }}
+        run: |
+          gh workflow run publish-python-server.yml --ref $env:UPILOT_TAG `
+            -f "version=$env:UPILOT_VERSION" -f "sourceCommit=$env:UPILOT_SOURCE" `
+            -f "qualityRunId=$env:UPILOT_QUALITY_RUN" -f "qualityRunAttempt=$env:UPILOT_QUALITY_ATTEMPT"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

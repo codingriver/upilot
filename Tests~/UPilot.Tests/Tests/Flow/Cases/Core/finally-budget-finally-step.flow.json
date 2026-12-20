@@ -1,0 +1,63 @@
+{
+  "subtitle": "Finally 步骤超时",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "finally-step",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Finally 步骤超时",
+      "caseId": "finally-step",
+      "expectedErrorCodes": ["STEP_TIMEOUT"],
+      "caseTimeoutMs": 20000,
+      "finallyTimeoutMs": 6000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "finally-step/normal",
+        "children": []
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally-step/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "finally-step/wait",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 10
+            },
+            "timeoutMs": 700,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          },
+          {
+            "kind": "Action",
+            "nodeId": "finally-step/forbidden",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "Finally 步骤超时",
+        "caseId": "finally-step",
+        "selectionId": "finally-step",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

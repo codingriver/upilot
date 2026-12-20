@@ -1,0 +1,4 @@
+interface:
+  display_name: "UPilot Flow Development"
+  short_description: "Develop the Flow executor, Steps and runtime input"
+  default_prompt: "Use $upilot-flow-development to maintain the UPilot Flow executor, Steps or input adapters and their regression tests."

@@ -1,0 +1,227 @@
+{
+  "displayName": "Step framework smoke",
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "step-smoke",
+    "budget": {
+      "totalMs": 880000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "case0/step/prepare/scene",
+              "stepId": "upilot.open_scene",
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 120000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "case0/step/prepare/observe",
+              "stepId": "upilot.wait_seconds",
+              "arguments": {
+                "seconds": 0.0
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 30000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "case0/step/loaded",
+              "stepId": "upilot.scene_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 30000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "condition": "loaded",
+                "expected": true
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": []
+        }
+      },
+      {
+        "caseId": "case1",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case1-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "case1/step/prepare/scene",
+              "stepId": "upilot.open_scene",
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 120000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "case1/step/prepare/observe",
+              "stepId": "upilot.wait_seconds",
+              "arguments": {
+                "seconds": 0.0
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 30000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "case1/step/loaded",
+              "stepId": "upilot.scene_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 30000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "condition": "loaded",
+                "expected": true
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case1-finally",
+          "children": []
+        }
+      },
+      {
+        "caseId": "case2",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case2-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "case2/step/asset",
+              "stepId": "upilot.asset_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 30000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "condition": "type",
+                "expected": "UnityEditor.SceneAsset"
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case2-finally",
+          "children": []
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "scene-loaded/default",
+        "caseId": "case0",
+        "inputs": {}
+      },
+      {
+        "selectionId": "scene-loaded/explicit",
+        "caseId": "case1",
+        "inputs": {}
+      },
+      {
+        "selectionId": "asset-identity/default",
+        "caseId": "case2",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[scene-loaded]/row[default]"
+      },
+      "case0/case0/step/prepare/scene": {
+        "sourcePath": "case[scene-loaded]/row[default]/steps[prepare/scene]"
+      },
+      "case0/case0/step/prepare/observe": {
+        "sourcePath": "case[scene-loaded]/row[default]/steps[prepare/observe]"
+      },
+      "case0/case0/step/loaded": {
+        "sourcePath": "case[scene-loaded]/row[default]/steps[loaded]"
+      },
+      "case1": {
+        "sourcePath": "case[scene-loaded]/row[explicit]"
+      },
+      "case1/case1/step/prepare/scene": {
+        "sourcePath": "case[scene-loaded]/row[explicit]/steps[prepare/scene]"
+      },
+      "case1/case1/step/prepare/observe": {
+        "sourcePath": "case[scene-loaded]/row[explicit]/steps[prepare/observe]"
+      },
+      "case1/case1/step/loaded": {
+        "sourcePath": "case[scene-loaded]/row[explicit]/steps[loaded]"
+      },
+      "case2": {
+        "sourcePath": "case[asset-identity]/row[default]"
+      },
+      "case2/case2/step/asset": {
+        "sourcePath": "case[asset-identity]/row[default]/steps[asset]"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.AssetProbe.Flow.Editor",
+  "rootNamespace": "CodingRiver.UPilot.AssetProbe",
+  "references": ["UPilot.Diagnostics.Editor", "Codingriver.AssetProbe.Editor", "UPilot.Editor", "UPilot.Flow.Editor", "UPilot.Flow.Contracts", "UPilot.Flow.UPilotIntegration.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_ASSETPROBE"]
+}

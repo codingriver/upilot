@@ -1,0 +1,136 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "ready",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "interactable",
+        "expected": true,
+        "elementName": "tab-gestures"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "click-tab-gestures",
+      "stepId": "upilot.runtime_ui_click",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "tab-gestures"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "selected",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "drag",
+        "elementName": "page"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "baseline",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "initial",
+        "elementName": "result"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "drop",
+      "stepId": "upilot.runtime_ui_drag",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "endElementName": "slot",
+        "elementName": "item"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "equipped",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "equipped",
+        "elementName": "result"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "exactly-once",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "drops=1 clicks=",
+        "elementName": "receipt"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    }
+  ]
+}

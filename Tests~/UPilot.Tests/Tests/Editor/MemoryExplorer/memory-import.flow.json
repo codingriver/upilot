@@ -1,0 +1,76 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "memory-offline-import-acceptance",
+  "subtitle": "Original Memory task, canonical artifact and lease cleanup",
+  "budget": {
+    "totalMs": 360000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "memory-import",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "fixture",
+            "stepId": "test.memory.fixture",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 3000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "analyze",
+            "stepId": "upilot.memory.analyze",
+            "arguments": {
+              "kind": "import",
+              "path": "fixture.heap",
+              "timeoutSeconds": 120
+            },
+            "bindings": {
+              "path": {
+                "output": {
+                  "nodeId": "fixture",
+                  "scope": "currentCase",
+                  "path": "/path"
+                }
+              }
+            },
+            "timeoutMs": 125000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "restore",
+            "stepId": "test.memory.fixture",
+            "arguments": {
+              "restore": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 3000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "Memory Explorer",
+    "items": [
+      {
+        "selectionId": "memory-offline-import",
+        "caseId": "memory-import",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

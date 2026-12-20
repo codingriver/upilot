@@ -1,0 +1,240 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "prefab-guard",
+  "subtitle": "预制体补丁边界",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "stale-token",
+      "subtitle": "拒绝过期的预制体确认值",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "stale-token/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "stale/prefab_workspace",
+            "stepId": "upilot.workspace_create",
+            "arguments": {
+              "importAssets": true,
+              "files": [
+                {
+                  "path": "readme.txt",
+                  "content": "Flow-owned fixture\n"
+                }
+              ],
+              "ownedPaths": [
+                "fixture.prefab"
+              ]
+            },
+            "bindings": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/prefab_seed",
+            "stepId": "test.prefab_seed",
+            "arguments": {},
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "stale/prefab_workspace",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/preview-enabled",
+            "stepId": "upilot.prefab_patch_preview",
+            "arguments": {
+              "relativePath": "fixture.prefab",
+              "componentType": "UnityEngine.Camera",
+              "properties": [
+                {
+                  "propertyPath": "m_Enabled",
+                  "value": "true"
+                }
+              ]
+            },
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "stale/prefab_workspace",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/prefab_preview",
+            "stepId": "upilot.prefab_patch_preview",
+            "arguments": {
+              "relativePath": "fixture.prefab",
+              "componentType": "UnityEngine.Camera",
+              "properties": [
+                {
+                  "propertyPath": "m_Enabled",
+                  "value": "false"
+                }
+              ]
+            },
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "stale/prefab_workspace",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/prefab_apply",
+            "stepId": "upilot.prefab_patch_apply",
+            "arguments": {
+              "relativePath": "fixture.prefab",
+              "componentType": "UnityEngine.Camera",
+              "properties": [
+                {
+                  "propertyPath": "m_Enabled",
+                  "value": "false"
+                }
+              ]
+            },
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "stale/prefab_workspace",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              },
+              "confirmToken": {
+                "output": {
+                  "nodeId": "stale/prefab_preview",
+                  "scope": "currentCase",
+                  "path": "/confirmToken"
+                }
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 10
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/prove-first-write",
+            "stepId": "test.regression_prefab_read",
+            "arguments": {
+              "enabled": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "stale/prefab_workspace",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/rejected",
+            "stepId": "upilot.prefab_patch_apply",
+            "arguments": {
+              "relativePath": "fixture.prefab",
+              "componentType": "UnityEngine.Camera",
+              "properties": [
+                {
+                  "propertyPath": "m_Enabled",
+                  "value": "true"
+                }
+              ]
+            },
+            "bindings": {
+              "workspaceId": {
+                "output": {
+                  "nodeId": "stale/prefab_workspace",
+                  "scope": "currentCase",
+                  "path": "/workspaceId"
+                }
+              },
+              "confirmToken": {
+                "output": {
+                  "nodeId": "stale/preview-enabled",
+                  "scope": "currentCase",
+                  "path": "/confirmToken"
+                }
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 10
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "stale-token/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "stale/prove-no-second-write",
+            "stepId": "test.regression_prefab_read",
+            "arguments": {
+              "enabled": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "stale/release",
+            "stepId": "upilot.workspace_release",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_PREFAB_PATCH_UNVERIFIED"
+      ]
+    }
+  ],
+  "suite": {
+    "group": "场景与对象",
+    "items": [
+      {
+        "selectionId": "stale-token",
+        "caseId": "stale-token",
+        "subtitle": "拒绝过期的预制体确认值",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,814 @@
+{
+  "subtitle": "对象上下文与参数绑定",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow object Case parameters and legacy interoperability",
+  "budget": {
+    "totalMs": 1460000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "对象 A 参数与输出",
+      "caseId": "object-A",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "seed": 7
+      },
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-A/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-A/seed",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "seed",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-A/legacy",
+            "stepId": "acceptance.flow_object_legacy",
+            "arguments": {
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-A/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-A/consume",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "consume",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-A/legacy",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-A/observe",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "observe",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-A/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-A/verify",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "verify",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-A/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-A/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 70000,
+      "finallyTimeoutMs": 15000
+    },
+    {
+      "subtitle": "对象 B 默认输入",
+      "caseId": "object-B",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "seed": 7
+      },
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-B/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-B/seed",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "seed",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-B/legacy",
+            "stepId": "acceptance.flow_object_legacy",
+            "arguments": {
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-B/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-B/consume",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "consume",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-B/legacy",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-B/observe",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "observe",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-B/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-B/verify",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "verify",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "object-B/seed",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-B/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 70000,
+      "finallyTimeoutMs": 15000
+    },
+    {
+      "subtitle": "循环中的对象上下文",
+      "caseId": "object-loop",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-loop/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-loop/seed",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "seed",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "BoundedLoop",
+            "nodeId": "object-loop/loop",
+            "maxIterations": 3,
+            "probe": {
+              "kind": "Action",
+              "nodeId": "object-loop/probe",
+              "stepId": "acceptance.flow_object_probe",
+              "arguments": {},
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 10000,
+              "pollIntervalMs": 10
+            },
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "output": {
+                  "nodeId": "object-loop/probe",
+                  "scope": "currentIteration",
+                  "path": "/again"
+                }
+              },
+              "right": {
+                "literal": true
+              }
+            },
+            "body": {
+              "kind": "Action",
+              "nodeId": "object-loop/body",
+              "stepId": "acceptance.flow_object_context",
+              "arguments": {
+                "operation": "iteration",
+                "value": 0
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 10000,
+              "pollIntervalMs": 10,
+              "bindings": {
+                "value": {
+                  "input": {
+                    "name": "seed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-loop/verify",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "verifyLoop",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "If",
+            "nodeId": "branch/0",
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "input": {
+                  "name": "seed"
+                }
+              },
+              "right": {
+                "literal": 17
+              }
+            },
+            "then": {
+              "kind": "Action",
+              "nodeId": "branch/0/then",
+              "stepId": "acceptance.prepare.record",
+              "arguments": {
+                "label": "then"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 2000
+            },
+            "else": {
+              "kind": "Action",
+              "nodeId": "branch/0/else",
+              "stepId": "acceptance.prepare.record",
+              "arguments": {
+                "label": "else"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 2000
+            }
+          },
+          {
+            "kind": "If",
+            "nodeId": "branch/1",
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "input": {
+                  "name": "seed"
+                }
+              },
+              "right": {
+                "literal": -1
+              }
+            },
+            "then": {
+              "kind": "Action",
+              "nodeId": "branch/1/then",
+              "stepId": "acceptance.prepare.record",
+              "arguments": {
+                "label": "then"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 2000
+            },
+            "else": {
+              "kind": "Action",
+              "nodeId": "branch/1/else",
+              "stepId": "acceptance.prepare.record",
+              "arguments": {
+                "label": "else"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 2000
+            }
+          },
+          {
+            "kind": "BoundedLoop",
+            "nodeId": "zero",
+            "maxIterations": 2,
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "input": {
+                  "name": "seed"
+                }
+              },
+              "right": {
+                "literal": -1
+              }
+            },
+            "body": {
+              "kind": "Action",
+              "nodeId": "zero/forbidden",
+              "stepId": "acceptance.prepare.record",
+              "arguments": {
+                "label": "unexpected"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 2000
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "branches/observed",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "then,else,"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-loop/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 70000,
+      "finallyTimeoutMs": 15000
+    },
+    {
+      "subtitle": "对象失败与清理",
+      "caseId": "object-failure",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-failure/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-failure/seed",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "seed",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-failure/fail",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "fail",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "expectedErrorCodes": [
+        "FLOW_OBJECT_EXPECTED_FAILURE"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-failure/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-failure/verify",
+            "stepId": "acceptance.flow_object_context",
+            "arguments": {
+              "operation": "verifyFailure",
+              "value": 0
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "value": {
+                "input": {
+                  "name": "seed"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "caseTimeoutMs": 70000,
+      "finallyTimeoutMs": 15000
+    },
+    {
+      "subtitle": "对象上下文断言",
+      "caseId": "object-assertions",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "object-assertions/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/0",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "gt"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": 9007199254740993
+              },
+              "expected": {
+                "literal": 9007199254740992
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/1",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 1
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": 7
+              },
+              "expected": {
+                "literal": 8
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/2",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": 0.25
+              },
+              "expected": {
+                "literal": 0.25
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/3",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.1
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": 1.25
+              },
+              "expected": {
+                "literal": 1.3
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/4",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "ne"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": true
+              },
+              "expected": {
+                "literal": false
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/5",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "contains"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": "A/雪"
+              },
+              "expected": {
+                "literal": "雪"
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/6",
+            "stepId": "upilot.assert_output.null",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": null
+              },
+              "expected": {
+                "literal": null
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object-assertions/legacy",
+            "stepId": "acceptance.flow_legacy_assertion_override",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000,
+            "pollIntervalMs": 10,
+            "bindings": {
+              "actual": {
+                "literal": 1
+              },
+              "expected": {
+                "literal": 2
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "object-assertions/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 70000,
+      "finallyTimeoutMs": 15000
+    }
+  ],
+  "suite": {
+    "group": "参数与绑定",
+    "items": [
+      {
+        "subtitle": "对象 A · 大整数输入",
+        "selectionId": "A/large-integer",
+        "tier": 1000,
+        "caseId": "object-A",
+        "inputs": {
+          "seed": 9007199254740993
+        }
+      },
+      {
+        "subtitle": "对象 B · 默认输入",
+        "selectionId": "B/default",
+        "tier": 1000,
+        "caseId": "object-B",
+        "inputs": {}
+      },
+      {
+        "subtitle": "对象 A · 重复激活",
+        "selectionId": "A/repeated",
+        "tier": 1000,
+        "caseId": "object-A",
+        "inputs": {
+          "seed": -3
+        }
+      },
+      {
+        "subtitle": "循环中的对象上下文",
+        "selectionId": "object-loop/once",
+        "tier": 1000,
+        "caseId": "object-loop",
+        "inputs": {
+          "seed": 17
+        }
+      },
+      {
+        "subtitle": "对象失败与清理",
+        "selectionId": "object-failure/once",
+        "tier": 1000,
+        "caseId": "object-failure",
+        "inputs": {
+          "seed": 23
+        }
+      },
+      {
+        "subtitle": "对象上下文断言",
+        "selectionId": "object-assertions/once",
+        "tier": 1,
+        "caseId": "object-assertions",
+        "inputs": {}
+      }
+    ]
+  }
+}

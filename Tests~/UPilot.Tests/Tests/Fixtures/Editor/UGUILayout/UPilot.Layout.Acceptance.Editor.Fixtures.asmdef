@@ -1,0 +1,25 @@
+{
+  "name": "UPilot.Layout.Acceptance.Editor.Fixtures",
+  "references": [
+    "UPilot.UI.Acceptance.Editor.Fixtures",
+    "UPilot.UGUILayout.Editor",
+    "UPilot.Editor",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UPILOT",
+    "!UPILOT_DISABLE_UGUI_LAYOUT",
+    "UPILOT_UGUI_LAYOUT"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.ugui",
+      "expression": "1.0.0",
+      "define": "UPILOT_UGUI_LAYOUT"
+    }
+  ]
+}

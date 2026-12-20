@@ -1,0 +1,12 @@
+{
+  "name": "UPilot.UGUILayout.TMP.Editor",
+  "references": ["UPilot.UGUILayout.Editor", "Unity.ugui", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_UGUI_LAYOUT", "UPILOT_UGUI_LAYOUT", "UPILOT_UGUI_TMP"],
+  "versionDefines": [
+    {"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_UGUI_LAYOUT"},
+    {"name":"com.unity.textmeshpro","expression":"1.0.0","define":"UPILOT_UGUI_TMP"},
+    {"name":"com.unity.ugui","expression":"2.0.0","define":"UPILOT_UGUI_TMP"}
+  ]
+}

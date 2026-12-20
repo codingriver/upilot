@@ -1,0 +1,17 @@
+# Generated from agents/openai.yaml.template. Do not edit agents/openai.yaml directly.
+interface:
+  display_name: "UPilot Tracer"
+  short_description: "Develop Providers and configure tracing"
+  brand_color: "#2563EB"
+  default_prompt: "Use $upilot-tracer to inspect global points and non-consuming events first. For requested configuration distinguish save, apply and verified restoration; use Flow for a Case-owned probe."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "upilot"
+      description: "Local UPilot MCP server connected to a Unity Editor bridge"
+      transport: "streamable_http"
+      url: "http://127.0.0.1:8011/mcp"
+
+policy:
+  allow_implicit_invocation: true

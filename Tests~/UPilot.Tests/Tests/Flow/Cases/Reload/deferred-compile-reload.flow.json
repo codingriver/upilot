@@ -1,0 +1,132 @@
+{
+  "subtitle": "退出运行模式后的延后编译",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Deferred compilation across final exit",
+  "budget": {
+    "totalMs": 800000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "退出运行模式后的延后编译",
+      "caseId": "deferred-compile",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "deferred/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "deferred/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/contract",
+            "stepId": "acceptance.deferred_compile_contract",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/request",
+            "stepId": "acceptance.deferred_compile_contract",
+            "arguments": { "requestDeferred": true },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/wait",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 1
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/continue-play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/assert-continuation",
+            "stepId": "acceptance.deferred_compile_contract",
+            "arguments": { "requireDeferred": true },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/pause",
+            "stepId": "upilot.pause_play_mode",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/assert-paused-continuation",
+            "stepId": "acceptance.deferred_compile_contract",
+            "arguments": { "requireDeferred": true },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deferred/resume",
+            "stepId": "upilot.resume_play_mode",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "deferred/finally",
+        "children": [
+          {
+            "kind": "StepGroup",
+            "nodeId": "deferred/cleanup",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Flow/Cases/Reload/DeferredExit.stepgroup.json",
+            "arguments": {}
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "编译与维护",
+    "items": [
+      {
+        "subtitle": "退出运行模式后的延后编译",
+        "selectionId": "deferred/one",
+        "tier": 1,
+        "caseId": "deferred-compile",
+        "inputs": {}
+      }
+    ]
+  }
+}

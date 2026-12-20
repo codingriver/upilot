@@ -1,0 +1,235 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "prepare-scenario",
+      "stepId": "upilot.method_call",
+      "arguments": {
+        "typeName": "CodingRiver.UPilot.Acceptance.UiFixtureSession",
+        "methodName": "PrepareScenario",
+        "parameterTypeNames": [
+          "System.String"
+        ],
+        "parameters": [
+          "values"
+        ]
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 5000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "selected",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "values",
+        "elementName": "page"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "initial",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "value",
+        "expected": false,
+        "valueType": "boolean",
+        "elementName": "toggle"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "click-toggle",
+      "stepId": "upilot.runtime_ui_click",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "toggle"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "changed",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "value",
+        "expected": true,
+        "valueType": "boolean",
+        "elementName": "toggle"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "volume-initial",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "value",
+        "expected": 25,
+        "valueType": "number",
+        "op": "approx",
+        "tolerance": 0.01,
+        "elementName": "volume"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "count",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "value",
+        "expected": 3,
+        "valueType": "integer",
+        "elementName": "count"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "edit-buffer",
+      "stepId": "upilot.runtime_ui_input",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "mode": "replace",
+        "text": "new",
+        "elementName": "delayed",
+        "strategy": "keyboard"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "editing",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "text",
+        "expected": "new",
+        "elementName": "delayed"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "uncommitted",
+      "stepId": "upilot.runtime_ui_assert",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "value",
+        "expected": "old",
+        "elementName": "delayed"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "click-commit",
+      "stepId": "upilot.runtime_ui_click",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "elementName": "commit"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "committed",
+      "stepId": "upilot.runtime_ui_wait",
+      "arguments": {
+        "backend": "uitoolkit",
+        "target": {
+          "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+          "hierarchy": [
+            "UPilot Runtime UI Acceptance"
+          ]
+        },
+        "condition": "value",
+        "expected": "new",
+        "elementName": "delayed"
+      },
+      "timeoutMs": 20000,
+      "cleanupTimeoutMs": 10000
+    }
+  ]
+}

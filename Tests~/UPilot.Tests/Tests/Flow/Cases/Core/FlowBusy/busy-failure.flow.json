@@ -1,0 +1,58 @@
+{
+  "subtitle": "执行器忙碌时的失败处理",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "busy-failure.flow.json",
+  "budget": {
+    "totalMs": 600000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "执行器忙碌时的失败处理",
+      "caseId": "expected-failure",
+      "expectedErrorCodes": ["FLOW_BUSY_EXPECTED_BUSINESS_FAILURE"],
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "expected-failure/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "expected-failure/check",
+            "stepId": "acceptance.flow_busy_expected_failure",
+            "arguments": {},
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "expected-failure/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "expected-failure/cleanup",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.2
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "执行控制",
+    "items": [
+      {
+        "subtitle": "执行器忙碌时的失败处理",
+        "selectionId": "expected-failure/default",
+        "tier": 1000,
+        "caseId": "expected-failure",
+        "inputs": {}
+      }
+    ]
+  }
+}

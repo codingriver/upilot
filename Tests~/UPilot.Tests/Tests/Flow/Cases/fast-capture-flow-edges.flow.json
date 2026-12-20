@@ -1,0 +1,547 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "FastCapture Flow boundary acceptance",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "continueOnCaseFailure": true,
+  "caseDefinitions": [
+    {
+      "caseId": "scene",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "scene/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "scene/open",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "open",
+              "target": "sceneView"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene/ready",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene/auto",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "sceneView"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene/drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "scene/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "scene/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene/verify",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "verify",
+              "expected": 1
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "scene/capture",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "scene/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "scene/close",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "tooltip",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "tooltip/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "tooltip/open",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "open",
+              "target": "tooltip"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tooltip/ready",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tooltip/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "tooltip/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "tooltip/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "tooltip/verify",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "verify",
+              "expected": 1
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "tooltip/capture",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "tooltip/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "tooltip/close",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "timeout",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "timeout/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "timeout/open",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "open",
+              "target": "camera"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timeout/arm",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "arm"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timeout/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 1500,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "timeout/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "timeout/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "timeout/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "timeout/verify-gate",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "verify-gate"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timeout/close",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "STEP_TIMEOUT"
+      ]
+    },
+    {
+      "caseId": "auto-timeout",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "auto-timeout/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "auto-timeout/open",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "open",
+              "target": "sceneView"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "auto-timeout/ready",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "auto-timeout/timed",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 5
+            },
+            "timeoutMs": 1500,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "sceneView"
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "auto-timeout/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "auto-timeout/drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "auto-timeout/close",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "STEP_TIMEOUT"
+      ]
+    },
+    {
+      "caseId": "game",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "game/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "game/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/open",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "open",
+              "target": "gameView"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/ready",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/auto",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "gameView"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "game/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "game/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/verify",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "verify",
+              "expected": 1
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "game/capture",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "game/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "game/close",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "game/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "items": [
+      {
+        "selectionId": "scene/default",
+        "caseId": "scene",
+        "inputs": {}
+      },
+      {
+        "selectionId": "tooltip/default",
+        "caseId": "tooltip",
+        "inputs": {}
+      },
+      {
+        "selectionId": "timeout/default",
+        "caseId": "timeout",
+        "inputs": {}
+      },
+      {
+        "selectionId": "auto-timeout/default",
+        "caseId": "auto-timeout",
+        "inputs": {}
+      },
+      {
+        "selectionId": "game/default",
+        "caseId": "game",
+        "inputs": {}
+      }
+    ]
+  }
+}

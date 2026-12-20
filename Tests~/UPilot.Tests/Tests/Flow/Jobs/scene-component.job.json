@@ -1,0 +1,372 @@
+{
+  "displayName": "scene-component",
+  "consoleCapture": {
+    "enabled": false
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Imported FlowCase",
+    "budget": {
+      "totalMs": 1050000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "capture",
+              "stepId": "upilot.console_capture_start",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "scene",
+              "stepId": "upilot.open_scene",
+              "arguments": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 120000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "play",
+              "stepId": "upilot.enter_play_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "prepare",
+              "stepId": "acceptance.capability_prepare",
+              "arguments": "1156bb05811843e28d1363f94076e34d",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "object",
+              "stepId": "upilot.object_wait",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                  "hierarchy": [
+                    "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "deactivate",
+              "stepId": "upilot.object_set_active",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                  "hierarchy": [
+                    "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                  ]
+                },
+                "value": false,
+                "restoreKey": "acceptance.active"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "inactive",
+              "stepId": "upilot.object_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                  "hierarchy": [
+                    "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                  ]
+                },
+                "condition": "activeSelf",
+                "expected": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "set",
+              "stepId": "upilot.component_set",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                  "hierarchy": [
+                    "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                  ]
+                },
+                "componentType": "UnityEngine.BoxCollider",
+                "propertyPath": "m_IsTrigger",
+                "valueType": "boolean",
+                "value": true,
+                "restoreKey": "acceptance.trigger"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "assert",
+              "stepId": "upilot.component_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                  "hierarchy": [
+                    "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                  ]
+                },
+                "componentType": "UnityEngine.BoxCollider",
+                "propertyPath": "m_IsTrigger",
+                "valueType": "boolean",
+                "condition": "property",
+                "expected": true
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "business",
+              "stepId": "acceptance.capability_readback",
+              "arguments": "1156bb05811843e28d1363f94076e34d",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "restore-component",
+              "stepId": "upilot.component_set",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "action": "restore",
+                "restoreKey": "acceptance.trigger"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "verify-component",
+              "stepId": "upilot.component_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "target": {
+                  "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                  "hierarchy": [
+                    "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                  ]
+                },
+                "componentType": "UnityEngine.BoxCollider",
+                "propertyPath": "m_IsTrigger",
+                "valueType": "boolean",
+                "condition": "property",
+                "expected": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "restore-active",
+              "stepId": "upilot.object_set_active",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "action": "restore",
+                "restoreKey": "acceptance.active"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleanup",
+              "stepId": "acceptance.capability_cleanup",
+              "arguments": "1156bb05811843e28d1363f94076e34d",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "edit",
+              "stepId": "upilot.enter_edit_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "case/row",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[case]/row[row]"
+      },
+      "case0/capture": {
+        "sourcePath": "case[case]/row[row]/steps[capture]"
+      },
+      "case0/scene": {
+        "sourcePath": "case[case]/row[row]/steps[scene]"
+      },
+      "case0/play": {
+        "sourcePath": "case[case]/row[row]/steps[play]"
+      },
+      "case0/prepare": {
+        "sourcePath": "case[case]/row[row]/steps[prepare]"
+      },
+      "case0/object": {
+        "sourcePath": "case[case]/row[row]/steps[object]"
+      },
+      "case0/deactivate": {
+        "sourcePath": "case[case]/row[row]/steps[deactivate]"
+      },
+      "case0/inactive": {
+        "sourcePath": "case[case]/row[row]/steps[inactive]"
+      },
+      "case0/set": {
+        "sourcePath": "case[case]/row[row]/steps[set]"
+      },
+      "case0/assert": {
+        "sourcePath": "case[case]/row[row]/steps[assert]"
+      },
+      "case0/business": {
+        "sourcePath": "case[case]/row[row]/steps[business]"
+      },
+      "case0/restore-component": {
+        "sourcePath": "case[case]/row[row]/steps[restore-component]"
+      },
+      "case0/verify-component": {
+        "sourcePath": "case[case]/row[row]/steps[verify-component]"
+      },
+      "case0/restore-active": {
+        "sourcePath": "case[case]/row[row]/steps[restore-active]"
+      },
+      "case0/cleanup": {
+        "sourcePath": "case[case]/row[row]/steps[cleanup]"
+      },
+      "case0/edit": {
+        "sourcePath": "case[case]/row[row]/steps[edit]"
+      }
+    }
+  }
+}

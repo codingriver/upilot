@@ -1,0 +1,88 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "control-flow-limits",
+  "subtitle": "控制流边界",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "loop-limit",
+      "subtitle": "有界循环触顶后执行清理",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "loop-limit/normal",
+        "children": [
+          {
+            "kind": "BoundedLoop",
+            "nodeId": "limit/loop",
+            "maxIterations": 2,
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "literal": true
+              },
+              "right": {
+                "literal": true
+              }
+            },
+            "body": {
+              "kind": "Action",
+              "nodeId": "limit/body",
+              "stepId": "acceptance.prepare.record",
+              "arguments": {
+                "label": "tick"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 2000
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "limit/must-not-run",
+            "stepId": "acceptance.prepare.record",
+            "arguments": {
+              "label": "forbidden"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "loop-limit/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "limit/counted",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "tick,tick,"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "expectedErrorCodes": [
+        "FLOW_LOOP_LIMIT_EXCEEDED"
+      ],
+      "caseTimeoutMs": 30000,
+      "finallyTimeoutMs": 10000
+    }
+  ],
+  "suite": {
+    "group": "执行控制",
+    "items": [
+      {
+        "selectionId": "loop-limit",
+        "caseId": "loop-limit",
+        "subtitle": "有界循环触顶后执行清理",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

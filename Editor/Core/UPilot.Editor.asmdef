@@ -1,0 +1,25 @@
+﻿{
+    "name": "UPilot.Editor",
+    "rootNamespace": "CodingRiver.UPilot",
+    "references": [
+        "UPilot.Flow.Editor",
+        "UPilot.Flow.Contracts",
+        "UPilot.Execution.Core",
+        "UPilot.Lifecycle.Core",
+        "UPilot.Outputs",
+        "UPilot.Diagnostics.Editor",
+        "UPilot.PythonEnvironment.Editor",
+        "UPilot.FastCapture.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

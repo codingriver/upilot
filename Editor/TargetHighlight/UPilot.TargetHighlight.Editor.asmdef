@@ -1,0 +1,8 @@
+{
+    "name": "UPilot.TargetHighlight.Editor",
+    "rootNamespace": "CodingRiver.UPilot.Highlighting",
+    "references": ["UPilot.Diagnostics.Editor"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "autoReferenced": true
+}

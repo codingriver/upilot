@@ -1,0 +1,81 @@
+{
+  "subtitle": "场景输出参数绑定",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "output-binding.upilot-test",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "场景输出参数绑定",
+      "caseId": "scene-output-binding/default",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 120000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "read-scene",
+            "stepId": "upilot.scene_assert",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "loaded",
+              "expected": true
+            },
+            "cleanupTimeoutMs": 5000,
+            "timeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "bound-expectation",
+            "stepId": "upilot.scene_assert",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "loaded",
+              "expected": false
+            },
+            "cleanupTimeoutMs": 5000,
+            "timeoutMs": 10000,
+            "bindings": {
+              "expectedJson": {
+                "output": {
+                  "nodeId": "read-scene",
+                  "scope": "currentCase",
+                  "path": "/valueJson"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "参数与绑定",
+    "items": [
+      {
+        "subtitle": "场景输出参数绑定",
+        "selectionId": "scene-output-binding/default",
+        "tier": 1,
+        "caseId": "scene-output-binding/default",
+        "inputs": {}
+      }
+    ]
+  }
+}

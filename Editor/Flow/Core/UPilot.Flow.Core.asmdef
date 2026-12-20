@@ -1,0 +1,19 @@
+{
+    "name": "UPilot.Flow.Core",
+    "rootNamespace": "CodingRiver.UPilot.Flow.Core",
+    "references": [
+        "UPilot.Flow.Contracts",
+        "UPilot.Outputs"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

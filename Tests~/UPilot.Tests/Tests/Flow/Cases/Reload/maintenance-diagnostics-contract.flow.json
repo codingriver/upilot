@@ -1,0 +1,112 @@
+{
+  "subtitle": "维护诊断与派发回执",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Maintenance diagnostics and dispatch receipts",
+  "budget": {
+    "totalMs": 800000
+  },
+  "requirements": {
+    "editorModes": [
+      "EditMode"
+    ]
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "维护诊断与派发回执",
+      "caseId": "maintenance-contract",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario"
+        ],
+        "additionalProperties": false
+      },
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "maintenance/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "maintenance/check",
+            "stepId": "acceptance.maintenance_diagnostics_contract",
+            "arguments": {
+              "scenario": "command_line"
+            },
+            "bindings": {
+              "scenario": {
+                "input": {
+                  "name": "scenario"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "maintenance/finally",
+        "children": []
+      },
+      "caseTimeoutMs": 30000,
+      "finallyTimeoutMs": 6000
+    }
+  ],
+  "suite": {
+    "group": "编译与维护",
+    "items": [
+      {
+        "subtitle": "命令行与进程身份",
+        "selectionId": "maintenance/command-line",
+        "tier": 1000,
+        "caseId": "maintenance-contract",
+        "inputs": {
+          "scenario": "command_line"
+        }
+      },
+      {
+        "subtitle": "维护前置校验",
+        "selectionId": "maintenance/prevalidation",
+        "tier": 1000,
+        "caseId": "maintenance-contract",
+        "inputs": {
+          "scenario": "prevalidation"
+        }
+      },
+      {
+        "subtitle": "维护执行拒绝",
+        "selectionId": "maintenance/execution-rejected",
+        "tier": 1000,
+        "caseId": "maintenance-contract",
+        "inputs": {
+          "scenario": "execution_rejected"
+        }
+      },
+      {
+        "subtitle": "派发与确认回执",
+        "selectionId": "maintenance/dispatch-receipts",
+        "tier": 1000,
+        "caseId": "maintenance-contract",
+        "inputs": {
+          "scenario": "dispatch_receipts"
+        }
+      },
+      {
+        "subtitle": "维护操作固定期限",
+        "selectionId": "maintenance/deadline",
+        "tier": 1000,
+        "caseId": "maintenance-contract",
+        "inputs": {
+          "scenario": "deadline"
+        }
+      }
+    ]
+  }
+}

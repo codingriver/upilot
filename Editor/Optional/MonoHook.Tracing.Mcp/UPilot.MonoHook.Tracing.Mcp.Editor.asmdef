@@ -1,0 +1,25 @@
+{
+    "name": "UPilot.MonoHook.Tracing.Mcp.Editor",
+    "rootNamespace": "CodingRiver.UPilot",
+    "references": [
+        "UPilot.Editor",
+        "UPilot.Lifecycle.Core",
+        "UPilot.MonoHook.Tracing.Editor",
+        "UPilot.MonoHook.Tracing.Contracts.Editor",
+        "UPilot.Flow.Contracts",
+        "UPilot.Flow.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "!UPILOT_DISABLE_MONOHOOK_TRACING"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,7 @@
+interface:
+  display_name: "UPilot Development"
+  short_description: "Develop UPilot, maintain Skills and operate releases"
+  default_prompt: "Use $upilot-development to handle the requested repository development, validation, instruction maintenance or release task within its authorized scope."
+
+policy:
+  allow_implicit_invocation: true

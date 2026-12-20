@@ -1,0 +1,49 @@
+{
+  "subtitle": "Flow 参数与输出限制",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow field limits",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Flow 参数与输出限制",
+      "caseId": "contracts",
+      "caseTimeoutMs": 20000,
+      "finallyTimeoutMs": 6000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "contracts/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "limits/check",
+            "stepId": "acceptance.flow_field_limits",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "contracts/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "Flow 参数与输出限制",
+    "items": [
+      {
+        "subtitle": "Flow 参数与输出限制",
+        "caseId": "contracts",
+        "selectionId": "contracts",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

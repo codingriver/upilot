@@ -1,0 +1,42 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow Runner batch reload",
+  "subtitle": "批次重载与 Runner 终态",
+  "budget": {
+    "totalMs": 600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "runner-batch-reload",
+      "subtitle": "恢复、异常中止与旧清单",
+      "caseTimeoutMs": 100000,
+      "finallyTimeoutMs": 5000,
+      "normal": {
+        "kind": "Action",
+        "nodeId": "verify",
+        "stepId": "acceptance.flow_batch_reload",
+        "arguments": {},
+        "timeoutMs": 85000,
+        "cleanupTimeoutMs": 3000,
+        "pollIntervalMs": 20
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "执行控制",
+    "items": [
+      {
+        "selectionId": "runner-batch-reload/contract",
+        "caseId": "runner-batch-reload",
+        "subtitle": "实现变化与正常恢复",
+        "inputs": {}
+      }
+    ]
+  }
+}

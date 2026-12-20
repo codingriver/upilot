@@ -1,0 +1,79 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Prepare and StepGroup targeted contracts",
+  "budget": {
+    "totalMs": 5000000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "dynamic-8",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "dynamic-8/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "dynamic-8/producer",
+            "stepId": "acceptance.prepare.record",
+            "arguments": {
+              "label": "producer",
+              "value": 8
+            },
+            "bindings": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100
+          },
+          {
+            "kind": "StepGroup",
+            "nodeId": "dynamic-8/group",
+            "path": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Flow/PrepareAcceptance/StepGroups/dynamic.stepgroup.json",
+            "bindings": {
+              "value": {
+                "output": {
+                  "nodeId": "dynamic-8/producer",
+                  "scope": "currentCase",
+                  "path": "/value"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "dynamic-8/assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "producer,dynamic,",
+              "expectedValue": 8
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "dynamic-8/group",
+                  "scope": "currentCase",
+                  "path": "/number"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 15000,
+            "pollIntervalMs": 100
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "dynamic-8/finally",
+        "children": []
+      }
+    }
+  ],
+  "selection": [
+    {
+      "selectionId": "dynamic-8",
+      "caseId": "dynamic-8",
+      "inputs": {}
+    }
+  ]
+}

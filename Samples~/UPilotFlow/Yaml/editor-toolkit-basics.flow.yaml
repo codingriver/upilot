@@ -1,0 +1,198 @@
+schemaVersion: 2
+name: editor-toolkit-basics
+subtitle: "Editor UI Toolkit 基础控件与交互"
+fixture:
+  host_window:
+    type: CodingRiver.UPilot.Flow.Examples.UPilotEditorAutomationToolkitWindow
+    reopen_if_open: false
+steps:
+  # 表单、选择器、条件与字段
+  - action: click
+    selector: "#fixture-form"
+  - name: Fill username
+    action: type_text
+    timeout: "60s"
+    selector: "#username-input"
+    value: "alice"
+  - name: Fill password
+    action: type_text
+    timeout: "60s"
+    selector: "#password-input"
+    value: "secret"
+  - name: Submit login
+    action: click
+    selector: "#login-button"
+  - name: Assert welcome text
+    action: assert_text_contains
+    selector: "#status-label"
+    expected: "alice"
+  - name: Capture evidence
+    action: screenshot
+    tag: "basic-login"
+
+  - name: Match child selector
+    action: assert_visible
+    selector: "#selector-list > .selector-item:first-child"
+  - name: Match attribute selector
+    action: assert_visible
+    selector: "[tooltip=Inspect]"
+  - name: Match named button selector
+    action: assert_visible
+    selector: "#inspect-button"
+  - name: Match type selector property
+    action: assert_property
+    selector: "#selector-sample Button"
+    property: "tooltip"
+    expected: "Inspect"
+  - name: Click inspect button
+    action: click
+    selector: "#inspect-button"
+  - name: Assert ready text
+    action: assert_text
+    selector: "#selector-status"
+    expected: "Inspect ready"
+
+  - name: Save when button exists
+    action: click
+    selector: "#save-button"
+    if:
+      exists: "#save-button"
+  - name: Toast appears
+    action: assert_visible
+    selector: "#toast-message"
+    timeout: "10s"
+  - name: Wait until toast removed
+    timeout: "90s"
+    repeat_while:
+      condition:
+        exists: "#toast-message"
+      max_iterations: 3
+      steps:
+        - name: Wait a frame chunk
+          action: wait
+          duration: "20s"
+          timeout: "35s"
+  - name: Toast no longer visible
+    action: assert_not_visible
+    selector: "#toast-message"
+    timeout: "10s"
+
+  - action: select_option
+    selector: "#choice-dropdown"
+    value: "Beta"
+  - action: set_value
+    selector: "#enabled-toggle"
+    value: "true"
+  - action: toggle_mask_option
+    selector: "#feature-mask"
+    index: "0"
+  - action: toggle_mask_option
+    selector: "#feature-mask"
+    index: "2"
+  - action: set_slider
+    selector: "#volume-slider"
+    value: "7.5"
+  - action: set_slider
+    selector: "#level-slider"
+    value: "4"
+  - action: set_slider
+    selector: "#range-slider"
+    min_value: "25"
+    max_value: "40"
+  - action: assert_value
+    selector: "#enabled-toggle"
+    expected: "true"
+  - action: assert_value
+    selector: "#volume-slider"
+    expected: "7.5"
+  - action: assert_value
+    selector: "#level-slider"
+    expected: "4"
+
+  # 集合、布局与滚动
+  - action: click
+    selector: "#fixture-collections"
+  - action: select_list_item
+    selector: '#item-list'
+    indices: 1,3
+  - action: assert_text
+    selector: '#list-selection-status'
+    expected: 'List: 1,3'
+  - action: drag_reorder
+    selector: '#item-list'
+    from_index: '0'
+    to_index: '3'
+  - action: assert_text
+    selector: '#list-order-status'
+    expected: 'Order: Beta,Gamma,Delta,Alpha,Epsilon'
+  - action: select_tree_item
+    selector: '#navigation-tree'
+    id: '120'
+  - action: assert_text
+    selector: '#tree-selection-status'
+    expected: 'Tree: Audio'
+  - action: sort_column
+    selector: '#planet-list'
+    column: planet
+    direction: descending
+  - action: resize_column
+    selector: '#scene-tree'
+    index: '0'
+    width: '240'
+  - action: assert_text_contains
+    selector: '#collection-status'
+    expected: sort=planet:Descending
+  - action: set_split_view_size
+    selector: '#workspace-split'
+    pane: '0'
+    size: '220'
+  - action: assert_text_contains
+    selector: '#split-status'
+    expected: '220'
+  - action: assert_text
+    selector: '#scroller-status'
+    expected: 'Scroller: 10'
+  - action: page_scroller
+    selector: '#standalone-scroller'
+    direction: next
+    pages: '2'
+    page_size: '12.5'
+  - action: assert_text_contains
+    selector: '#scroller-status'
+    expected: 'Scroller: 35'
+  - action: drag_scroller
+    selector: '#standalone-scroller'
+    direction: increase
+    duration: 200ms
+    timeout: 120s
+  - action: assert_text_contains
+    selector: '#scroller-status'
+    expected: 'Scroller: 100'
+  - action: select_tab
+    selector: '#settings-tabs'
+    label: About
+  - action: assert_text
+    selector: '#tab-selection-status'
+    expected: 'Tab: About'
+  - action: close_tab
+    selector: '#settings-tabs'
+    label: About
+  - action: assert_text
+    selector: '#tab-closed-status'
+    expected: 'Closed: About'
+
+  # 标准编辑器命令
+  - action: click
+    selector: "#fixture-input"
+  - action: validate_command
+    selector: "#command-input"
+    command: "Copy"
+  - action: assert_text
+    selector: "#command-status"
+    expected: "Validate: Copy"
+  - action: execute_command
+    selector: "#command-input"
+    command: "Paste"
+  - action: assert_text
+    selector: "#command-status"
+    expected: "Execute: Paste"

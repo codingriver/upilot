@@ -1,0 +1,28 @@
+﻿{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Report errors in Unity Console",
+  "budget": { "totalMs": 240000 },
+  "caseDefinitions": [
+    {
+      "caseId": "report-console",
+      "caseTimeoutMs": 180000,
+      "finallyTimeoutMs": 15000,
+      "normal": {
+        "kind": "Sequence", "nodeId": "report-console/normal",
+        "children": [
+          { "kind": "Action", "nodeId": "report-console/capture", "stepId": "upilot.console_capture_start", "arguments": {}, "timeoutMs": 10000, "cleanupTimeoutMs": 2000 },
+          { "kind": "Action", "nodeId": "report-console/check", "stepId": "acceptance.report_console_errors", "arguments": {}, "timeoutMs": 120000, "cleanupTimeoutMs": 15000, "pollIntervalMs": 50 }
+        ]
+      },
+      "finally": { "kind": "Sequence", "nodeId": "report-console/finally", "children": [] },
+      "logPolicy": [
+        { "id": "expected-isolated-report-errors", "action": "allow", "levels": ["Error"], "messageContains": "[UPilot][FlowReport]", "nodeIds": ["report-console/check"], "maximumCount": 8 }
+      ]
+    }
+  ],
+  "suite": {
+    "group": "报告与日志",
+    "items": [{ "caseId": "report-console", "selectionId": "report-console", "tier": 1000, "inputs": {} }]
+  }
+}

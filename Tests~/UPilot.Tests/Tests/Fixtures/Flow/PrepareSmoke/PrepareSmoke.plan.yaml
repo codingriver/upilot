@@ -1,0 +1,380 @@
+format: upilot.flow
+schemaVersion: 2
+name: Prepare and StepGroup smoke
+budget:
+  totalMs: 900000
+caseDefinitions:
+- caseId: cold
+  normal:
+    kind: Sequence
+    nodeId: cold/normal
+    children:
+    - kind: StepGroup
+      nodeId: cold/setup
+      path: __PREPARE_FIXTURES__/setup.stepgroup.yaml
+    - kind: Action
+      nodeId: cold/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: P1,monitor,P2,data,P3,required,
+        expectedValue: 7
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: cold/setup
+            scope: currentCase
+            path: /number
+  finally:
+    kind: Sequence
+    nodeId: cold/finally
+    children: []
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: warm
+  normal:
+    kind: Sequence
+    nodeId: warm/normal
+    children:
+    - kind: StepGroup
+      nodeId: warm/setup
+      path: __PREPARE_FIXTURES__/setup.stepgroup.yaml
+      arguments:
+        match: true
+        faultLow: true
+        value: 9
+        middle: true
+    - kind: Action
+      nodeId: warm/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: monitor,data,required,
+        expectedValue: 9
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: warm/setup
+            scope: currentCase
+            path: /number
+  finally:
+    kind: Sequence
+    nodeId: warm/finally
+    children: []
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: middle
+  normal:
+    kind: Sequence
+    nodeId: middle/normal
+    children:
+    - kind: StepGroup
+      nodeId: middle/setup
+      path: __PREPARE_FIXTURES__/setup.stepgroup.yaml
+      arguments:
+        middle: true
+        faultLow: true
+        value: 13
+    - kind: Action
+      nodeId: middle/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: monitor,data,P3,required,
+        expectedValue: 13
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: middle/setup
+            scope: currentCase
+            path: /number
+  finally:
+    kind: Sequence
+    nodeId: middle/finally
+    children: []
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: repeat
+  normal:
+    kind: Sequence
+    nodeId: repeat/normal
+    children:
+    - kind: StepGroup
+      nodeId: repeat/a
+      path: __PREPARE_FIXTURES__/setup.stepgroup.yaml
+      arguments:
+        match: true
+        value: 5
+    - kind: StepGroup
+      nodeId: repeat/b
+      path: __PREPARE_FIXTURES__/setup.stepgroup.yaml
+      arguments:
+        match: false
+        value: 11
+    - kind: Action
+      nodeId: repeat/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: monitor,data,required,P1,monitor,P2,data,P3,required,
+        expectedValue: 11
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: repeat/b
+            scope: currentCase
+            path: /number
+    - kind: Action
+      nodeId: repeat/assert-a
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: monitor,data,required,P1,monitor,P2,data,P3,required,
+        expectedValue: 5
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: repeat/a
+            scope: currentCase
+            path: /number
+  finally:
+    kind: Sequence
+    nodeId: repeat/finally
+    children: []
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: param
+  normal:
+    kind: Sequence
+    nodeId: param/normal
+    children:
+    - kind: StepGroup
+      nodeId: param/setup
+      path: __PREPARE_FIXTURES__/setup.stepgroup.yaml
+      bindings:
+        match:
+          input:
+            name: reuse
+        value:
+          input:
+            name: value
+    - kind: Action
+      nodeId: param/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: monitor,data,required,
+        expectedValue: 23
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: param/setup
+            scope: currentCase
+            path: /number
+  finally:
+    kind: Sequence
+    nodeId: param/finally
+    children: []
+  parametersSchema:
+    type: object
+    properties:
+      reuse:
+        type: boolean
+      value:
+        type: integer
+    required:
+    - reuse
+    - value
+    additionalProperties: false
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: dynamic-8
+  normal:
+    kind: Sequence
+    nodeId: dynamic-8/normal
+    children:
+    - kind: Action
+      nodeId: dynamic-8/producer
+      stepId: acceptance.prepare.record
+      arguments:
+        label: producer
+        value: 8
+      bindings: {}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 100
+    - kind: StepGroup
+      nodeId: dynamic-8/group
+      path: __PREPARE_FIXTURES__/dynamic.stepgroup.json
+      bindings:
+        value:
+          output:
+            nodeId: dynamic-8/producer
+            scope: currentCase
+            path: /value
+    - kind: Action
+      nodeId: dynamic-8/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: producer,dynamic,
+        expectedValue: 8
+      bindings:
+        actual:
+          output:
+            nodeId: dynamic-8/group
+            scope: currentCase
+            path: /number
+      timeoutMs: 10000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 100
+  finally:
+    kind: Sequence
+    nodeId: dynamic-8/finally
+    children: []
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: warm_capture
+  normal:
+    kind: Sequence
+    nodeId: warm_capture/normal
+    children:
+    - kind: Action
+      nodeId: warm_capture/capture
+      stepId: upilot.console_capture_start
+      arguments: {}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+    - kind: Action
+      nodeId: warm_capture/skip
+      stepId: acceptance.prepare.record
+      arguments:
+        label: skipped
+        matchThrows: true
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+      prepare: true
+      onMatchStartAt: warm_capture/query
+    - kind: Action
+      nodeId: warm_capture/check
+      stepId: acceptance.prepare.record
+      arguments:
+        label: check
+        matches: true
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+      prepare: check
+      onMatchStartAt: warm_capture/query
+    - kind: Action
+      nodeId: warm_capture/query
+      stepId: upilot.console_query
+      arguments:
+        contains: prepare-smoke-unmatched-marker
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+    - kind: Action
+      nodeId: warm_capture/assert-count
+      stepId: upilot.assert_output.integer
+      arguments:
+        op: eq
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+      bindings:
+        actual:
+          output:
+            nodeId: warm_capture/query
+            scope: currentCase
+            path: /count
+        expected:
+          literal: 0
+    - kind: Action
+      nodeId: warm_capture/assert-path
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: ''
+      timeoutMs: 10000
+      cleanupTimeoutMs: 1000
+  finally:
+    kind: Sequence
+    nodeId: warm_capture/finally
+    children: []
+  caseTimeoutMs: 30000
+  finallyTimeoutMs: 15000
+- caseId: reload
+  normal:
+    kind: Sequence
+    nodeId: reload/normal
+    children:
+    - kind: Sequence
+      nodeId: reload/prepare
+      children:
+      - kind: Action
+        nodeId: reload/P1
+        stepId: acceptance.prepare.record
+        arguments:
+          label: skipped
+          matchThrows: true
+        cleanupTimeoutMs: 1000
+        prepare: true
+        onMatchStartAt: reload/mode
+      - kind: Action
+        nodeId: reload/check
+        stepId: acceptance.prepare.record
+        arguments:
+          label: check
+          matches: true
+        cleanupTimeoutMs: 1000
+        prepare: check
+        onMatchStartAt: reload/mode
+      - kind: Action
+        nodeId: reload/mode
+        stepId: upilot.enter_play_mode
+        arguments: {}
+      - kind: Action
+        nodeId: reload/mandatory
+        stepId: acceptance.prepare.record
+        arguments:
+          label: mandatory
+        cleanupTimeoutMs: 1000
+    - kind: Action
+      nodeId: reload/assert
+      stepId: acceptance.prepare.assert
+      arguments:
+        expected: mandatory,
+      cleanupTimeoutMs: 1000
+  finally:
+    kind: Sequence
+    nodeId: reload/finally
+    children:
+    - kind: Action
+      nodeId: reload/edit
+      stepId: upilot.enter_edit_mode
+      arguments: {}
+  caseTimeoutMs: 90000
+  finallyTimeoutMs: 60000
+selection:
+- selectionId: cold
+  caseId: cold
+  inputs: {}
+- selectionId: warm
+  caseId: warm
+  inputs: {}
+- selectionId: middle
+  caseId: middle
+  inputs: {}
+- selectionId: repeat
+  caseId: repeat
+  inputs: {}
+- selectionId: param
+  caseId: param
+  inputs:
+    reuse: true
+    value: 23
+- selectionId: dynamic-8
+  caseId: dynamic-8
+  inputs: {}
+- selectionId: warm_capture
+  caseId: warm_capture
+  inputs: {}
+- selectionId: reload
+  caseId: reload
+  inputs: {}

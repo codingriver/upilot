@@ -1,0 +1,58 @@
+{
+  "subtitle": "Runner 失败暂停",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Flow Runner pause failure",
+  "budget": {
+    "totalMs": 600000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "Runner 失败暂停",
+      "caseId": "runner-pause",
+      "expectedErrorCodes": ["FLOW_BUSY_EXPECTED_BUSINESS_FAILURE"],
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "check",
+            "stepId": "acceptance.flow_busy_expected_failure",
+            "arguments": {},
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "cleanup",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.2
+            },
+            "timeoutMs": 5000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "执行控制",
+    "items": [
+      {
+        "subtitle": "Runner 失败暂停",
+        "selectionId": "runner-pause/default",
+        "tier": 1,
+        "caseId": "runner-pause",
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UPilot Acceptance"
+  short_description: "Select UPilot tests and verify acceptance evidence"
+  default_prompt: "Use $upilot-acceptance to select focused UPilot checks and verify their evidence and cleanup."

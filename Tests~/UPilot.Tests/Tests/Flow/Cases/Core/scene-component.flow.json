@@ -1,0 +1,291 @@
+{
+  "subtitle": "场景组件检查",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "scene-component.upilot-test",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "场景组件检查",
+      "caseId": "scene-component/default",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene",
+            "stepId": "upilot.open_scene",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 120000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene-binding/read-scene",
+            "stepId": "upilot.scene_assert",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "loaded",
+              "expected": true
+            },
+            "cleanupTimeoutMs": 5000,
+            "timeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "scene-binding/bound-expectation",
+            "stepId": "upilot.scene_assert",
+            "arguments": {
+              "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+              "condition": "loaded",
+              "expected": false
+            },
+            "cleanupTimeoutMs": 5000,
+            "timeoutMs": 10000,
+            "bindings": {
+              "expectedJson": {
+                "output": {
+                  "nodeId": "scene-binding/read-scene",
+                  "scope": "currentCase",
+                  "path": "/valueJson"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 180000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "prepare",
+            "stepId": "acceptance.capability_prepare",
+            "arguments": "1156bb05811843e28d1363f94076e34d",
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "object",
+            "stepId": "upilot.object_wait",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                ]
+              }
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deactivate",
+            "stepId": "upilot.object_set_active",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                ]
+              },
+              "value": false,
+              "restoreKey": "acceptance.active"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "inactive",
+            "stepId": "upilot.object_assert",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                ]
+              },
+              "condition": "activeSelf",
+              "expected": false
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "set",
+            "stepId": "upilot.component_set",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                ]
+              },
+              "componentType": "UnityEngine.BoxCollider",
+              "propertyPath": "m_IsTrigger",
+              "valueType": "boolean",
+              "value": true,
+              "restoreKey": "acceptance.trigger"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "assert",
+            "stepId": "upilot.component_assert",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                ]
+              },
+              "componentType": "UnityEngine.BoxCollider",
+              "propertyPath": "m_IsTrigger",
+              "valueType": "boolean",
+              "condition": "property",
+              "expected": true
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "business",
+            "stepId": "acceptance.capability_readback",
+            "arguments": "1156bb05811843e28d1363f94076e34d",
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "restore-component",
+            "stepId": "upilot.component_set",
+            "arguments": {
+              "action": "restore",
+              "restoreKey": "acceptance.trigger"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "verify-component",
+            "stepId": "upilot.component_assert",
+            "arguments": {
+              "target": {
+                "scenePath": "Packages/io.github.codingriver.upilot.tests/Tests/Fixtures/Assets/Scenes/upilot-acceptance.unity",
+                "hierarchy": [
+                  "UPilotCapabilityFixture-1156bb05811843e28d1363f94076e34d"
+                ]
+              },
+              "componentType": "UnityEngine.BoxCollider",
+              "propertyPath": "m_IsTrigger",
+              "valueType": "boolean",
+              "condition": "property",
+              "expected": false
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "restore-active",
+            "stepId": "upilot.object_set_active",
+            "arguments": {
+              "action": "restore",
+              "restoreKey": "acceptance.active"
+            },
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "cleanup",
+            "stepId": "acceptance.capability_cleanup",
+            "arguments": "1156bb05811843e28d1363f94076e34d",
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 20000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          },
+          {
+            "kind": "Action",
+            "nodeId": "edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "cleanupTimeoutMs": 10000,
+            "timeoutMs": 180000,
+            "pollIntervalMs": 100,
+            "allowSkipped": false
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "场景与对象",
+    "items": [
+      {
+        "subtitle": "场景组件检查",
+        "selectionId": "scene-component/default",
+        "tier": 1000,
+        "caseId": "scene-component/default",
+        "inputs": {}
+      }
+    ]
+  }
+}

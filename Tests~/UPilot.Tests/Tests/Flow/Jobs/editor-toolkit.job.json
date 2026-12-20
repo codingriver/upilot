@@ -1,0 +1,1806 @@
+{
+  "displayName": "editor-toolkit",
+  "timeoutSec": 5000,
+  "pollIntervalSec": 1,
+  "consoleCapture": {
+    "enabled": false
+  },
+  "cleanup": {
+    "requireEditMode": true,
+    "timeoutSec": 60
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "UIToolkit-Editor",
+    "subtitle": "编辑器能力回归与官方宿主验证",
+    "budget": {
+      "totalMs": 4800000
+    },
+    "caseDefinitions": [
+      {
+        "caseId": "form",
+        "subtitle": "表单、整串赋值与保存",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "form/normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "form/01-click",
+              "stepId": "upilot.flow.ui.click",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/click",
+                "displayName": "click",
+                "parameters": {
+                  "selector": "#fixture-form",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/02-wait_for_element",
+              "stepId": "upilot.flow.ui.wait_for_element",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/wait_for_element",
+                "displayName": "wait_for_element",
+                "parameters": {
+                  "selector": "#input"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/probe",
+              "stepId": "upilot.flow.ui.probe_exists",
+              "arguments": {
+                "contract": "upilot.flow.ui-probe/1",
+                "probeKey": "flow.ui.probe/exists",
+                "selector": "#save",
+                "requireVisible": true
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/04-observed",
+              "stepId": "upilot.assert_output.boolean",
+              "arguments": {
+                "op": "eq"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000,
+              "bindings": {
+                "expected": {
+                  "literal": true
+                },
+                "actual": {
+                  "output": {
+                    "nodeId": "form/probe",
+                    "scope": "currentCase",
+                    "path": "/exists"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/05-assert_enabled",
+              "stepId": "upilot.flow.ui.assert_enabled",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_enabled",
+                "displayName": "assert_enabled",
+                "parameters": {
+                  "selector": "#save"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/06-assert_disabled",
+              "stepId": "upilot.flow.ui.assert_disabled",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_disabled",
+                "displayName": "assert_disabled",
+                "parameters": {
+                  "selector": "#inactive-action"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/07-assert_property",
+              "stepId": "upilot.flow.ui.assert_property",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_property",
+                "displayName": "assert_property",
+                "parameters": {
+                  "property": "tooltip",
+                  "expected": "Inspect",
+                  "selector": "#selector-sample Button"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/selector-child",
+              "stepId": "upilot.flow.ui.assert_visible",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_visible",
+                "displayName": "assert_visible",
+                "parameters": {
+                  "selector": "#selector-list > .selector-item:first-child"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/selector-attribute",
+              "stepId": "upilot.flow.ui.assert_visible",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_visible",
+                "displayName": "assert_visible",
+                "parameters": {
+                  "selector": "[tooltip=Inspect]"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/08-assert_not_visible",
+              "stepId": "upilot.flow.ui.assert_not_visible",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_not_visible",
+                "displayName": "assert_not_visible",
+                "parameters": {
+                  "selector": "#hidden-label"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/09-toggle_foldout",
+              "stepId": "upilot.flow.ui.toggle_foldout",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/toggle_foldout",
+                "displayName": "toggle_foldout",
+                "parameters": {
+                  "expand": "true",
+                  "selector": "#options"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/10-assert_visible",
+              "stepId": "upilot.flow.ui.assert_visible",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_visible",
+                "displayName": "assert_visible",
+                "parameters": {
+                  "selector": "#advanced"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/11-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Advanced",
+                  "selector": "#advanced"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/resolve-editor-fixture-target",
+              "stepId": "upilot.acceptance.editor_fixture_target",
+              "arguments": {
+                "windowTitle": "UPilot - UIToolkit Editor Acceptance"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 5000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/set",
+              "stepId": "upilot.editor_input",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "elementName": "input",
+                "strategy": "set",
+                "text": "订单 A-9 / \"UPilot\" \\ & < > + % # ! ? | 0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-结束",
+                "windowTitle": "UPilot - UIToolkit Editor Acceptance"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/set-value",
+              "stepId": "upilot.editor_assert",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "elementName": "input",
+                "condition": "value",
+                "expected": "订单 A-9 / \"UPilot\" \\ & < > + % # ! ? | 0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-结束",
+                "windowTitle": "UPilot - UIToolkit Editor Acceptance"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/events-1",
+              "stepId": "upilot.editor_assert",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "elementName": "input-events",
+                "condition": "text",
+                "expected": "changes=1 focus=0 keys=0",
+                "windowTitle": "UPilot - UIToolkit Editor Acceptance"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/11-toolkit-save",
+              "stepId": "upilot.editor_click",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "elementName": "save",
+                "windowTitle": "UPilot - UIToolkit Editor Acceptance"
+              },
+              "cleanupTimeoutMs": 5000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/12-toolkit-saved",
+              "stepId": "upilot.editor_wait",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "elementName": "saved",
+                "condition": "text",
+                "expected": "订单 A-9 / \"UPilot\" \\ & < > + % # ! ? | 0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-0123456789abcdefghijklmnopqrstuvwxyz-结束",
+                "windowTitle": "UPilot - UIToolkit Editor Acceptance"
+              },
+              "cleanupTimeoutMs": 5000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ensure-focus-toolkit/13-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "1/0",
+                  "selector": "#save-counts"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/fast-set-username",
+              "stepId": "upilot.flow.ui.type_text_fast",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/type_text_fast",
+                "displayName": "type_text_fast",
+                "parameters": {
+                  "selector": "#username-input",
+                  "value": "draft"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/fast-username-readback",
+              "stepId": "upilot.flow.ui.assert_value",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_value",
+                "displayName": "assert_value",
+                "parameters": {
+                  "selector": "#username-input",
+                  "expected": "draft"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/custom-login",
+              "stepId": "sample.flow.custom_login",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/custom_login",
+                "displayName": "custom_login",
+                "parameters": {
+                  "username_selector": "#username-input",
+                  "password_selector": "#password-input",
+                  "button_selector": "#login-button",
+                  "username": "flow",
+                  "password": "test"
+                }
+              },
+              "timeoutMs": 60000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "form/verify-login",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "selector": "#status-label",
+                  "expected": "Welcome flow"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "form/finally",
+          "children": []
+        },
+        "caseTimeoutMs": 300000,
+        "finallyTimeoutMs": 30000
+      },
+      {
+        "caseId": "fields",
+        "subtitle": "字段绑定、集合与版本控件",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "advanced/fields/normal",
+          "children": [
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/click",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "Choose fixture tab",
+                "parameters": {
+                  "selector": "#fixture-form",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/editor-fields-collections/show-form",
+              "stepId": "upilot.flow.ui.click",
+              "timeoutMs": 30000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/set_value",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "set_value",
+                "parameters": {
+                  "selector": "#enabled-toggle",
+                  "value": "true"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/02-set_value",
+              "stepId": "upilot.flow.ui.set_value",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/set_slider",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "set_slider",
+                "parameters": {
+                  "selector": "#volume-slider",
+                  "value": "7.5"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/03-set_slider",
+              "stepId": "upilot.flow.ui.set_slider",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_value",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_value",
+                "parameters": {
+                  "expected": "true",
+                  "selector": "#enabled-toggle"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/04-assert_value",
+              "stepId": "upilot.flow.ui.assert_value",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_value",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_value",
+                "parameters": {
+                  "expected": "7.5",
+                  "selector": "#volume-slider"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/05-assert_value",
+              "stepId": "upilot.flow.ui.assert_value",
+              "timeoutMs": 60000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/fields/06-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Alpha:True:7.5",
+                  "selector": "#field-receipt"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fields/set-level",
+              "stepId": "upilot.flow.ui.set_slider",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/set_slider",
+                "displayName": "set_slider",
+                "parameters": {
+                  "selector": "#level-slider",
+                  "value": "4"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fields/verify-level",
+              "stepId": "upilot.flow.ui.assert_value",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_value",
+                "displayName": "assert_value",
+                "parameters": {
+                  "selector": "#level-slider",
+                  "expected": "4"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fields/set-range",
+              "stepId": "upilot.flow.ui.set_slider",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/set_slider",
+                "displayName": "set_slider",
+                "parameters": {
+                  "selector": "#range-slider",
+                  "min_value": "25",
+                  "max_value": "40"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/fields/07-set_bound_value",
+              "stepId": "upilot.flow.ui.set_bound_value",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/set_bound_value",
+                "displayName": "set_bound_value",
+                "parameters": {
+                  "property": "title",
+                  "value": "Updated",
+                  "selector": "#bound-title"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/fields/08-assert_bound_value",
+              "stepId": "upilot.flow.ui.assert_bound_value",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_bound_value",
+                "displayName": "assert_bound_value",
+                "parameters": {
+                  "property": "title",
+                  "expected": "Updated",
+                  "selector": "#bound-title"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/click",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "Choose fixture tab",
+                "parameters": {
+                  "selector": "#fixture-collections",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/editor-fields-collections/show-collections",
+              "stepId": "upilot.flow.ui.click",
+              "timeoutMs": 30000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/select_list_item",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "select_list_item",
+                "parameters": {
+                  "indices": "1,3",
+                  "selector": "#item-list"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/07-select_list_item",
+              "stepId": "upilot.flow.ui.select_list_item",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "List: 1,3",
+                  "selector": "#list-selection-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/08-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/drag_reorder",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "drag_reorder",
+                "parameters": {
+                  "from_index": "0",
+                  "selector": "#item-list",
+                  "to_index": "3"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/09-drag_reorder",
+              "stepId": "upilot.flow.ui.drag_reorder",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Order: Beta,Gamma,Delta,Alpha,Epsilon",
+                  "selector": "#list-order-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/10-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/select_tree_item",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "select_tree_item",
+                "parameters": {
+                  "id": "120",
+                  "selector": "#navigation-tree"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/11-select_tree_item",
+              "stepId": "upilot.flow.ui.select_tree_item",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Tree: Audio",
+                  "selector": "#tree-selection-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/12-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/sort_column",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "sort_column",
+                "parameters": {
+                  "column": "planet",
+                  "direction": "descending",
+                  "selector": "#planet-list"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/13-sort_column",
+              "stepId": "upilot.flow.ui.sort_column",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text_contains",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text_contains",
+                "parameters": {
+                  "expected": "sort=planet:Descending",
+                  "selector": "#collection-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/15-assert_text_contains",
+              "stepId": "upilot.flow.ui.assert_text_contains",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Scroller: 10",
+                  "selector": "#scroller-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/18-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/page_scroller",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "page_scroller",
+                "parameters": {
+                  "direction": "next",
+                  "page_size": "12.5",
+                  "pages": "2",
+                  "selector": "#standalone-scroller"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/19-page_scroller",
+              "stepId": "upilot.flow.ui.page_scroller",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text_contains",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text_contains",
+                "parameters": {
+                  "expected": "Scroller: 35",
+                  "selector": "#scroller-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/20-assert_text_contains",
+              "stepId": "upilot.flow.ui.assert_text_contains",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/drag_scroller",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "drag_scroller",
+                "parameters": {
+                  "direction": "increase",
+                  "driver": "uitoolkit-synthetic",
+                  "duration": "200ms",
+                  "selector": "#standalone-scroller",
+                  "timeout": "120s"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/21-drag_scroller",
+              "stepId": "upilot.flow.ui.drag_scroller",
+              "timeoutMs": 120000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text_contains",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text_contains",
+                "parameters": {
+                  "expected": "Scroller: 100",
+                  "selector": "#scroller-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/22-assert_text_contains",
+              "stepId": "upilot.flow.ui.assert_text_contains",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/select_tab",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "select_tab",
+                "parameters": {
+                  "label": "About",
+                  "selector": "#settings-tabs"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/23-select_tab",
+              "stepId": "upilot.flow.ui.select_tab",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Tab: About",
+                  "selector": "#tab-selection-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/24-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/close_tab",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "close_tab",
+                "parameters": {
+                  "label": "About",
+                  "selector": "#settings-tabs"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/25-close_tab",
+              "stepId": "upilot.flow.ui.close_tab",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Closed: About",
+                  "selector": "#tab-closed-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/fields-collections/26-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/01-click",
+              "stepId": "upilot.flow.ui.click",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/click",
+                "displayName": "click",
+                "parameters": {
+                  "selector": "#fixture-version",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/02-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Alpha/0/180/180",
+                  "selector": "#version-receipt"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/select_option",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "select_option",
+                "parameters": {
+                  "selector": "#choice-dropdown",
+                  "value": "Beta"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "versioned/fields-collections/01-select_option",
+              "stepId": "upilot.flow.ui.select_option",
+              "timeoutMs": 60000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/04-click_popup_item",
+              "stepId": "upilot.flow.ui.click_popup_item",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/click_popup_item",
+                "displayName": "click_popup_item",
+                "parameters": {
+                  "value": "Alpha",
+                  "selector": "#choice-dropdown"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/05-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Alpha/0/180/180",
+                  "selector": "#version-receipt"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/06-select_option",
+              "stepId": "upilot.flow.ui.select_option",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/select_option",
+                "displayName": "select_option",
+                "parameters": {
+                  "value": "Beta",
+                  "selector": "#choice-dropdown"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/07-toggle_mask_option",
+              "stepId": "upilot.flow.ui.toggle_mask_option",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/toggle_mask_option",
+                "displayName": "toggle_mask_option",
+                "parameters": {
+                  "index": "0",
+                  "selector": "#feature-mask"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/08-toggle_mask_option",
+              "stepId": "upilot.flow.ui.toggle_mask_option",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/toggle_mask_option",
+                "displayName": "toggle_mask_option",
+                "parameters": {
+                  "index": "2",
+                  "selector": "#feature-mask"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/resize_column",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "resize_column",
+                "parameters": {
+                  "index": "0",
+                  "selector": "#scene-tree",
+                  "width": "240"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "versioned/fields-collections/14-resize_column",
+              "stepId": "upilot.flow.ui.resize_column",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/set_split_view_size",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "set_split_view_size",
+                "parameters": {
+                  "pane": "0",
+                  "selector": "#workspace-split",
+                  "size": "220"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "versioned/fields-collections/16-set_split_view_size",
+              "stepId": "upilot.flow.ui.set_split_view_size",
+              "timeoutMs": 60000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "versioned/versioned/11-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Beta/5/240/220",
+                  "selector": "#version-receipt"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "advanced/fields/finally",
+          "children": []
+        },
+        "caseTimeoutMs": 300000,
+        "finallyTimeoutMs": 30000
+      },
+      {
+        "caseId": "pointer",
+        "subtitle": "指针、滚轮和命令",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "advanced/pointer/normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/01-click",
+              "stepId": "upilot.flow.ui.click",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/click",
+                "displayName": "click",
+                "parameters": {
+                  "selector": "#fixture-input",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/02-hover",
+              "stepId": "upilot.flow.ui.hover",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/hover",
+                "displayName": "hover",
+                "parameters": {
+                  "selector": "#gesture-hover-target",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/03-assert_text_contains",
+              "stepId": "upilot.flow.ui.assert_text_contains",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text_contains",
+                "displayName": "assert_text_contains",
+                "parameters": {
+                  "expected": "Hover:",
+                  "selector": "#gesture-status"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/04-double_click",
+              "stepId": "upilot.flow.ui.double_click",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/double_click",
+                "displayName": "double_click",
+                "parameters": {
+                  "selector": "#gesture-double-target",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/05-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Double: 2",
+                  "selector": "#gesture-status"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/06-drag",
+              "stepId": "upilot.flow.ui.drag",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/drag",
+                "displayName": "drag",
+                "parameters": {
+                  "from": "#gesture-drag-target",
+                  "to": "#gesture-drag-target",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/pointer/07-assert_text_contains",
+              "stepId": "upilot.flow.ui.assert_text_contains",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text_contains",
+                "displayName": "assert_text_contains",
+                "parameters": {
+                  "expected": "Drag: completed",
+                  "selector": "#gesture-status"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_visible",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_visible",
+                "parameters": {
+                  "selector": "#receiver"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "input/ready",
+              "stepId": "upilot.flow.ui.assert_visible",
+              "timeoutMs": 20000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/scroll",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "scroll",
+                "parameters": {
+                  "selector": "#receiver",
+                  "mode": "wheel",
+                  "x": "1",
+                  "y": "2",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "input/scroll",
+              "stepId": "upilot.flow.ui.scroll",
+              "timeoutMs": 20000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "events/05-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "0/0/1/matched",
+                  "selector": "#regression-input-receipt"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/validate_command",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "validate_command",
+                "parameters": {
+                  "command": "Copy",
+                  "driver": "uitoolkit-synthetic",
+                  "selector": "#command-input"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/menus-commands/01-validate_command",
+              "stepId": "upilot.flow.ui.validate_command",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Validate: Copy",
+                  "selector": "#command-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/menus-commands/02-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/execute_command",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "execute_command",
+                "parameters": {
+                  "command": "Paste",
+                  "driver": "uitoolkit-synthetic",
+                  "selector": "#command-input"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/menus-commands/03-execute_command",
+              "stepId": "upilot.flow.ui.execute_command",
+              "timeoutMs": 60000
+            },
+            {
+              "arguments": {
+                "actionKey": "flow.ui.action/assert_text",
+                "contract": "upilot.flow.ui-action/1",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Execute: Paste",
+                  "selector": "#command-status"
+                }
+              },
+              "cleanupTimeoutMs": 10000,
+              "kind": "Action",
+              "nodeId": "advanced/menus-commands/04-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "timeoutMs": 60000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/commands/06-read_breadcrumbs",
+              "stepId": "upilot.flow.ui.read_breadcrumbs",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/read_breadcrumbs",
+                "displayName": "read_breadcrumbs",
+                "parameters": {
+                  "selector": "#toolbar-breadcrumbs"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/commands/07-navigate_breadcrumb",
+              "stepId": "upilot.flow.ui.navigate_breadcrumb",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/navigate_breadcrumb",
+                "displayName": "navigate_breadcrumb",
+                "parameters": {
+                  "label": "Settings",
+                  "selector": "#toolbar-breadcrumbs",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "advanced/commands/08-assert_text",
+              "stepId": "upilot.flow.ui.assert_text",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_text",
+                "displayName": "assert_text",
+                "parameters": {
+                  "expected": "Toolbar: breadcrumb-settings",
+                  "selector": "#toolbar-status"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "advanced/pointer/finally",
+          "children": []
+        },
+        "caseTimeoutMs": 300000,
+        "finallyTimeoutMs": 30000
+      },
+      {
+        "caseId": "cross-window",
+        "subtitle": "跨窗投放与拒绝",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "crosswindow/cross-window/normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/cross-window/page",
+              "stepId": "upilot.flow.ui.click",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/click",
+                "displayName": "click",
+                "parameters": {
+                  "selector": "#fixture-drag",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/open",
+              "stepId": "upilot.method_call",
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.CrossWindowSession",
+                "methodName": "Open",
+                "parameterTypeNames": [],
+                "parameters": []
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/ready",
+              "stepId": "upilot.editor_wait",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-receipt",
+                "condition": "text",
+                "expected": "Waiting"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/drop-asset-transfer",
+              "stepId": "upilot.editor_drag_drop",
+              "arguments": {
+                "source": {
+                  "fixtureHost": true,
+                  "elementName": "source-region"
+                },
+                "target": {
+                  "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                  "elementName": "drop-zone"
+                },
+                "payload": {
+                  "kind": "asset",
+                  "assetPaths": [
+                    "Assets/UPilot-Flow-CrossWindow.txt"
+                  ]
+                },
+                "expect": "performed"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 5000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/result",
+              "stepId": "upilot.editor_wait",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "drop-receipt",
+                "condition": "text",
+                "expected": "1/1/Assets/UPilot-Flow-CrossWindow.txt"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/reject-transfer",
+              "stepId": "upilot.editor_drag_drop",
+              "arguments": {
+                "source": {
+                  "fixtureHost": true,
+                  "elementName": "source-region"
+                },
+                "target": {
+                  "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                  "elementName": "reject-zone"
+                },
+                "payload": {
+                  "kind": "asset",
+                  "assetPaths": [
+                    "Assets/UPilot-Flow-CrossWindow.txt"
+                  ]
+                },
+                "expect": "notAccepted"
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 5000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/reject-result",
+              "stepId": "upilot.editor_wait",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Flow.Acceptance.DropTargetProbeWindow",
+                "elementName": "reject-receipt",
+                "condition": "text",
+                "expected": "1/0"
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "crosswindow/cross-window/finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "crosswindow/close",
+              "stepId": "upilot.method_call",
+              "arguments": {
+                "typeName": "CodingRiver.UPilot.Acceptance.CrossWindowSession",
+                "methodName": "Close",
+                "parameterTypeNames": [],
+                "parameters": [],
+                "expected": true
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            }
+          ]
+        }
+      },
+      {
+        "caseId": "fixture",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "fixture/normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "fixture/page",
+              "stepId": "upilot.flow.ui.click",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/click",
+                "displayName": "click",
+                "parameters": {
+                  "selector": "#fixture-capture",
+                  "driver": "uitoolkit-synthetic"
+                }
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fixture/ready-target",
+              "stepId": "upilot.flow.ui.assert_visible",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/assert_visible",
+                "displayName": "assert_visible",
+                "parameters": {
+                  "selector": "#capture-target"
+                }
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fixture/ready",
+              "stepId": "upilot.wait_seconds",
+              "arguments": {
+                "seconds": 0.5
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fixture/target",
+              "stepId": "acceptance.fast_capture_flow_edges",
+              "arguments": {
+                "action": "fixture-target"
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fixture/capture",
+              "stepId": "upilot.fast_capture",
+              "arguments": {
+                "Targets": [
+                  {
+                    "Kind": "editorWindow"
+                  }
+                ]
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000,
+              "bindings": {
+                "Targets": {
+                  "output": {
+                    "nodeId": "fixture/target",
+                    "scope": "currentCase",
+                    "path": "/targets"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fixture/verify",
+              "stepId": "acceptance.fast_capture_flow_edges",
+              "arguments": {
+                "action": "verify",
+                "expected": 1
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000,
+              "bindings": {
+                "paths": {
+                  "output": {
+                    "nodeId": "fixture/capture",
+                    "scope": "currentCase",
+                    "path": "/savedPaths"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "editing/10-screenshot",
+              "stepId": "upilot.flow.ui.screenshot",
+              "arguments": {
+                "contract": "upilot.flow.ui-action/1",
+                "actionKey": "flow.ui.action/screenshot",
+                "displayName": "screenshot",
+                "parameters": {
+                  "tag": "regression-editor-capture"
+                }
+              },
+              "timeoutMs": 20000,
+              "cleanupTimeoutMs": 10000
+            },
+            {
+              "kind": "Action",
+              "nodeId": "fixture/verify-ui-screenshot",
+              "stepId": "acceptance.fast_capture_flow_edges",
+              "arguments": {
+                "action": "verify-attachment",
+                "expected": 1
+              },
+              "timeoutMs": 10000,
+              "cleanupTimeoutMs": 5000,
+              "bindings": {
+                "attachment": {
+                  "output": {
+                    "nodeId": "editing/10-screenshot",
+                    "scope": "currentCase",
+                    "path": "/screenshot"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "fixture/finally",
+          "children": []
+        },
+        "subtitle": "编辑器截图与写入回读"
+      }
+    ],
+    "suite": {
+      "group": "UI Toolkit",
+      "items": [
+        {
+          "selectionId": "form/default",
+          "caseId": "form",
+          "subtitle": "表单、整串赋值与保存",
+          "tier": 1000,
+          "inputs": {}
+        },
+        {
+          "selectionId": "fields/default",
+          "caseId": "fields",
+          "subtitle": "字段绑定、集合与版本控件",
+          "tier": 1000,
+          "inputs": {}
+        },
+        {
+          "selectionId": "pointer/default",
+          "caseId": "pointer",
+          "subtitle": "指针、滚轮和命令",
+          "tier": 1000,
+          "inputs": {}
+        },
+        {
+          "selectionId": "cross-window/default",
+          "caseId": "cross-window",
+          "subtitle": "跨窗投放与拒绝",
+          "tier": 1000,
+          "inputs": {}
+        },
+        {
+          "selectionId": "fixture/default",
+          "caseId": "fixture",
+          "inputs": {},
+          "subtitle": "编辑器截图与写入回读",
+          "tier": 1000
+        }
+      ]
+    },
+    "fixtureGroups": [
+      {
+        "budget": {
+          "acquireMs": 30000,
+          "releaseMs": 30000
+        },
+        "contractVersion": 2,
+        "groupId": "editor-window",
+        "host": {
+          "acquisitionPolicy": "CreateOwned",
+          "closePolicy": "CloseOwned",
+          "kind": "EditorWindow",
+          "typeName": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow"
+        },
+        "lifecyclePolicy": {
+          "acquire": [
+            {
+              "arguments": {},
+              "key": "baseline",
+              "operation": "Prepare",
+              "resource": "Host"
+            },
+            {
+              "arguments": {},
+              "key": "create-host",
+              "operation": "Create",
+              "resource": "Host"
+            },
+            {
+              "arguments": {},
+              "key": "show-host",
+              "operation": "Show",
+              "resource": "Host"
+            },
+            {
+              "arguments": {},
+              "key": "create-session",
+              "operation": "Create",
+              "resource": "UiSession"
+            },
+            {
+              "arguments": {},
+              "key": "bind-session",
+              "operation": "Bind",
+              "resource": "UiSession"
+            },
+            {
+              "arguments": {},
+              "key": "observe-session",
+              "operation": "Observe",
+              "resource": "UiSession"
+            }
+          ],
+          "providerId": "unity.editor.ui-elements/1",
+          "release": [
+            {
+              "arguments": {},
+              "key": "detach-session",
+              "operation": "Detach",
+              "resource": "UiSession"
+            },
+            {
+              "arguments": {},
+              "key": "dispose-session",
+              "operation": "Dispose",
+              "resource": "UiSession"
+            },
+            {
+              "arguments": {},
+              "key": "close-owned-host",
+              "operation": "CloseOwned",
+              "resource": "Host"
+            }
+          ],
+          "version": 1
+        },
+        "selectionIds": [
+          "form/default",
+          "fields/default",
+          "pointer/default",
+          "cross-window/default",
+          "fixture/default"
+        ],
+        "sharedStateDefaults": {},
+        "sharedStateSchema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "uiSession": {
+          "providerId": "unity.ui-elements/1"
+        }
+      }
+    ],
+    "continueOnCaseFailure": true
+  }
+}

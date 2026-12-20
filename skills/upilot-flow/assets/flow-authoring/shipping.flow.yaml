@@ -1,0 +1,72 @@
+format: upilot.flow
+schemaVersion: 2
+name: Shipping fee tutorial
+subtitle: "运费计算入门"
+budget:
+  totalMs: 500000
+caseDefinitions:
+  - caseId: shipping-fee
+    subtitle: "运费计算"
+    parametersSchema:
+      type: object
+      properties:
+        subtotal:
+          type: integer
+          minimum: 0
+        expectedFee:
+          type: integer
+          minimum: 0
+      required: [subtotal, expectedFee]
+      additionalProperties: false
+    parameterDefaults: {}
+    normal:
+      kind: Sequence
+      nodeId: normal
+      children:
+        - kind: Action
+          nodeId: quote
+          stepId: example.shipping.quote
+          arguments:
+            subtotal: 0
+            baseFee: 800
+            freeFrom: 10000
+          bindings:
+            subtotal:
+              input:
+                name: subtotal
+          timeoutMs: 1000
+          cleanupTimeoutMs: 1000
+        - kind: Action
+          nodeId: assert-fee
+          stepId: example.shipping.assert_fee
+          arguments:
+            actual: 0
+            expected: 0
+          bindings:
+            actual:
+              output:
+                nodeId: quote
+                scope: currentCase
+                path: /fee
+            expected:
+              input:
+                name: expectedFee
+          timeoutMs: 1000
+          cleanupTimeoutMs: 1000
+    finally:
+      kind: Sequence
+      nodeId: finally
+      children: []
+suite:
+  - selectionId: shipping/below
+    subtitle: "未达免运费阈值"
+    caseId: shipping-fee
+    inputs:
+      subtotal: 9999
+      expectedFee: 800
+  - selectionId: shipping/threshold
+    subtitle: "恰好达到免运费阈值"
+    caseId: shipping-fee
+    inputs:
+      subtotal: 10000
+      expectedFee: 0

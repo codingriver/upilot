@@ -1,0 +1,241 @@
+﻿{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "FastCapture structural and reload acceptance",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "continueOnCaseFailure": true,
+  "caseDefinitions": [
+    {
+      "caseId": "structure",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "structure/normal",
+        "children": [
+          {
+            "kind": "Sequence",
+            "nodeId": "structure/preparation",
+            "children": [
+              {
+                "kind": "Action",
+                "nodeId": "structure/prepare",
+                "stepId": "acceptance.prepare.record",
+                "arguments": {
+                  "label": "prepared",
+                  "matches": false
+                },
+                "timeoutMs": 30000,
+                "cleanupTimeoutMs": 10000,
+                "fastcapturetarget": "sceneView",
+                "prepare": true,
+                "onMatchStartAt": "$end"
+              },
+              {
+                "kind": "Action",
+                "nodeId": "structure/check",
+                "stepId": "acceptance.prepare.record",
+                "arguments": {
+                  "label": "never",
+                  "matches": false
+                },
+                "timeoutMs": 30000,
+                "cleanupTimeoutMs": 10000,
+                "fastcapturetarget": "sceneView",
+                "prepare": "check",
+                "onMatchStartAt": "$end"
+              }
+            ]
+          },
+          {
+            "kind": "Action",
+            "nodeId": "structure/prepare-assert",
+            "stepId": "acceptance.prepare.assert",
+            "arguments": {
+              "expected": "prepared,"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "BoundedLoop",
+            "nodeId": "structure/loop",
+            "maxIterations": 3,
+            "probe": {
+              "kind": "Action",
+              "nodeId": "structure/probe",
+              "stepId": "acceptance.flow_object_probe",
+              "arguments": {},
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000,
+              "fastcapturetarget": "sceneView"
+            },
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "output": {
+                  "nodeId": "structure/probe",
+                  "scope": "currentIteration",
+                  "path": "/again"
+                }
+              },
+              "right": {
+                "literal": true
+              }
+            },
+            "body": {
+              "kind": "Action",
+              "nodeId": "structure/body",
+              "stepId": "acceptance.flow_object_context",
+              "arguments": {
+                "operation": "iteration",
+                "value": 0
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000,
+              "fastcapturetarget": "sceneView"
+            }
+          },
+          {
+            "kind": "If",
+            "nodeId": "structure/if",
+            "predicate": {
+              "op": "eq",
+              "left": {
+                "literal": true
+              },
+              "right": {
+                "literal": false
+              }
+            },
+            "then": {
+              "kind": "Action",
+              "nodeId": "structure/untaken",
+              "stepId": "upilot.wait_seconds",
+              "arguments": {
+                "seconds": 0.5
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000,
+              "fastcapturetarget": "sceneView"
+            },
+            "else": {
+              "kind": "Action",
+              "nodeId": "structure/taken",
+              "stepId": "upilot.wait_seconds",
+              "arguments": {
+                "seconds": 0.5
+              },
+              "timeoutMs": 30000,
+              "cleanupTimeoutMs": 10000,
+              "fastcapturetarget": "sceneView"
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "structure/drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "structure/finally",
+        "children": []
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterDefaults": {
+        "seed": 0
+      }
+    },
+    {
+      "caseId": "reload",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "reload/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reload/arm",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "reload-arm"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/play",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "sceneView"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.5
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "reload/verify",
+            "stepId": "acceptance.fast_capture_flow_edges",
+            "arguments": {
+              "action": "reload-verify"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "reload/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "reload/edit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 180000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "items": [
+      {
+        "selectionId": "structure/default",
+        "caseId": "structure",
+        "inputs": {}
+      },
+      {
+        "selectionId": "reload/default",
+        "caseId": "reload",
+        "inputs": {}
+      }
+    ]
+  }
+}

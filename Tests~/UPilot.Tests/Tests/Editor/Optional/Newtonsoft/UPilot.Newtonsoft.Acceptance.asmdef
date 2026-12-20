@@ -1,0 +1,29 @@
+{
+  "name": "UPilot.Newtonsoft.Acceptance",
+  "references": [
+    "UPilot.Execution.Core"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll",
+    "nunit.framework.dll"
+  ],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "UPILOT_TESTS_NEWTONSOFT"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.nuget.newtonsoft-json",
+      "expression": "3.0.0",
+      "define": "UPILOT_TESTS_NEWTONSOFT"
+    }
+  ]
+}

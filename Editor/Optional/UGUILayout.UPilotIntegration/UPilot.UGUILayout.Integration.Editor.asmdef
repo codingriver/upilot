@@ -1,0 +1,9 @@
+{
+  "name": "UPilot.UGUILayout.Integration.Editor",
+  "rootNamespace": "CodingRiver.UPilot.UGUILayout",
+  "references": ["UPilot.Editor", "UPilot.Lifecycle.Core", "UPilot.Outputs", "UPilot.UGUILayout.Editor", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_UGUI_LAYOUT", "UPILOT_UGUI_LAYOUT"],
+  "versionDefines": [{"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_UGUI_LAYOUT"}]
+}

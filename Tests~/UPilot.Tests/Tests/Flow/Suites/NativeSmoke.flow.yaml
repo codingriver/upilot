@@ -1,0 +1,796 @@
+format: upilot.flow
+schemaVersion: 2
+name: Flow YAML expansion smoke
+subtitle: "原生 YAML 扩展冒烟套件"
+budget:
+  totalMs: 3000000
+requirements:
+  editorModes:
+  - EditMode
+  requiresReady: true
+caseDefinitions:
+- caseId: typed_values
+  caseTimeoutMs: 60000
+  finallyTimeoutMs: 6000
+  subtitle: "类型化数值断言"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: typed_values_normal
+    children:
+    - kind: Action
+      nodeId: typed_string
+      stepId: upilot.assert_output.string
+      arguments:
+        op: contains
+      bindings:
+        actual:
+          literal: Flow YAML
+        expected:
+          literal: Flow
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed_bool
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: ne
+      bindings:
+        actual:
+          literal: true
+        expected:
+          literal: false
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed_integer
+      stepId: upilot.assert_output.integer
+      arguments:
+        op: gt
+      bindings:
+        actual:
+          literal: 9007199254740993
+        expected:
+          literal: 9007199254740992
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed_number
+      stepId: upilot.assert_output.number
+      arguments:
+        op: approx
+        tolerance: 0.01
+      bindings:
+        actual:
+          literal: 1.005
+        expected:
+          literal: 1.0
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed_null
+      stepId: upilot.assert_output.null
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          literal: null
+        expected:
+          literal: null
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed-bind/producer
+      stepId: upilot.assert_output.string
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          literal: ready
+        expected:
+          literal: ready
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed-bind/consumer
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: typed-bind/producer
+            scope: currentCase
+            path: /matched
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: typed-legacy/object-assertions/1
+      stepId: upilot.assert_output.integer
+      arguments:
+        op: approx
+        tolerance: 1
+      timeoutMs: 10000
+      cleanupTimeoutMs: 10000
+      pollIntervalMs: 10
+      bindings:
+        actual:
+          literal: 7
+        expected:
+          literal: 8
+    - kind: Action
+      nodeId: typed-legacy/object-assertions/2
+      stepId: upilot.assert_output.number
+      arguments:
+        op: eq
+      timeoutMs: 10000
+      cleanupTimeoutMs: 10000
+      pollIntervalMs: 10
+      bindings:
+        actual:
+          literal: 0.25
+        expected:
+          literal: 0.25
+    - kind: Action
+      nodeId: typed-legacy/object-assertions/3
+      stepId: upilot.assert_output.number
+      arguments:
+        op: approx
+        tolerance: 0.1
+      timeoutMs: 10000
+      cleanupTimeoutMs: 10000
+      pollIntervalMs: 10
+      bindings:
+        actual:
+          literal: 1.25
+        expected:
+          literal: 1.3
+    - kind: Action
+      nodeId: typed-legacy/object-assertions/5
+      stepId: upilot.assert_output.string
+      arguments:
+        op: contains
+      timeoutMs: 10000
+      cleanupTimeoutMs: 10000
+      pollIntervalMs: 10
+      bindings:
+        actual:
+          literal: A/雪
+        expected:
+          literal: 雪
+    - kind: Action
+      nodeId: typed-legacy/object-assertions/legacy
+      stepId: acceptance.flow_legacy_assertion_override
+      arguments:
+        op: eq
+      timeoutMs: 10000
+      cleanupTimeoutMs: 10000
+      pollIntervalMs: 10
+      bindings:
+        actual:
+          literal: 1
+        expected:
+          literal: 2
+  finally:
+    kind: Sequence
+    nodeId: typed_values_finally
+    children: []
+- caseId: case_inputs
+  subtitle: "Case 输入与跨步骤输出绑定"
+  parametersSchema:
+    type: object
+    properties:
+      status:
+        type: string
+    required:
+    - status
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: case_inputs_normal
+    children:
+    - kind: Action
+      nodeId: input_receipt
+      stepId: test.smoke_input_receipt
+      arguments: {}
+      bindings:
+        value: {input: {name: status}}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: input_result
+      stepId: upilot.assert_output.string
+      arguments: {op: eq}
+      bindings:
+        actual: {output: {nodeId: input_receipt, scope: currentCase, path: /receipt}}
+        expected: {literal: 'received:ready'}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+  finally:
+    kind: Sequence
+    nodeId: case_inputs_finally
+    children: []
+- caseId: output_binding
+  subtitle: "步骤输出绑定"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: output_binding_normal
+    children:
+    - kind: Action
+      nodeId: producer
+      stepId: upilot.assert_output.string
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          literal: ready
+        expected:
+          literal: ready
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: consumer
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: producer
+            scope: currentCase
+            path: /matched
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+  finally:
+    kind: Sequence
+    nodeId: output_binding_finally
+    children: []
+- caseId: expected_failure
+  subtitle: "预期失败匹配"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: expected_failure_normal
+    children:
+    - kind: Action
+      nodeId: negative_assert
+      stepId: upilot.assert_output.string
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          literal: actual
+        expected:
+          literal: expected
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+  expectedErrorCodes:
+  - FLOW_ASSERT_OUTPUT_MISMATCH
+  finally:
+    kind: Sequence
+    nodeId: expected_failure_finally
+    children: []
+- caseId: file_workspace
+  subtitle: "准备、工作区回读与释放"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: file_workspace_normal
+    children:
+    - kind: StepGroup
+      nodeId: files_setup
+      path: Packages/io.github.codingriver.upilot.tests/Tests/Flow/Suites/DailyWorkspace.stepgroup.yaml
+    - kind: Action
+      nodeId: files_readback
+      stepId: test.smoke_workspace_check
+      arguments: {}
+      bindings:
+        workspaceId: {output: {nodeId: files_setup, scope: currentCase, path: /workspaceId}}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+  finally:
+    kind: Sequence
+    nodeId: file_workspace_finally
+    children:
+    - kind: Action
+      nodeId: files_release
+      stepId: upilot.workspace_release
+      arguments: {}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: files_gone
+      stepId: test.smoke_workspace_check
+      arguments: {afterRelease: true}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+- caseId: prefab_patch
+  subtitle: "Prefab 预览、修改与持久化"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: prefab_patch_normal
+    children:
+    - kind: Action
+      nodeId: prefab_workspace
+      stepId: upilot.workspace_create
+      arguments:
+        importAssets: true
+        files:
+        - path: readme.txt
+          content: 'Flow-owned fixture
+
+            '
+        ownedPaths:
+        - fixture.prefab
+      bindings: {}
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: prefab_seed
+      stepId: test.prefab_seed
+      arguments: {}
+      bindings:
+        workspaceId:
+          output:
+            nodeId: prefab_workspace
+            scope: currentCase
+            path: /workspaceId
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: prefab_preview
+      stepId: upilot.prefab_patch_preview
+      arguments:
+        relativePath: fixture.prefab
+        componentType: UnityEngine.Camera
+        properties:
+        - propertyPath: m_Enabled
+          value: 'false'
+      bindings:
+        workspaceId:
+          output:
+            nodeId: prefab_workspace
+            scope: currentCase
+            path: /workspaceId
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: prefab-preview-unchanged
+      stepId: test.regression_prefab_read
+      arguments:
+        enabled: true
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+      bindings:
+        workspaceId:
+          output:
+            nodeId: prefab_workspace
+            scope: currentCase
+            path: /workspaceId
+    - kind: Action
+      nodeId: prefab_apply
+      stepId: upilot.prefab_patch_apply
+      arguments:
+        relativePath: fixture.prefab
+        componentType: UnityEngine.Camera
+        properties:
+        - propertyPath: m_Enabled
+          value: 'false'
+      bindings:
+        workspaceId:
+          output:
+            nodeId: prefab_workspace
+            scope: currentCase
+            path: /workspaceId
+        confirmToken:
+          output:
+            nodeId: prefab_preview
+            scope: currentCase
+            path: /confirmToken
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: prefab_persisted
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: prefab_apply
+            scope: currentCase
+            path: /persistenceVerified
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: prefab-independent-read
+      stepId: test.regression_prefab_read
+      arguments:
+        enabled: false
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+      bindings:
+        workspaceId:
+          output:
+            nodeId: prefab_workspace
+            scope: currentCase
+            path: /workspaceId
+  finally:
+    kind: Sequence
+    nodeId: prefab_patch_finally
+    children:
+    - kind: Action
+      nodeId: prefab_release
+      stepId: upilot.workspace_release
+      arguments: {}
+      bindings: {}
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+- caseId: console_query
+  subtitle: "日志正反例与会话归属"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: console_query_normal
+    children:
+    - kind: Action
+      nodeId: console_capture
+      stepId: upilot.console_capture_start
+      arguments: {}
+      bindings: {}
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: capture_positions
+      stepId: acceptance.flow_capture_positions
+      arguments: {}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: console_emit
+      stepId: test.smoke_console_marker
+      arguments: {}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: console_positive
+      stepId: upilot.console_query
+      arguments: {logType: Log}
+      bindings:
+        rangeOccurrenceId: {output: {nodeId: console_emit, scope: currentCase, path: /occurrenceId}}
+        contains: {output: {nodeId: console_emit, scope: currentCase, path: /marker}}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: console_found
+      stepId: upilot.assert_output.integer
+      arguments: {op: eq}
+      bindings:
+        actual: {output: {nodeId: console_positive, scope: currentCase, path: /count}}
+        expected: {literal: 1}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: console_complete
+      stepId: upilot.assert_output.boolean
+      arguments: {op: eq}
+      bindings:
+        actual: {output: {nodeId: console_positive, scope: currentCase, path: /complete}}
+        expected: {literal: true}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: console_session
+      stepId: upilot.assert_output.string
+      arguments: {op: eq}
+      bindings:
+        actual: {output: {nodeId: console_positive, scope: currentCase, path: /sessionId}}
+        expected: {output: {nodeId: console_emit, scope: currentCase, path: /sessionId}}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+    - kind: Action
+      nodeId: console_read
+      stepId: upilot.console_query
+      arguments:
+        contains: unmatched-unique-flow-smoke-message
+      bindings:
+        rangeOccurrenceId: {output: {nodeId: console_emit, scope: currentCase, path: /occurrenceId}}
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: console_count
+      stepId: upilot.assert_output.integer
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: console_read
+            scope: currentCase
+            path: /count
+        expected:
+          literal: 0
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: console_absence_complete
+      stepId: upilot.assert_output.boolean
+      arguments: {op: eq}
+      bindings:
+        actual: {output: {nodeId: console_read, scope: currentCase, path: /complete}}
+        expected: {literal: true}
+      timeoutMs: 10000
+      cleanupTimeoutMs: 2000
+  finally:
+    kind: Sequence
+    nodeId: console_query_finally
+    children: []
+- caseId: settings_document
+  subtitle: "设置文档保存与回读"
+  parametersSchema:
+    type: object
+    additionalProperties: false
+  parameterDefaults: {}
+  normal:
+    kind: Sequence
+    nodeId: settings_document_normal
+    children:
+    - kind: Action
+      nodeId: settings_workspace
+      stepId: upilot.workspace_create
+      arguments:
+        importAssets: false
+        files:
+        - path: readme.txt
+          content: 'Flow-owned fixture
+
+            '
+        ownedPaths:
+        - settings.json
+      bindings: {}
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_probe
+      stepId: test.settings_roundtrip
+      arguments: {}
+      bindings:
+        workspaceId:
+          output:
+            nodeId: settings_workspace
+            scope: currentCase
+            path: /workspaceId
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_saved
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /verified
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_segment_size
+      stepId: upilot.assert_output.integer
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /segmentSize
+        expected:
+          literal: 1048576
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_concurrency
+      stepId: upilot.assert_output.integer
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /concurrency
+        expected:
+          literal: 4
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_token_normalized
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /tokenNormalized
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_unknown_preserved
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /unknownPreserved
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_ports_preserved
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /portsPreserved
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_token_cleared
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /tokenCleared
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+    - kind: Action
+      nodeId: settings_unsubmitted_preserved
+      stepId: upilot.assert_output.boolean
+      arguments:
+        op: eq
+      bindings:
+        actual:
+          output:
+            nodeId: settings_probe
+            scope: currentCase
+            path: /unsubmittedPreserved
+        expected:
+          literal: true
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+  finally:
+    kind: Sequence
+    nodeId: settings_document_finally
+    children:
+    - kind: Action
+      nodeId: settings_release
+      stepId: upilot.workspace_release
+      arguments: {}
+      bindings: {}
+      timeoutMs: 30000
+      cleanupTimeoutMs: 15000
+      pollIntervalMs: 10
+suite:
+  group: 流程编排
+  items:
+  - selectionId: typed_values
+    tier: 1000
+    subtitle: "类型化数值断言"
+    caseId: typed_values
+    inputs: {}
+  - selectionId: case_inputs
+    tier: 2000
+    subtitle: "Case 输入与跨步骤输出绑定"
+    caseId: case_inputs
+    inputs:
+      status: ready
+  - selectionId: output_binding
+    tier: 1
+    subtitle: "步骤输出绑定"
+    caseId: output_binding
+    inputs: {}
+  - selectionId: expected_failure
+    tier: 1000
+    subtitle: "预期失败匹配"
+    caseId: expected_failure
+    inputs: {}
+  - selectionId: file_workspace
+    tier: 2000
+    subtitle: "准备、工作区回读与释放"
+    caseId: file_workspace
+    inputs: {}
+  - selectionId: prefab_patch
+    tier: 1000
+    subtitle: "Prefab 预览、修改与持久化"
+    caseId: prefab_patch
+    inputs: {}
+  - selectionId: console_query
+    tier: 2000
+    subtitle: "日志正反例与会话归属"
+    caseId: console_query
+    inputs: {}
+  - selectionId: settings_document
+    tier: 1000
+    subtitle: "设置文档保存与回读"
+    caseId: settings_document
+    inputs: {}

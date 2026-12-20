@@ -1,0 +1,435 @@
+# UPilot 后续改进记录
+
+## 2026-12-16 · Flow CI 连接异常覆盖原操作回执
+
+- `upilotserver~/src/upilot_mcp/flow_ci.py` 的 CLI 在观察期间遇到 TaskGroup 异常时覆盖已有 ci-result.json。Unity 6 的 runtime-ui 原操作 `op-0038524a-17d9-4f91-9ada-591f5c726370` 仍在执行，凭先前记录的 ID 可查询。需明确 CLI 保留原身份、期限及中断证据的恢复入口，避免观察失败后重复启动。后续通过 `flow_ci.run` 观察 `op-880a443f-d044-437b-afb6-67d417c48631` 时明确捕获 Windows 上 `os.replace(ci-result.tmp, ci-result.json)` 返回 WinError 5，恰逢另一进程读取回执。首次中断是否同一原因未证实。直接调用保留的原回执和 resume 参数，原期限内验证成功，未重启 Operation。当时未修改 CI 客户端。
+- [x] 本轮已修复。CLI 原子发布失败保留原文件和完整待发布快照，外层中断另存证据。通过 `--resume` 只观察原操作，沿用原期限和已验证身份。Windows 文件占用与 TaskGroup 断线均有自动回归。两端真实 Start 后中断再恢复，均只启动一次。见[验收记录](Tests~/UPilot.Tests/UI-Automation-Coverage.md#点击证据与恢复验收)。
+
+## 2026-12-16 · 运行时点击失败的现场证据
+
+- `upilot.runtime_ui_click` 在 2022.3 的 `op-2b9ea8f8-a12d-41b0-9019-8e1faf3bc738` 中已观察到 `UGUI/values/ready` 可交互，紧接着 `click-tab-values` 在提交阶段被拒。6.3 的 `op-bbaf6a73-e437-4251-8a9f-590f580b232b` 曾在 `UGUI/hold/click-close` 同样被拒，现已增加按钮就绪等待。当时的失败检查点未保留实际射线命中对象，无法区分丢失命中、遮挡或瞬时状态变化。建议按[运行时 UI 契约](.agents/skills/upilot-flow-development/references/runtime-ui.md)明确可记录的命中信息与诊断范围，维持原点击准入和禁止重放。
+- [x] 已在 uGUI、TMP 和 UI Toolkit 接入 `clickFailure`。记录原检测阶段、帧、坐标系、目标、命中和拒绝原因。两端真实遮挡场景中均捕获 `shield`，无点击派发。旧报告没有当时的射线结果，无法追溯归因。
+
+## 2026-12-16 · Test Runner 在编辑器退出后残留的清理状态
+
+- [ ] Unity 6.3 原运行 `32c95a20-f9e9-4377-be6d-2bcf3d846e6c` 在清理中退出。重开后原 test_results 仍为 cleanup，按该 ID 请求 force_cleanup 返回 not_found。已核对临时 InitTestScene 归属、恢复原场景及后台运行开关，并由新运行完成验收。需明确旧进程未完成清理时如何呈现历史结果和残留资源，不能让新进程接管旧执行。参见[验收流程](.agents/skills/upilot-acceptance/references/acceptance.md)。
+
+## 2026-12-16 · 开发契约及 Skill 一致性检查
+
+- **MCP 更新协议 v2 跨端不一致**。Unity 已写 v2，Python 原先仅接受 v1，工具还声明 v1。按[升级记录契约](.agents/skills/upilot-server-development/references/update-protocol.md)修正读取与声明，保留 v1 历史终态，拒绝 v1 活动记录。隔离测试见 `test_package_update.py`。稳定版实机交接仍见下方“统一 Python 环境与发布验收”。
+- **服务维护说明与实现不一致**。队列工具描述和 README 曾提示软停止失败会自动升级为硬重置。按[队列维护](.agents/skills/upilot-server-development/references/queue-maintenance.md)统一说明。不得据此补发硬重置。
+- **Editor 就绪查询可能改变运行模式**。历史换域探针中默认就绪操作切回 EditMode，丢失现场。按[工具路由](skills/upilot-mcp/references/tool-routing.md)先只读留证，保留模式时显式选择 any，分别验证执行准入与业务模式。
+- **开发契约及 Skill 一致性检查**。维护入口见[契约索引](.agents/skills/upilot-development/references/contract-index.md)。旧文档的引用已迁移，已提交原文可用 `git ls-tree -r --name-only 49569541` 定位后用 `git show 49569541:<路径>` 读取。Bridge 更新及两份手势文档未提交，现行约定和必要证据保存在对应契约、本文件与下列待办。
+
+## 历史验收摘要
+
+以下是历史工作区的结果，不能证明后续变更已通过。未覆盖项按相应主题跟进。
+
+### 运行时手势
+
+2026-12-15，Windows、UPilotTest、6000.3.30f1、本地包 0.3.78。见[交互契约](.agents/skills/upilot-flow-development/references/runtime-ui.md)。uGUI 的报告和附件已核对，三组资源释放，后台运行恢复 false，未执行激活外部窗口的输入测试。
+
+| 层次 | 结果 | 可追溯身份 |
+|---|---|---|
+| Unity 编译 | 关联、错误验证均为 true，0 错误、0 警告 | wb-5e4fa8cb-e16c-438f-b88e-820b38730505，req-ef4dd3d6-6e33-4d79-97db-1d53cf6e4c13 |
+| EditMode | RuntimeUiGestureContractTests 5/5 | e81f2768-69e0-4019-919d-09fe0f4af8c2 |
+| PlayMode | 新增 12 项和现有 11 项，23/23，零跳过，清理完成 | bb00d028-ca21-4570-973f-23b788f4bffc |
+| 原生 Flow | 三个测试项全部成功，业务 Succeeded，证据 Verified，报告 Written，清理完成 | op-9f19727a-0ba1-4792-81c3-b0dbe388e437，1677b4eb43dd47ee903360809f0a6c07 |
+| 有意超时 | STEP_TIMEOUT，4 次 Drag，Up 与 EndDrag 各一次，无投放或点击，技术清理成功 | c9b53bedb851443a9e31955d3ab3296b |
+| 活动中取消 | STEP_CANCELED，Up 与 EndDrag 各一次，无投放或点击，技术清理成功 | 22b4d2800bc54067bb76ff4582d3968d |
+
+独立的 P0-12 换域探针 `op-db68d348-d732-4ea5-8357-7b2a32938632` 从域 21 到 22，最后一次可核实提交为 69。第 70 次未确认，未重放，Finally 未执行，缺少接收器事件。原操作 Aborted / FlowHardReset，临时 ScriptCompilationDuringPlay 恢复为 1 并独立核实，单次授权已用完。
+
+UI Toolkit 正式验收的身份、清理和输入未变均有证据，源码摘要 `8625834302c30f005cb823e2944b46f93461392c295a730305e3afea9cc643ca`。以下路径相对规范项目 Logs/UPilot/Reports/Acceptance。
+
+- EditMode 14/14，runGuid `62cf0001-8919-4542-bcef-bb12ce85e757`，`1797332383171_req-684185af-79a2-49f1-b5da-ed880376eba2/summary.json`，1385364 字节，SHA-256 `15ead742e11b9c64cc7e13da9bd0c387dcb43b2f541284c9db1b20c9ecb7fefe`。
+- PlayMode 76/76，runGuid `abd6b9c9-9d54-4610-82ae-76fe48c8c5cc`，`1797332455574_req-6daa0d93-c8a2-476c-9916-a19870fa866f/summary.json`，1628844 字节，SHA-256 `0219982f36515fad6de69b87f80313c418359fb89f963fd4ab73a069b3634b53`。
+
+| 业务与中断 | 结果 | 身份 |
+|---|---|---|
+| UI Toolkit Flow | 3/3 成功，报告写入、证据和资源清理已核验 | op-dd5a818e-6bc5-499f-8579-c9b5adf20d31，58060f6e5ba94d2f96ee0a4f6b626c65 |
+| uGUI Flow 回归 | 3/3 成功，证据和清理通过 | 7ca4f374c1ef41b5bcff622ada93b815 |
+| 活动中取消 | STEP_CANCELED，12 次移动，1 次 cancel，无 up、click 或 drop | 56bdcdbf0a374a809a1ceb7a4ada525d |
+| 轮询间到期 | STEP_TIMEOUT，1 次移动，1 次 cancel，无 up、click 或 drop | 7126a307cec1445b873790ff91a09fc9 |
+
+另两次提交阶段内到期 `fc2fbecac9e24fdc814cb01da30b92c3`、`de9ac52ac798451cbeef1e84d164a39f` 均 Failed，各取消一次，无点击或投放，资源已清理。2022.3 仅静态匹配 211 个 API，两个列表示例仅静态验证，错误路径负对照均拒绝。本机目录 155 项，完整声明 162 项。
+
+### Frame Debugger
+
+| 工程 | Unity 版本 | 最终编译请求 | EditMode runGuid | 通过 |
+|---|---|---|---|---:|
+| UPilotTest | 6000.3.30f1 | req-4fe411be-8ca0-45ee-834b-692f2015c95b | 1260a201-4eff-4460-8056-c4a9e5b57ee2 | 6/6 |
+| UPilotTest2022 | 2022.3.62f3c1 | req-87517336-2b6f-4c4e-9dba-bcf01f0cc053 | 53398213-3ebd-45d1-9341-b3fcdf736863 | 6/6 |
+
+2022.3 Built-in 的 Arrow 对照 Overlay Mesh 为 1/1/200，暂停截图来源和清理已核验。原 URP 和 Profiler 尚未复验，见 UP-04。
+
+### 设置、日志和服务
+
+- Windows 首次设置 107/107，冷安装 1/1，四客户端最终复验 91/91（`3ad9212e-182a-4929-80ce-2f15b7b6f904`）。日志 Unity 80/80（`f831e2cc-bf1a-4659-a0f1-89faf6b0eea0`），Python 164 通过，2 项 macOS 跳过。
+- Unity 2022 模块能力页 `e92439d1-eb43-45d2-8713-90b597e64a64` 4/4，当时 19 模块、275 工具。默认 hard `9cada942-743a-454d-9305-3a2d30939d66` 成功，显式 soft `720891ba-d971-4b23-8554-3a2eccef3712` 保持原期限等待 15 秒任务结束才派发。手动确认 `bba86534-7782-44dd-9655-1dda138cd139` 验证 queueReset。主窗口更多菜单、故障提示、原生确认取消和 Unity 6 的同组验收仍待补。
+- 2026-12-02，规范工程 Unity 6000.4.0f1、URP 实际解析 17.4.0，关联编译 `wb-2b185c2b-922d-4ffe-b7ea-2a5a5f56c2ca` 已验证。三个插件分批定向原生测试按叶子去重 144 通过、1 失败，Runner 清理已验证。Python 110 通过。三个 Flow 的证据如下，结束后插件恢复关闭，无活动任务或待清理资源。
+
+| 插件 | Operation | 已核验范围 |
+|---|---|---|
+| Memory | `op-de20aa43-0148-402f-b203-42bdc4d09e28` | 小型 legacy heap 导入、981-byte `.upmem` 产物魔数及 hash、原 owner/lease 清理与 fixture 删除；不代替真实 raw snapshot 解码验收。 |
+| UGUI | `op-e5f164e9-fc9b-44e7-9b42-11db1111cfc2` | 三种 Canvas 的 PNG、Mask/Text/nested Canvas、归一化几何保持、源对象不变、透明像素/哈希和原 FastCapture/PreviewScene 清理；已查看三张最终图片。 |
+| Rendering | `op-61b666ac-8d22-48e3-8d1d-0f8d6c3e83a2` | baseline/static/instancing 三组，原 `Camera.Render` capture 各 7 个有效统计样本、单位 ms、报告核验、baseline 与 instancing 比较、原扫描证据关联、对象/Scene 释放和后台运行基线恢复。 |
+
+- [ ] **三插件实机矩阵和原生快照导入**。按[兼容范围](.agents/skills/upilot-acceptance/references/compatibility.md)补验 Unity 2022、Built-in、URP 14、缺包组合及 UGUI 四种换域组合。内存分析 `cc0adcb5-a73b-4617-90ce-11cee3d792ef` 输入 4,337,193,223 字节，超过 512 MiB 驻留预算对应的 120 MiB 预检阈值，也超出 2 GiB 输入上限，Failed，未产生对象图。需用预算内的真实样本验证导入和对象图。
+
+## 2026-12-15 · Flow 执行器
+
+- [ ] **Flow 原阶段到期的终态分类**。UI Toolkit 拖拽验收中，提交阶段内到期返回 FLOW_ORIGINAL_PHASE_DEADLINE_EXPIRED，外层为 Failed / FLOW_JSON_STEP_FAILED。轮询间到期则为 TimedOut / STEP_TIMEOUT。清理均通过，但自动化调用方无法按同一终态识别超时。见[阶段期限契约](.agents/skills/upilot-flow-development/references/deadlines.md)。需决定是否统一超时分类，保留原始异常和期限证据，并覆盖两种到期时点。
+
+- [ ] **脚本域重载期间的写入中断与恢复**。Case `e3f55721df58443db3a8c1305363a723` 换域后，执行器无法核实第 70 次提交的写入方是否已结束，报 `FLOW_V2_WRITER_TERMINATION_UNVERIFIED`，拒绝恢复且未执行 Finally。调查写入结束回执的持久化时序，明确无法核实写入结果时的恢复与清理边界，验证未知副作用不会重放。见[写入契约](.agents/skills/upilot-flow-development/references/checkpoint-journal.md)。此项独立跟踪，不阻塞 uGUI 验收。
+
+## 2026-12-16 · Flow UI 套件验收
+
+- [x] **统一 UI Toolkit 编辑器套件的前台与焦点验收**。旧版 40 项计划曾在 `op-3a2df65a-1d2e-4ba4-8602-5aa040a6bc2d` 和 `op-1f7dc8c2-7164-4061-b72c-288ac51f4907` 中因前台未知或焦点次数不匹配停止，另一次 `op-ade8635d-6dc9-4740-9b90-ec056c357f58` 遇到鼠标键占用。按已确认的精简方案把主验收改为 9 项，普通表单用整串赋值。新计划首轮 `op-8de8f0c4-6abe-4658-af1c-24c0dc6e9f31` 因按键占用停止。另一次定向运行发现失败截图因原夹具未聚焦而跳过，增加按需的 Unity 窗口聚焦和原截图 PNG 回读。Unity 6000.3.30f1 完整复跑 `op-14c01567-df44-4873-a65c-defa478e1aee` 共 9 项通过，清理和报告已验证。旧版失败及未核实的清理保留原回执。
+- [x] **编辑器主套件只保留一个显式焦点 Step**。Input System 由 `press_key` 按需聚焦，失败截图改用专用夹具的 `Host.Focus`。新增的契约断言首编使用了 LINQ 保留字，变量改名后 `op-8e2fe91a-74c7-4ddf-8a00-2fbcb4cd292b` 复编通过。Unity 6000.3.30f1 的 `op-f1deb612-b0fd-490d-9d75-e4f99c2eb6d2` 通过 9 项，按键回执、原失败截图回读、清理和报告已核验。
+- [x] **Windows 焦点失败的具体输入诊断**。原日志 `UNITY_DESKTOP_FOCUS_INPUT_HELD virtualKey=0x01` 只能看到键码。现保留原错误码，并记录五个鼠标按钮、同时按下的键盘键、前台线程鼠标捕获的前后回读、已确认的前台丢失。首次编译未纳入新增分部文件，合回已有源码文件后通过。首轮定向测试的 Flow 夹具覆盖了原异常详情，改为模拟实际 Step 的仅错误码回报后，Unity 6000.3.30f1 编译 `op-4a94c5f4-8885-471f-b5e6-ae6171151027` 验证通过，EditMode `1515f7e8-c4e0-46bc-b8c2-0ccadaca97fd` 通过 13/13 项，已核验步骤日志、批次日志、关联报告和清理。
+- [x] **Runner 扫描按钮的界面回读**。Windows 桌面控制管道不可用，改由 Unity 6000.3.30f1 的 EditMode 测试在隔离缓存的 Flow Runner 窗口中，按实际绘制位置点击“扫描用例”，调用“刷新”菜单并重开窗口。首次刷新时界面仍显示忙碌，测试改为等待按钮重新绘制且可用。复验 `ad087957-82c5-4366-adb7-167d1398cf42` 通过 7/7 项，三个 UI 套件常规 8 项、全量 18 项，含编辑器 5/9 项。窗口测试与 Flow CI 业务执行分别核验。
+- [x] **UGUI 布局与运行时合并后的验收**。首次常规回归 `op-229e6de9-1d0a-49c4-a924-7315138534b2` 在布局夹具创建时返回 `REFLECTION_CALL_FAILED`。换域后观察到 `PluginDisabled`，已保存的插件开关为开启。重新检查插件启用、空闲且可调用后，`op-994f61c3-7e99-45f7-bc2a-7970647f8b17` 通过布局正例和两个运行时主用例。UGUI 全量 `op-3f6431eb-00a5-4254-b191-b6a3380eedb6` 通过 6 项，三个布局用例均先于运行时用例，反例错误码与清理已验证。
+- [x] **统一 UI Toolkit 编辑器套件定位自有窗口**。`op-776f5340-23af-42f4-8092-01798e60335c` 中类型定位命中多个同类窗口，出现 `WINDOW_AMBIGUOUS`。普通夹具使用当前 Flow 持有的窗口凭证设置专用标题，通用编辑器 Step 按类型和标题定位。`editor-input/default` 在 `op-ade8635d-6dc9-4740-9b90-ec056c357f58` 中验证了键盘、滚轮、独立回读与清理。原官方宿主窗口还造成 `op-460f3038-c6bd-4e8e-92d0-aa82e79a6ecc` 的 Windows 窗口映射歧义。按原用例截图回执核对同一 Unity 进程的窗口实例后，使用当前域代数正常关闭该验收窗口，回读同类型窗口数为零。
+- [x] **Unity 6.3 官方指针捕获后的原事件回执**。官方 SDK 专项 `op-d38dce3f-2fc0-46d4-a90d-fb5c475f92bc` 的官方菜单用例通过，后续点击的 `PointerUpEvent` 在根元素观察不到。6.3 改为在已持有且位于原面板内的捕获元素观察同一事件。增加此批测试 Finally 的可选截图跳过声明。原失败保留，按其重置目标解除未隔离的夹具。定向复验 `op-c4202efc-40e7-4f5d-9094-b2ef1be1ffc4` 验证官方点击、悬停、双击和拖动及清理。
+
+- [ ] **指定场景进入 PlayMode 后的恢复准入**。Unity 6.3 的 Operation `op-4f5a0a00-b219-4462-9b95-e0f99635c036` 使用带 scenePath 的 enter_play_mode。重载后已经进入 PlayMode，[CheckAcceptedActionAdmission](Editor/Flow/UPilotIntegration/FlowExecutionService.cs) 仍要求 EditMode，导致 STEP_EDIT_MODE_REQUIRED 与 FLOW_V2_EXECUTOR_EXCEPTION。已恢复现场，主套件采用 open_scene 后执行无参 enter_play_mode，两工程通过。需按[执行器契约](.agents/skills/upilot-flow-development/references/executor.md)明确恢复时已提交场景动作的身份与模式证据，保留首次执行的准入和禁止重放约束。
+
+## 2026-12-15 · Flow 运行时 uGUI 手势
+
+- [x] **跨 Unity 版本的内置 Step 目录导出**。规范工程 6.3 缺少 7 个受 6.4 SDK 约束的菜单 Step，直接覆盖会使源清单缺项。此次保留原菜单条目并核对新行和全量源码。按[目录维护契约](.agents/skills/upilot-flow-development/references/catalog-maintenance.md)合并多份真实回执，校验生产声明全集和冲突。只有显式提供同源双表快照时允许保留缺少的门控菜单项。两版共实编 156 项，保留 7 项，索引和焦点表各 163 项，均已复验。
+
+## 2026-12-14 · 后台 PlayMode 重连
+
+- [ ] [Bridge 初始化与 Editor 更新](.agents/skills/upilot-runtime-development/references/editor-update.md)。UPilotTest2022 于 10:16:37 的本地记录已进入 play，Server 仍为 enteringPlay，同一重连的 15 次 Hello 认证成功但未完成 bootstrap，最终 service_operation_timeout。已针对 Player 帧停滞加固异步恢复、补充分阶段日志并区分端口未知状态。当时日志停在 Player 第 2 帧，10:18:36 在 Synchronizing 到期。加固尚未实测，原故障具体阻塞位置待日志确认。
+
+## 2026-12-14 · MultiImage 渲染诊断
+
+[开发契约和调用示例](.agents/skills/upilot-plugin-development/references/frame-debugger.md) · [双版本验收记录](#历史验收摘要)
+
+- [x] P0 UP-01 运行时修改回执。修复 ArrowBenchmark 切换 Combined 后已生效却返回未写入的问题。运行和暂停均临时写入并回读，退出恢复，提交后异常和 Undo 定向测试已通过。
+- [x] P1 UP-02 暂停截图。历史作业 snapshot-e0f7fe7d0dcc4aaaa5dcf4ed6664486f 超过 68 秒仍为 capturing，取消被记为失败。已改用 Editor 更新恢复，验证暂停截图、挂起取消、排队超时、清理及后续截图。
+- [x] P1 UP-03 单帧诊断。已提供六个 MCP 工具，拒绝未验证的详情数值。规范工程实测 200 图元 A/B/C 的 Overlay Mesh 为 1/1/200，会话回执 cleanup=verified。
+- [ ] P1 UP-04 进入播放后丢失 Bridge。F:/workspace/Test 命令 cmd-330be773-0a1e-4cae-8f5a-1856dae81975 后 bootstrap 未完成，UPilot 抓取 hang-aec1607962f44079a0e3e63a5a802207，维护接口返回 SERVICE_RESTART_IDENTITY_CHANGED。定位主线程及握手停滞，补充断连时可核验身份并保留未保存工作的 Editor 恢复能力。恢复后复验原 URP 场景与 Profiler。禁止重派未知写操作。
+
+## 首次设置一键自动配置
+
+- 2026-12-13，规范项目旧选择仅有 OpenCode，导致 Codex 显示未启用，重复配置仍缺少连接文件。按[首次设置 V2](.agents/skills/upilot-runtime-development/references/setup.md)统一为新旧项目补齐四项，取消选择范围，隔离单项失败。首轮 86 项隔离及窗口测试通过，但规范项目首次编译重载后未自动补齐三份文件，改在主编辑器加载项目端点后的首个 update 同步，已实测补齐。已保护 Codex 截断的 URL、残缺或重复的配置节。最终 [91 项定向测试和工程复验](#历史验收摘要)通过，服务 Ready，四份文件再次重载未重写。
+- 首轮重载观察到一次 `ServerLaunchOutput.DrainAsync` 在读取启动输出时记录 `ThreadAbortException`，Server 生命周期未变化，服务恢复 Ready。现有 Agent 设置约定不涉及进程输出读者，需要独立决定是否沿用进程诊断中对域卸载线程中止的分类。
+
+- 2026-12-13，原向导需逐步选择端口、环境和客户端，主面板授权另弹确认。按[首次设置 V2](.agents/skills/upilot-runtime-development/references/setup.md)改为一次提交，端口及环境可在下方手动覆盖，四客户端默认启用，授权保存后输出 Warning。
+- 首版已实现单页配置及主动端口修复。已增加四种端口/环境选择组合、首次授权与切换、四客户端、旧条目与显式空选择等定向用例。Windows 规范工程已通过编译、EditMode、取消与重入、重载后重连及本机已有环境启动验证。完整范围和未覆盖平台见[验收记录](#历史验收摘要)。
+- 复查发现自动修复任一端口冲突时会重新推荐整对端口，可能改变仍可用的自定义地址。重试时也可能丢失刚保存的端口，缺少本机环境仍提示手动选文件。已修正端口保留、重试地址和自动准备提示，已验证隔离目录中的单端冲突、环境失败和手动输入。
+
+## 规范项目在 Unity 6000.3.30f1 的 EntityId 编译阻塞
+
+- 2026-12-13，本次设置页 C# 变更前，规范项目 Tests~/UPilotTest 的 Unity Console 已显示 3 个 CS0117。Editor/RenderingFacts/RenderingFacts.cs 第 95 行和 Editor/FastCapture/FastCapture.ObjectIds.cs 第 7、16 行引用当前版本缺少的 EntityId.ToULong / FromULong。MCP 8011 无监听，写批预检 not_sent，无批次 ID。
+- 已按[跨版本对象身份约定](.agents/skills/upilot-development/references/unity-compatibility.md)区分 6000.4 起的 64 位转换与早期位模式，并同步修复同因的两处场景句柄 CS1061。恢复一键配置重构遗漏的两个 UI 方法，消除 CS0103。规范项目未切换版本，6000.3.30f1 编译零错误，对象和场景身份回归通过。
+
+## Windows 规范工程验收时 TestRuns 原子替换失败
+
+- 2026-12-13，规范工程运行 `cc981849-30ea-490b-bef1-b0ae8c563da2` 的 103 项中 2 项被未预期的持久化 Error 判失败。Unity 日志指向 `UPilotTestRunStore.AtomicWrite` 的 File.Replace，涉及 last-run.txt 和运行 JSON。该次清理已验证。未确认哪一进程持有句柄。
+- 原统一待办中的 TestRuns 所有者和快照约定来源已不可用，实施前须重新确认其权威依据。原建议为：仅在 Windows 对已存在的文件复用仓库同目录原子发布实现，读者允许删除共享。保留原写入者校验、首次创建、原期限、序列、拒绝共享时显式报错和临时文件清理，禁止重放运行或放宽验收。通过隔离目录测试并复跑受影响的定向集。
+- 追加现场：冷安装验收启动时，`AttachRunIdentity` 保存 `playmode-transitions.json` 也出现一次相同的 File.Replace Warning。原建议按同一状态目录归属约定复用同目录原子发布，不改模式切换、身份绑定或恢复逻辑；该约定的原来源已不可用，实施前须重新确认。验收检查新运行的身份记录持久化及对应日志。
+- 已修复并[完成 Windows 定向复验](#历史验收摘要)。允许删除共享的读者可读完旧版，拒绝共享时写入失败且旧指针完整。最终 107/107 通过，运行快照无持久化错误，模式记录已更新至当前进程且无残余暂存。冷安装专项 1/1 通过。其他平台仍需在对应环境分别验证。
+
+## 项目日志级别旁路与 Flow Step 重复输出
+
+- 2026-12-11 复核清单已修复。8020 公开 C# 入口对一次拒绝的原生 Console 记录从两条降至一条；截图、插件 Step 与迟到故障的回归已纳入正式验收。Unity 80/80 通过，Python 164 项通过、2 项 macOS 专属用例跳过。8020 的新 Server 已验证 HTTP 访问日志实际落盘。见[历史验收摘要](#历史验收摘要)。
+
+## 首次设置重新进入时的检查竞争
+
+- 2026-12-08，[外部项目] 点击「重新运行首次设置」后，Console 记录 `Another integration sync is running`。同一 Editor 的两次并发只读检查分别返回已有配置和无效配置，复现了该误报。
+- 已修复并在 [外部项目] 验证。并发、同输入的窗口和向导检查共享任务。独立进程持有隔离项目的文件锁时，向导返回占用状态，锁释放后可重新检查。关联写批 `wb-87dc4bd5-45e2-4b89-a94b-d0d43607a8ce` 已验证，重新打开向导读到已有配置。
+- 已补上重载后缺少检查结果的恢复入口。复现截图当时的域重载时序未留存，尚未在默认验收工程补跑窗口跨域恢复用例。行为约定见 [首次设置与已有配置确认](.agents/skills/upilot-runtime-development/references/setup.md)。
+
+## AssetProbe 全阶段开发：稳定身份、Wire 空值与未冻结规格
+
+- [x] 2026-12-02，按[资源审计](.agents/skills/upilot-plugin-development/references/assetprobe.md)、[编辑和执行](.agents/skills/upilot-plugin-development/references/assetprobe-editing.md)及[追踪](.agents/skills/upilot-plugin-development/references/tracer.md)复核。AP-TODO-01 至 04、06 至 10 和 05 的验收客户端问题已关闭。16 个夹具分次合计 162/162，真实 MCP 及 5 次 Flow 成功，报告和清理已核验。Tracer 会话 `26178133145e45ee90068e9a62aaddc0` 验证四种属性的调用与采样，停止后零句柄，7 次采样超时限制完整性。自有夹具已释放，开关已恢复。未覆盖 Unity 2022、Mac/ARM、IL2CPP、超大工程或全部动态引用。
+- [x] **AP-TODO-05 历史 FastCapture 夹具**。2026-12-16 清除[取消用例](Tests~/UPilot.Tests/Tests/Flow/Cases/fast-capture-flow-cancel.flow.json)重复的 `timeoutMs`，保留 60000 ms 供外部取消。[超时用例](Tests~/UPilot.Tests/Tests/Flow/Cases/fast-capture-flow-edges.flow.json)独立覆盖 1500 ms。Unity 6.3 的 `op-2322f528-3273-4151-91fe-c477994131b5` 在 `cancel/capture` 挂起后收到取消，返回 `STEP_CANCELED`。Finally 验证只提交一次、释放完成、残留文件为零，报告已写入。该次单独验收未计入上述结果。
+
+### 临时 Eval 的重载选择与清理证据
+
+- 实际观察：本轮身份诊断调用 `csharp_eval` 的 `PrefabUtility.SaveAsPrefabAsset(root,path)` 时，两个参数重载与末尾 `out bool` 重载同分，返回 `REFLECTION_BIND_AMBIGUOUS`。契约失败的 finally 在 100ms 清理预算边界结束，留下本次已创建的空测试目录；未获得 Prefab 身份诊断结果。
+- 证据：规范工程 `Logs/upilot/Reports/Acceptance/Observations/sprite-identity-probe.json`。随后通过官方资产查询核实精确目录，再由 `unity_asset_delete` 删除并正常核验，证据 `sprite-identity-probe-cleanup.json` 的 `verified/deleted=true`。未重放失败程序。
+- 建议：后续专项审查 Eval 对可省略 out 参数候选的排序，并让返回的 cleanupDiagnostics 精确指明未完成资源动作。当前使用真实 Unity 原生夹具定位身份，本任务不扩改执行引擎。
+
+以下是 AssetProbe 内置插件交付过程中观察到的待办，不代表已实施，也不扩展当前任务的生命周期修改范围。
+
+## 维护身份探测的固定 1 秒预算抖动与主线程等待
+
+- 证据：维护请求 `945a1069-d93a-491a-a868-4e81c9becda5` 两次返回 `SERVICE_MAINTENANCE_IDENTITY_UNVERIFIED`，WMIC helper 分别约 1000 ms、1008 ms 超时；均未接受操作、未派发重启。随后单次只读探测使用 5 秒观察上限，在 934 ms 返回，显示正常完成时间可能贴近现有边界，但不构成原请求的身份准入证明。
+- 合回后补充：新请求 `aef0734f-bda5-48fb-bc4a-8c912059ea18` 再次因 WMIC helper 约 1089 ms 超时而身份未验证，仍未接受、未派发。停止继续重试，保留原请求证据，不修改 FSM 绕过身份准入。
+- 待处理：专项追踪身份探测完整调用链，确认同步探测/等待发生在 Unity 主线程的位置，将耗时 OS 观察移至受控异步路径。保留 owning FSM、原操作身份、固定单调期限、准入和未派发事实；不能把一次成功探测当作身份缓存覆盖失败，也不能通过自动重试或放宽校验掩盖问题。
+- 验证：使用真正挂起生产调用的 started signal 与未释放任务门，覆盖主线程继续推进、原期限到期、取消、延迟回调及清理；区分观察超时、逻辑任务终止与实际 helper 退出。只增加窄相关异步回归，不以全量测试或连续重启代替诊断。
+- 当前状态：未修复；MCP Server 刷新与 AssetProbe 端到端验收仍有缺口。当前不扩改生命周期 FSM。
+
+## 验收客户端的分页游标与凭据保护冲突
+
+- 证据：`upilotserver~/scripts/p0_acceptance_call.py` 将所有以 `token` 结尾的键作为凭据处理，因此 `continuationToken` 会被参数预检拒绝，返回的 `nextContinuationToken` 也会脱敏，无法直接通过保存回执验证 AssetProbe 连续分页。
+- 待处理：为非凭据的分页游标建立精确、受约束的参数语义，或使用官方 MCP 客户端的同一内存会话完成分页验证。保留真实 Token、密码与授权头的拒绝/脱敏保护，不采用宽泛取消保护或在命令行传递凭据的方式。
+- 验证：正例覆盖扫描游标的首尾页及原查询绑定；负例继续拒绝真实凭据参数并验证日志与错误不会泄露凭据。
+- 当前状态：未修改验收客户端；真实分页端到端仍待完成。
+
+## 业务项目的独立 AssetProbe 规则路由需更新
+
+- 证据：用户已授权并完成某外部 Unity 项目的旧 `io.github.codingriver.assetprobe` 包依赖迁移；manifest/lock 原件保留于该项目的 `.upilot/backups/assetprobe-migration/20261130T085236Z`。该项目原 `AGENTS.md` 仍有指向独立 AssetProbe 包的路由，已与内置插件的实际来源不一致。
+- 待处理：确定并维护共享权威规则源，通过其正式分发流程更新项目路由。不要手改生成的规则输出或将 UPilot 仓库开发约束散落到业务项目规则。
+- 当前边界：本次授权仅覆盖业务包依赖迁移；未修改该项目的 Agent、Skills 或其他规则。此项需后续规则维护处理，不能将依赖迁移成功表述为规则已同步。
+
+## 2026-11-30 稳定性与性能优化清单
+
+### 来源、状态与证据边界
+
+- 来源：本次会话的 UPilot 多维分析及后续推荐优先级，按用户要求保存，供后续优化使用。
+- 原审计基线：包版本 `0.3.73`，提交 `b3626dab9656b854cb92198f779ced3e63f4a9c9` 加当时工作区的未提交改动，不能仅用该提交还原全部审计输入。
+- 文档保存时观察到的 HEAD：`1507282c`，版本仍为 `0.3.73`，且存在其他未提交改动。本次只保存待办，未重新审计当前实现；以下定位以文件和符号为线索，不沿用可能失效的旧行号。
+- 以下各项均为“待复核／待实施”：本次未实施修复。开始任何一项前，先核对当前源码、既有修复和测试；若已解决，补充实际提交与验证证据后关闭，避免重复改造。
+- 原分析包含源码检查与最小机制验证，未运行 Unity 验收或实机性能压测。源码成本、合成实验与真实运行故障分别记录，不能据此宣称当前工程卡顿、实际 RSS 或提速比例。
+- 原编号 ①—⑫与会话清单保持一致；推荐顺序独立编号。P1 为近期优先修复，P2 为紧随其后的改进，P3 为测量后推进；均为建议，不代表已排期。
+- 复杂度：低＝局部修改；中＝多个调用点及定向回归；高＝涉及幂等、恢复、渲染管线或跨模块契约。复杂度不是工期承诺。
+
+### 推荐优先级总览
+
+| 推荐顺序 | 原编号 / 条目 ID | 问题 | 优先级 | 复杂度 |
+| --- | --- | --- | --- | --- |
+| 1 | ① / AUDIT-20261130-01 | WebSocket 分片损坏中文等多字节字符 | P1 | 低 |
+| 2 | ③ / AUDIT-20261130-03 | WriteBatch 600 秒期限受文件时间与系统时钟影响 | P1 | 中 |
+| 3 | ⑥ / AUDIT-20261130-06 | Server 终态命令和任务记录持续积累 | P1 | 中高 |
+| 4 | ② / AUDIT-20261130-02 | 生命周期回执耗尽后拒绝新 Stop／Disconnect | P1 | 高 |
+| 5 | ⑤ / AUDIT-20261130-05 | 生命周期完整历史进入每帧快照 | P2 | 中 |
+| 6 | ⑦ / AUDIT-20261130-07 | Python 同步扫描与哈希阻塞事件循环 | P2 | 中 |
+| 7 | ⑧ / AUDIT-20261130-08 | Unity 主线程队列缺少帧内预算 | P2 | 中 |
+| 8 | ④ / AUDIT-20261130-04 | Agent 客户端配置直接覆盖写入 | P2 | 中 |
+| 9 | ⑩ / AUDIT-20261130-10 | FastCapture 同步采集、冗余深度工作与大请求成本 | P2 分阶段；完整异步化后置 | 通道裁剪中；完整异步化高 |
+| 10 | ⑨ / AUDIT-20261130-09 | 状态持久化与日志同步 I/O | P3 | 中高 |
+| 11 | ⑪ / AUDIT-20261130-11 | Flow journal 随历史增长的准备成本 | P3 | 中 |
+| 12 | ⑫ / AUDIT-20261130-12 | Tracer Worker 同步写盘扰动被测调用 | P3 | 中高 |
+
+### 待办详情
+
+#### AUDIT-20261130-01 · ① WebSocket 分片 UTF-8 解码正确性
+
+- 状态／优先级：待复核／待实施，P1，复杂度低。
+- 问题与影响：原审计发现每个 ReceiveAsync 接收块独立执行 UTF-8 解码后再拼接；多字节字符跨块时可能被替换，影响中文资源路径、代码字符串、emoji 和 Flow 内容。数据可能静默改变，优先处理。
+- 定位：`Editor/Core/UPilotBridge.cs` 的 `ReceiveOwnedConnectionLoopAsync`；`upilotserver~/src/upilot_mcp/server.py` 的 JSON 发送路径使用 `ensure_ascii=False`。
+- 历史证据：使用相同 .NET 解码方式，将“中”的 UTF-8 字节按 1+2 拆分后分别 GetString，得到三个替换字符。机制已验证，未进行真实 WebSocket 端到端复现。
+- 建议：使用跨块保留状态的 Decoder，在完整消息结束时验证编码；同时限制累计消息字节数，保持原连接身份与取消约束。
+- 验证：三字节中文、四字节 emoji 在各字节边界分片；超过 64 KiB 的 JSON；非法 UTF-8、超限消息、取消和连接切换；确认收到的内容与发送内容完全一致。
+
+#### AUDIT-20261130-03 · ③ WriteBatch 固定 600 秒期限
+
+- 状态／优先级：待复核／待实施，P1，复杂度中。
+- 问题与影响：原注册路径使用 `max(now_ms(), newest_mtime)` 作为 created_at，再加 600000 计算到期；排队到期判断使用墙上时钟。未来文件时间会延长预算，系统时钟跳变可使排队提前或延后到期。
+- 定位：`upilotserver~/src/upilot_mcp/domain/resource_service.py` 的写批注册与恢复流程；`upilotserver~/src/upilot_mcp/state_store.py` 的 `register_write_batch`、`expire_write_batches`；`upilotserver~/src/upilot_mcp/server.py` 的期限调度。
+- 历史证据：当时生产 StateStore 的纯内存验证中，传入当前时间加一小时的注册时间，剩余预算约为 4200 秒，而非 600 秒。这不是在线服务运行证据。
+- 建议：注册时独立冻结单调时钟期限，覆盖排队、PlayMode 等待、重连和执行；mtime 只作诊断或关联数据。合并、重复登记和查询不续期，编译轮次不得重新发放成员预算，新 Server 仍从空队列开始。
+- 验证：受控墙上时钟前拨／回拨、未来 mtime、PlayMode／暂停延迟、同进程重连、轮次合并和成员取消；确认身份、原始期限与实际编译 owner 保持一致。
+
+#### AUDIT-20261130-06 · ⑥ Server 终态记录的有界保留
+
+- 状态／优先级：待复核／待实施，P1，复杂度中高。
+- 问题与影响：原 StateStore 保留每次命令的完整参数和结果，未发现正常终态回收；Facade 的任务、Task 句柄和 Operation 记录也持续保留。长期调用或大结果可持续增加内存，日志按天清理不能解决进程内保留。
+- 定位：`upilotserver~/src/upilot_mcp/state_store.py` 的 `commands`、`create_command`、`mark_success`；`upilotserver~/src/upilot_mcp/tool_facade.py` 的 `_async_tasks`、`_async_task_handles`、`_operations`。
+- 历史证据：当时生产类的纯内存合成实验创建 1000 条成功命令，每条结果约 64 KiB 独立文本；GC 后仍保留 1000 条，tracemalloc 当前约 63.17 MiB。该值不是当前 Server RSS，也不是实际工作负载基准。
+- 2026-12-17 追加观察：完整单局 Flow 的一次 `unity_operation_start` 没有留下可恢复的接受回执，无法取得 `operationId/runId`。随后 `unity_flow_status` 只能确认当前 owner 空闲，`unity_operation_status` 必须先有 `operationId`；不能据此确认那次请求是否受理，也不能安全重发。原项目侧记录位于仓库外，已移除引用。
+- 建议：先释放完成 Task 句柄；对终态完整结果设置数量、字节和保留期预算，保留必要诊断摘要。活动、结果未知、清理未验证、仍被引用的记录必须保留；幂等键不能直接 TTL 删除造成重放。淘汰后明确返回结果／证据已过期，不从旧日志恢复执行权。
+- 补充建议：`unity_operation_start` 接受调用方预先生成的唯一 `requestKey`，在派发前后按单一 owner 持久化其接受回执与原 `operationId/runId`；增加按 `requestKey` 的只读查询。重复提交同一键必须返回同一原身份而不创建第二个 Operation；未受理、已受理和仍未知须可区分。保留规则不得淘汰活动、未知或清理未核验记录。
+- 验证：持续大结果调用后的保留字节数及记录数趋于有界；活动与未知结果不会误删；重复 requestKey、结果查询、附件引用、取消、同进程重连和新进程旧 ID 行为保持正确。补充使用丢失 Start 接受响应的受控测试，查询原 requestKey 并核对原身份/期限/终态；重复相同键不增加派发计数。使用规范 `Tests~/UPilotTest` 验收。
+
+#### AUDIT-20261130-02 · ② 生命周期回执容量与控制准入
+
+- 状态／优先级：待复核／待实施，P1，复杂度高；与⑤共同设计，分步验证。
+- 问题与影响：原 FSM 在操作类型判断之前统一检查 4096 条回执容量；达到上限后，新 Stop／Disconnect／Restart 也会拒绝。未发现正常历史淘汰，Domain Reload 会恢复记录。这里是生命周期请求，不是任意 4096 次 MCP 调用；已有 requestId 的重复查询仍可返回。
+- 定位：`Editor/Lifecycle/Core/ServiceLifecycleMachine.cs` 的 `AdmitCore`、`RestoreCore`；`Editor/Core/UPilotMcpServerManager.Fsm.cs` 的命令入口；`Editor/Core/UPilotMcpServerManager.Recovery.cs` 的持久化。
+- 历史证据：原源码准入顺序与恢复路径确认该条件性缺陷；未进行 Unity 长会话容量耗尽实测。
+- 建议：在既有 FSM 内隔离活动操作与终态历史，压缩历史同时保留防重放凭据，保障 Stop／Disconnect 的接纳能力。不得以清空字典、旁路控制器或绕过身份校验解决容量问题。
+- 验证：4095／4096／超过上限的请求、停止与断开、自动重连、重载恢复、旧 requestId 及参数冲突、未确认副作用；核对无重复 OS 效果且核心完成不依赖业务订阅者。
+
+#### AUDIT-20261130-05 · ⑤ 生命周期快照热路径
+
+- 状态／优先级：待复核／待实施，P2，复杂度中。
+- 问题与影响：原 SnapshotCore 每次复制当前操作、全部 Requests 和 Effects，Manager 更新路径多次获取完整快照；历史越多，每帧复制与分配成本越大。结构性成本已确认，实际 CPU／GC 占比未测。
+- 定位：`Editor/Lifecycle/Core/ServiceLifecycleMachine.cs` 的 `SnapshotCore`、已有 `ReadAvailability`；`Editor/Core/UPilotMcpServerManager.Fsm.cs` 的 Editor update Pump。
+- 建议：扩展来自同一 FSM 的轻量只读投影，实时判断只取当前状态、操作、序号与必要身份；完整历史供诊断和持久化使用。不要新增可独立写入的状态镜像。
+- 验证：0／100／1000／4000 条历史下的每帧耗时与分配量；快照一致性、事件提交顺序、剩余期限与恢复结果。与②联动时分别证明语义正确性和性能收益。
+
+#### AUDIT-20261130-07 · ⑦ Python 事件循环中的同步扫描与哈希
+
+- 状态／优先级：待复核／待实施，P2，复杂度中。
+- 问题与影响：原 async 工程分析方法内部同步枚举目录、读取源码并构图；精确单文件且关闭 usages 时仍有全树枚举。WriteBatch 注册也同步读文件并计算 SHA256。大工程或慢盘可能拖延同一事件循环上的消息、取消和超时回调。
+- 定位：`upilotserver~/src/upilot_mcp/domain/analysis_service.py` 的 `script_analyze`、依赖图与文件枚举；`upilotserver~/src/upilot_mcp/domain/resource_service.py` 的写批文件读取和哈希。
+- 证据等级：同步调用形态已由原源码确认；未测实际工程的事件循环延迟或吞吐量。
+- 建议：只读扫描／哈希移至受限 worker；精确查询跳过不必要的全树扫描，在进入目录前剪枝，增加文件数、字节与时间边界。返回事件循环后复核项目身份、权限和准入，再提交；取消不代表后台工作已经退出。增量索引后置。
+- 验证：大型／慢文件系统下 event-loop lag、并行状态查询及取消响应；受控挂起扫描、身份改变、文件扫描期间改变、取消和原期限；确认后台资源得到有界清理。
+
+#### AUDIT-20261130-08 · ⑧ Unity 主线程队列预算与背压
+
+- 状态／优先级：待复核／待实施，P2，复杂度中。
+- 问题与影响：原 Bridge 控制队列和业务队列均在每帧执行到空，缺少帧内数量／耗时预算；突发请求或执行中继续入队可能拉长 Editor update。无预算的调用形态已确认，未证明正常负载已经卡死。
+- 定位：`Editor/Core/UPilotBridge.cs` 的主线程控制／业务队列消费与接收后命令任务派发。
+- 建议：增加帧内预算、公平调度和明确背压，保留必要控制事件优先权、FIFO 约束及原请求身份／期限。单个同步 Unity API 需要工具层单独切片，队列预算不能抢占正在运行的 action。
+- 验证：突发入队、回调再入队、过载拒绝／背压、FIFO、取消、暂停、控制事件及时性；记录队列深度和 Editor update P95／P99，确认排队不续期、不重派。
+
+#### AUDIT-20261130-04 · ④ Agent 客户端配置原子保存
+
+- 状态／优先级：待复核／待实施，P2，复杂度中。
+- 问题与影响：原 JSON／TOML 配置写入直接使用 File.WriteAllText 覆盖；进程中断或磁盘失败可能留下截断文件，影响同文件中的其他客户端配置。向导已有后续验证，但不能据此保证旧文件在半写失败时仍完整。
+- 定位：`Editor/Core/UPilotAgentSetup.cs` 的 `WriteJsonMcpConfig`、`WriteOpenCodeJsonMcpConfig`、`WriteTomlMcpConfig`；向导配置验证入口。
+- 证据等级：覆盖写入路径已确认，文件损坏属于故障条件风险，未做故障注入复现。
+- 建议：在同目录临时文件中写入并校验，再原子替换；保留可恢复备份，回读验证 UPilot 项与其他原有配置得到保留。失败时不要将不确定写入报告为成功。
+- 验证：隔离临时配置中的首次创建、已有内容保留、无变化、权限／写入／替换／回读失败、进程中断边界及恢复；不修改真实用户偏好或客户端配置用于测试。
+
+#### AUDIT-20261130-10 · ⑩ FastCapture 同步采集与冗余深度处理
+
+- 状态／优先级：待复核／待实施，P2 分阶段；通道裁剪复杂度中，完整异步化复杂度高并后置。
+- 问题与影响：原异步接口中相机采集仍在主线程执行 Camera.Render、ReadPixels 和图像编码；多目标先累计结果再写文件。深度请求无条件生成并读取 raw／linear 两路，即便只需要其中一路。大图、多相机、多通道存在帧尖峰和峰值内存风险，原生同步调用不能被前后 deadline 检查中途抢占。
+- 定位：`Editor/FastCapture/FastCapture.Native.cs` 的 `CaptureCamera`、深度表面与 `ReadDepthExr`；`Editor/FastCapture/FastCapture.Pixels.cs` 的渲染／回读／编码；`Editor/FastCapture/FastCapture.cs` 的采集及写文件流程。
+- 证据等级：同步路径与多余通道编码由原源码确认，实际耗时和峰值未测。
+- 建议：第一阶段按消费者依赖裁剪通道和编码，增加总像素／预计内存预算；第二阶段基于已有 Render／ReadPixels／Encode marker 测量，评估 AsyncGPUReadback 与线程安全后台编码。保留同帧采集、原 owner／deadline、取消后禁止发布及资源释放语义；不能直接清除未验证释放的 busy 状态。
+- 验证：Built-in／URP、颜色空间、1／多相机、4096 大图、各深度通道组合、输出一致性、内存峰值、取消／超时／重载和 cleanup；先使用现有 FastCapture Contract／Flow Edges 定向用例。
+
+#### AUDIT-20261130-09 · ⑨ 状态持久化与日志同步 I/O
+
+- 状态／优先级：待复核／待测量后实施，P3，复杂度中高。
+- 问题与影响：原 UStatus 在 Editor 更新路径状态变化或每约两秒同步序列化／写文件；普通日志在锁内检查路径、打开和写文件。慢盘、杀毒扫描或日志突发可能增加尾延迟和锁竞争。
+- 定位：`Editor/Core/UStatusService.cs` 的采样与 Persist；`Editor/Core/Logger.cs`；`Editor/Core/UPilotDailyLogFile.cs` 的 Append。
+- 证据等级：同步 I/O 机制已确认，是否构成当前主要瓶颈未测。
+- 建议：先测正常／慢盘下 P95／P99；普通状态更新使用单写入者后台队列合并最新值，日志批量追加。编译、重载和握手关键证据必须保留完成屏障及失败语义；Unity API 留在主线程。Error／Exception 的可见红色日志不得依赖后台写入成功。
+- 验证：完整修订的原子读取、严格读回失败、更新顺序、慢盘与日志突发、退出／重载时有界排空；不得在证据尚未落盘时报告编译或握手成功。
+
+#### AUDIT-20261130-11 · ⑪ Flow journal 历史准备成本
+
+- 状态／优先级：待复核／待基准后实施，P3，复杂度中。
+- 问题与影响：原增量 journal 在实体引用去重前仍遍历 caseRuns／phaseReceipts 并反射构造字段表示；长 Suite 下单次准备成本随历史增长，累计存在接近二次增长的风险。
+- 定位：`Editor/Flow/Core/FlowExecutionJournal.cs` 的 Prepare、Entity、Fields；`Editor/Flow/Core/FlowStepExecutor.V2Storage.cs` 的 worker 提交路径。
+- 证据边界：当前审计时存储已经使用 worker 和增量 journal，不能描述为每 tick 主线程整份 checkpoint 写盘。结构成本已确认，是否为瓶颈需要基准。
+- 建议：将未变化检查提前到字段构造之前，缓存稳定字段元数据；测量确认后在原事务 owner 内维护变更实体集合。保留提交顺序、恢复与证据边界，不能简单降低持久化频率规避成本。
+- 验证：按 `.agents/skills/upilot-development/references/flow-execution-cost.md` 使用既有短／长 benchmark 与比较脚本，记录 admission→cleanup、下一次 admission、历史增长、丢样和恢复；复用 journal 契约用例。
+
+#### AUDIT-20261130-12 · ⑫ Tracer Worker 的观测扰动
+
+- 状态／优先级：待复核／待测量后实施，P3，复杂度中高。
+- 问题与影响：原 Worker Publish 在被追踪调用线程持锁逐事件查询文件并追加；Editor Pump 也周期同步读文件。高频 Worker 点位会把诊断成本计入导入／业务耗时，慢盘放大延迟。
+- 定位：`Editor/Optional/MonoHook.Tracing/UPilotTraceScope.cs` 的 Worker 发布；`Editor/Optional/MonoHook.Tracing/UPilotTraceWorkerTransport.cs` 的 Publish／Pump。
+- 证据边界：原实现已有队列、文件数量／大小和单轮读取上限，不将此项描述为无界缓存。同步 I/O 已确认，实际业务退化幅度未测。
+- 建议：Worker 有界队列配合单 writer 批量写入，保留原事件时间和丢弃计数；Editor 读取／解析移至 worker，主线程只提交事件与 Unity 查询。退出／重载按固定预算排空，失败不得影响被追踪原调用的参数、返回、异常和调用次数。
+- 验证：追踪开关前后的相同导入工作负载；可控阻塞 writer 下原调用仍推进；队满计数、断行、磁盘失败、卸钩与进程退出有界清理。延续现有 Worker／Scope 定向测试。
+
+### 推荐实施批次与优先级调整
+
+1. 第一批：①③。优先修复已验证的正确性机制，先补边界回归。
+2. 第二批：⑥，以及②⑤的联合治理。解决长期内存、控制容量和快照成本，保留未知副作用与幂等保护。
+3. 第三批：⑦⑧④，以及⑩的通道裁剪和请求预算。改善调度与配置可靠性，先完成收益明确的局部改动。
+4. 第四批：⑨⑪⑫及⑩完整异步化。根据基准结果选择改造范围，不以局部函数变快代替端到端收益。
+
+- 若实测 Editor 空闲卡顿或 GC 随使用时间增长，将⑤提升至 P1。
+- 若主要面对大型 Unity 工程或高并发 Agent 调用，将⑦⑧提升至 P1。
+- 若主要用于高频截图／视觉回归，将⑩提升至 P1，仍先做通道裁剪与内存预算。
+- 若主要用于长 Suite 或导入性能诊断，分别将⑪或⑫提升至 P2。
+- 总体验证：继续使用现有官方执行／观察入口和规范 Unity 工程，选择最小相关用例；固定输入、身份与预算，分别记录静态检查、实际测试、清理和性能证据。本待办不触发全套测试、发布或服务重启。
+- 架构约束：保留现有单一生命周期权威、纯核心与 Unity 适配边界，随具体优化渐进拆分职责；本清单不要求整体重写，也不恢复旧执行队列。
+
+## 2026-12-01 原生打包 stdio 退出日志异常
+
+- 状态：历史独立分发问题，根因尚未确认。v0.3.76 的原生运行时门禁通过时仍记录了该异常。当前发布交付 Python 源码，已退出该打包路径。
+- 证据：构建 run `46621463286`，提交 `c181e1c471f621be4f8f39796d4e382e2d8afb33`，native runtime artifact `15473970140`，run `run-8732c64a891f4b1bae63bbc11d00d840`。`stdio-direct-stderr.log` 与 `stdio-launcher-stderr.log` 在 `server closed` 后均记录 `ValueError: I/O operation on closed file.`，堆栈仅有 `<string>` 第 1 行。initialize/ping、EOF 自然退出与 command/worker exit code 0 均通过，summary 仍为 `passed=true`。
+- 待处理：定位分发入口、缓存 worker 与验证脚本之间的 stdio 关闭顺序和异常来源；区分产品退出错误、子进程或测试辅助脚本问题。核对当前 verifier 对 stderr 异常的归因和报告覆盖，避免只以退出码及 summary passed 掩盖未知 traceback。本项不授权修改发布门禁策略或自动重发版本。
+- 验证：沿本次隔离临时项目和 LOCALAPPDATA 的既有 native runtime 场景，定向复核两种入口的 initialize/ping、EOF、进程退出、端口释放及 stderr；修复后保留原始日志与无未归因 traceback 的证据，不扩大为 Unity 全量验收。
+- 本地证据：`artifacts~/release-v0.3.76/build-46621463286/native-runtime/run-8732c64a891f4b1bae63bbc11d00d840/`；远端构建 https://github.com/codingriver/upilot/actions/runs/46621463286 。
+
+<a id="macos-server-todo"></a>
+
+## 2026-12-02 macOS Server 后续开发 TODO
+
+### 状态、入口与实施顺序
+
+用户要求将未完成内容保存为待办，留待后续开发。本节为后续勾选入口；当前进程契约见 [平台进程管理](.agents/skills/upilot-runtime-development/references/platform-process.md)，不另建平行方案。以下 P2—P6 是方案阶段编号，不是本文件其他事项的优先级。
+
+- 已完成：P0/P1 候选打包与运行验证；P2 生产 C# ZIP 安装、缓存及 worker 接入开发，以及现有条件下可执行的验证。
+- 已有基线：开发分支 `codex/macos-server-installation`；受测源码 `e3f5c50ab87d0076181fb9c26a5be479307a2c96`，方案记录提交 `3c81beac`，版本 `0.3.76`。继续开发前核对当前分支与实际合入状态，不能假定已合并 main。
+- 已有证据：[Actions 46826377825](https://github.com/codingriver/upilot/actions/runs/46826377825) 的 6 个 job 全成功，4 个 Mac 环境各 48 项 C# 测试、两架构各 122 项 Python 测试通过；本地 Windows Unity 编译及 18 项定向测试通过。候选身份与清理记录可查 Git 提交 49569541 中的 macos-server-support.md。
+- 当前覆盖：本地 Intel macOS 15.7.5 已在真实 Unity 2022.3.62f1 验证源码 Server。Mac 双架构候选仍为 ad-hoc 签名；Unity 6000.4、Apple Silicon 的托管流程、正式发布与公证仍待验收。
+- 建议顺序：P2 故障补验可与 P3 并行；优先完成 P3；具备 Unity 授权和环境后推进 P4，再按 P6 汇总覆盖。Apple 公证不阻塞当前未公证候选验证。
+- 执行规则：待开发／待验收项不因相邻测试通过自动关闭。关闭时补充实际提交、run／attempt、测试结果、artifact／hash、清理结果和仍未覆盖的范围。此处仅保存待办，不触发开发、Actions、服务重启或发布。
+
+### P2 · 补齐安装器验收缺口
+
+- [ ] **MAC-P2-01 · 探针清理未确认分支故障注入。** 入口：`Editor/Core/UPilotMacServerBundle.Probe.cs`、`UPilotMacServerBundle.cs` 与 `Tests~/MacDistribution.Tests~/`。生产代码已有保留 staging 行为，但尚未验证真实探针不能退出／管道未结束的路径。让实际生产调用受控挂起，再触发取消或原期限到期；断言原异常和清理事实均保留、staging 不被删除、预算不续期。测试自身在固定观察期限内清理持有的资源，未确认退出时明确失败并留证。普通 gate 取消用例不能代替该证据。
+- [ ] **MAC-P2-02 · 在真实 Mac Unity／Mono 下补验安装接入。** 与 MAC-P4-02、03 合并执行，覆盖平台条件编译、Darwin P/Invoke、后台准备及实际 worker 路径。完成条件是对应真实 Editor 证据；现有 .NET 直链宿主和 Windows Unity 通过不关闭本项。
+
+### P3 · Darwin 进程身份与安全停止／重启
+
+本机进展（2026-12-02）：C# 已接入 libproc 进程与监听身份、内核 TCP LISTEN 表和绑定核验；Python 源码 worker 支持实例绑定的 HMAC 自停。实测中，通配地址可绑定时回环上仍可能存在监听者，旧连接的 TIME_WAIT 也可能导致排他绑定失败。回归由 `MacServerStopControlTests`、`MacManagedSourceTests` 和两项 `UPilotLifecycleEffectsTests.Mac*` 覆盖。在 2022 测试工程中，写批 `wb-2eb22125-ed94-4c38-9518-66c5acfd26f6` 完成关联编译并验证零错误；定向 EditMode `cb2c2695-7110-4085-ac7e-2af27aa9d575` 两项通过，清理完成。真实 Manager 在同一端口对完成启动、Domain Reload 重连、重启和停止，最终为 Offline；操作及证据索引见本地 `artifacts~/macos-unity-2022/lifecycle-summary.json`。其他平台矩阵与下列剩余异常路径继续保留。
+
+前置：沿用 P1/P2 候选格式；开发和无 Unity 的平台测试可在 Actions 推进，无需 Apple 凭据。详细契约见[进程身份](.agents/skills/upilot-runtime-development/references/platform-process.md)。真实 Mac Mono 部分仍由 P4 验收。
+
+- [ ] **MAC-P3-01 · Darwin 只读进程及端口 provider。** 沿现有 C# OS 观察调用点及 Python queue／进程诊断接入 `proc_pidinfo`、`proc_pidpath`、`KERN_PROCARGS2`、FD/socket 观察，返回不可变身份、argv、IPv4/IPv6 监听事实。以真实隔离 child 和 SDK C ABI 探针核对结构、返回字节及值；权限拒绝、不完整读取、PID 身份变化明确区分，不把 unknown 当退出或端口释放。
+- [ ] **MAC-P3-02 · 统一创建时间来源和路径比较。** Darwin 消费者使用同一 native 秒／微秒来源，显式转换 wire FILETIME 与 Manager .NET ticks，保留 Windows 旧记录编码。覆盖精度、边界、溢出、PID 重用和跨端比较；POSIX 路径保留大小写语义，argv 用真实数组，不以展示字符串作身份依据。
+- [ ] **MAC-P3-03 · 内部认证自停。** 新增仅供 Manager 已接受操作使用的 loopback `POST /control/stop`，不作为第三方 MCP 工具。凭据仅经子进程环境传入、Server 内存保存、Unity 私有 SessionState 跨 Domain Reload 保持；不进入 argv、日志、配置或通用 snapshot。绑定原 operation、instance／lifetime、项目及期限，恒时验证凭据，重复请求不续期。验收包含正确请求、错凭据／项目／实例、过期、重复及敏感数据不泄露。
+- [ ] **MAC-P3-04 · 接入既有 FSM 与恢复 receipt。** Start／Stop／Restart／Update／Repair 仍经 Manager，Server 仍经 BridgeConnectionController；必要状态扩展放入原 FSM。ACK 仅表示受理，停机完成需确认原进程退出和端口释放；丢 ACK、断 WS、Domain Reload 后沿原 receipt 观察，不重发 stop／launch、不重置期限。先准备新缓存，再停止旧进程，停机未确认不启用新 worker；Windows handle 路径保留直接回归。
+- [ ] **MAC-P3-05 · 安全失败与异常启动验收。** 覆盖完整正常停止／重启、部分端口已绑定、控制入口建立前超时、worker 异常退出、控制凭据遗失、旧 Server 不支持、事件循环挂死、PID 重用和端口被其他进程占用。不能退回 `kill(pid)`／`pkill` 强杀或连续重启；新 Unity 进程不能凭旧 bootstrap 恢复控制权限。失败保留原身份及资源未确认事实，隔离测试只回收自己持有的 child。
+
+### P4 · 真实 Mac Unity 定向验收
+
+状态：**Intel Mac 的 Unity 2022.3 源码工程已执行定向验收；Actions 的 Unity 授权和其他矩阵环境仍待补齐**。首次完整覆盖目标仍为 macOS 15／26 × arm64／x64；无法执行的环境明确未验收。
+
+- [ ] **MAC-P4-01 · Unity 环境关卡。** 安装并验证方案指定的 `6000.4.0f1 / 8cf496087c8f` 对应架构 Editor；检查合法授权、磁盘／RAM、图形会话、Editor update 推进和一个定向测试真实执行。保留不含凭据的激活／归还结果；缺授权或环境不满足时明确前置失败，不能用 skip、Linux Docker 或 batchmode Flow 代替。
+- [ ] **MAC-P4-02 · Canonical 项目与源码 job。** 修正 `UPilotLifecycleManagerTestHelper.cs` 的 Windows 固定路径 guard，从已验证 checkout 推导唯一 `Tests~/UPilotTest`，核对项目、ProjectSettings、测试包来源及 POSIX 比较；不扩大 allowlist。源码 job 明确记录 Python source runtime，用官方 MCP 编译和测试入口验证 Mac C#／Mono adapter、原 FSM 及直接回归。
+  - Python 设置向导待验收。Intel Mac 在 Unity Hub 的受限 PATH 下曾漏检已安装的 3.14.10，安装器还会读取 `Scripts/python.exe`。已修正发现和环境路径，在临时环境中验证了 `bin/python` 复用、依赖导入及 `pip check`。待规范 Editor 运行 `SourceRuntimePolicyTests` 新增的三项定向用例，并在向导完成“重新检测 → 配置并继续”。
+  - 向导保存后的首次启动待规范 Editor 复验。[外部项目] 的 Start `cbef9e0c0abe42d9b7331f3cfd7abb1b` 已启动 PID 80408 并通过 Hello，旧版对同一进程的 venv 符号链接与 Mono 创建时间判定不一致，46 次身份校验失败后超时。回归覆盖真实 macOS 子进程、启动回执与符号链接，以及 Bridge 对明确身份冲突与暂时缺少进程证据的不同处理。现场旧请求保留终态；在规范项目验证使用已保存配置发起新 Start 并取得 Ready 回执。
+- [ ] **MAC-P4-03 · LocalTarball 与真实托管流程。** 独立 job 在自身 checkout 的同一 canonical 路径安装同 commit UPM `.tgz`，消费原构建 ZIP，不重建 Server、不覆盖开发机工程。断言实际 LocalTarball、release channel、managed runtime 和 ZIP／worker hash；通过隔离 loopback 资产源验证下载→准备→Start→Stop→Restart→Update／Repair→Domain Reload，包含原身份／期限保持和资源清理。
+- [ ] **MAC-P4-04 · 严格核验选择与结果。** 精确发现相关 launch／port-owner-stop／lifecycle／update／repair 和新增 Mac 用例；保留 compileRequestId、runGuid、operation／receipt、终态、执行／失败／跳过数及 cleanup。零匹配、跳过、无报告均不作通过；Mac 生产 API 不阻塞 Editor 主线程，Windows 相关回归仍通过，不默认扩成全套 EditMode。
+
+### P5 · 原三目标独立产物发布方案（已被源码发布替代）
+
+以下为旧方案范围。当前发布入口和验证项见 [Python Server 发布](upilotserver~/deploy/README.md)。独立 Mac 候选包继续用于非发布验证。
+
+- 原任务 MAC-P5-01 至 MAC-P5-04 仅供 Git 历史查询。
+
+### P6 · 最终支持范围与交付验收
+
+- [ ] **MAC-P6-01 · 按能力关闭矩阵。** 汇总包装、安装、真实 Unity 托管、正常停机／重启／更新、Domain Reload、Windows 回归及清理证据。正式声明完整 Mac 托管支持前，真实 Mac Unity 相关项必须有对应实测；未执行、unsupported 和已通过分别列明。Windows 专属窗口／minidump 等能力不默认为平台对等。
+- [ ] **MAC-P6-02 · 交付可追溯说明。** 记录确切 source／tag、run／attempt、artifact、版本、下载 ZIP 与 worker hash、OS／架构和测试／cleanup 结果；复核 artifact 保留期及本地留存。说明未公证、Gatekeeper、挂死服务无法自动强停、新 Unity 会话失去旧控制凭据等限制；动态加载证据仅覆盖已执行路径，延迟依赖未测时明确保留。实际正式发布另按后续授权执行，并观察完整发布结果。
+
+### 可选 · Apple 签名、公证与分发体验
+
+- [ ] **MAC-OPT-01 · Developer ID／公证路线。** 仅在用户后续要求且凭据具备后实施：临时 keychain、适用 hardened runtime／timestamp、最终 ZIP 公证、签名及日志核验与凭据清理；失败不自动降级为 ad-hoc 并宣称公证成功。与当前已确认的未公证候选路线分别报告。
+- [ ] **MAC-OPT-02 · Gatekeeper 体验验证。** 对带 quarantine 的最终产物保留真实系统观察及在线票据边界。runner 检查不能证明用户浏览器下载后的全部 GUI／离线体验；如要求离线首次放行，另行确认并设计可 staple 的分发容器，不给裸 CLI 或 ZIP 伪造 staple 步骤。
+
+### macOS 公开分发 · Python 首次安装
+
+- [ ] **MAC-PY-01 · 缺少基础 Python 时的一键安装。** 当前安装按统一 Python 契约，旧独立服务通过 UPM 迁移。已实现同包、默认启用的 Editor 程序集，显式点击后在用户目录按架构校验安装 uv 0.13.12 与 CPython 3.11.18（20261201）。两架构固定上游构件和 SHA，Intel 本机已实测。剩余范围是 Apple Silicon 实机、默认 Gatekeeper、公开 UPM 包首装到 Manager Ready 和可承诺的最低 macOS 版本；受管控设备的外部安装入口仍待产品决定。见 [Python 环境契约](.agents/skills/upilot-runtime-development/references/python-environment.md)。
+- [ ] **MAC-PY-02 · 正式包的依赖锁和环境切换。** 已生成并验证随 UPM 提供的运行依赖锁；新建环境执行哈希约束的二进制安装、pip check 与实际导入。已有/手动解释器保持版本与导入验证。实测空缓存 pip 安装耗时 9 分 22 秒，已按用户决定将首次显式配置限为可取消的 30 分钟。中断后重新开始，使用新的独占目录并在完整验证后发布稳定入口；不保存或恢复安装进度。配置保存核验原包、项目运行配置与向导选择。新版本间的 Mac 安装互斥使用 flock；旧版本的 FileShare.None 不参与该协议。按统一 Python 契约补验升级时的新环境准备及正式渠道升级。CPython 3.15 在当前锁中缺少匹配的 macOS wheel，自动新建时选择受支持的基础解释器。开发版与正式版项目版本不参与运行依赖锁的导出。
+- [ ] **MAC-PY-03 · 确认公开 UPM 安装入口。** 已确认：当时 `origin` 的 GitHub API 可见性为 private，接续前须重新核实，`package.json` 也指向该仓库。影响：匿名用户从此地址安装或更新 UPM 包仍缺公开来源，与 Python 自动安装是否成功无关。待确认实际公开分发仓库或 Registry、稳定版本及是否纳入自动更新；验收用无仓库凭据的用户安装同一份 UPM 包并校验其中的 Server 入口和依赖清单。
+
+### 接续开发起点
+
+接续前核对当前分支、已有 Darwin 实现和各项实机证据。区分历史 ZIP 候选验证与当前 Python 源码发布。
+
+
+## 统一 Python 环境与发布验收
+
+依据 [Python 环境契约](.agents/skills/upilot-runtime-development/references/python-environment.md)。Windows Demo1 关联编译、Windows 固定工具下载和已有解释器下锁定 venv 的准备与复用已验证。实际交付仍需以下独立证据。
+
+- [ ] 在 macOS Intel 和 Apple Silicon 的真实 Unity Editor 验证固定工具下载、环境准备、断网启动及握手。发布的 Python matrix 覆盖依赖 wheel 和实际入口。
+- [ ] 在稳定版安装的隔离项目验证历史 Windows EXE 经 UPM 一次迁移，以及两个 v2 发布之间的协同升级、失败后的恢复和多工程隔离。Demo1 使用本地源码包。
+
+### 已解决 · 版本提交是否包含 uv.lock
+
+已确认发布准备提交 `package.json`、`upilotserver~/pyproject.toml` 和 `upilotserver~/uv.lock`。锁中只同步 `upilot-mcp` 根项目版本，保留已有依赖解析。[发布规则](AGENTS.md#release-workflow)和[发布手册](.agents/skills/upilot-development/references/release-workflow.md)已与 `prepare-release.yml` 的提交范围及下游 `uv lock --check` 对齐。
+
+## 2026-12-17 · Flow GameView 游戏级快捷键接收器
+
+- 状态／优先级：待人工核查，P1。
+- 触发场景：在外部项目的完整战场 Flow 测试中，GameView 前台与视图焦点已验证，真实 F6 步骤 `upilot.editor_keypress` 仍在事件派发前以 `STEP_EDITOR_EXPLICIT_KEYBOARD_RECEIVER_REQUIRED` 失败。Run `71483762f9584990840e7f2b6d6e6d75`，Operation `op-ea3da2fa-e9de-48f6-bacf-3f30bf996f88`；Unity 2022.3.62f3c1。原项目报告记录位于仓库外，已移除引用。
+- 观察到的问题：通用 Editor 键盘 Step 对所有按键要求 OS 前台、Unity 视图和具名控件接收器。GameView 是游戏级快捷键的精确目标，但窗口列表没有具名接收器；当前原生 GameView 目标因 `WINDOW_TYPE_NOT_SAFE` 被精确聚焦工具拒绝。将 `elementName` 猜成某个控件或改用原始键盘工具会绕过现有接收器准入，不能作为 Flow 修复。
+- 建议：给 Flow 增加显式的 GameView／游戏快捷键接收器模式或等价语义 Step。它应固定唯一 GameView 窗口身份，验证 OS 与 Unity 视图焦点，以单次、不可重放的事件送达游戏输入；现有文本和控件接收器仍保持三层焦点准入。缺失接收器应在完整业务计划启动前可诊断，事件未派发时报告明确的 `dispatchCount=0`。
+- 预期收益：避免每次战斗运行到结算后才发现 F6 不可自动化；缩短 GameView 快捷键用例编写、失败诊断和复跑时间，同时保留输入安全边界。
+- 验收标准：在 `Tests~/UPilotTest` 定向验证接收器解析、精确窗口唯一性、前台／视图焦点丢失、单次派发及失败零派发；在 Unity 2022.3 的受控 GameView 场景确认 F6 只触发一次目标游戏动作。原项目侧记录位于仓库外，已移除引用。
+- 后续项目证据（2026-12-17）：同一测试项按用户选择改用“F6 GM”UGUI 按钮完成双局，Operation `op-5b4fd03c-8c84-4875-af72-4214e497a421`，Case 报告 SHA-256 `088865d508e791fa7f847fcd6223c4e7ba4704e6e84efaf1103c421120c03ec3`。替代入口可完成业务验收，但不验证 F6 游戏级按键投递；键盘接收器问题仍待通用包侧实现与 Unity 2022.3 验收，原项目侧记录位于仓库外，已移除引用。
+
+
+## 2026-12-18 · 反射调用字符串数组的绑定预览
+
+- [ ] 待人工核查，P2。外部项目资源迁移中，`reflection-op-f28da361-3adc-4739-8f40-88616917a43d` 调用 `AssetDatabase.ExportPackage` 返回找不到资产，两个 Prefab 经 AssetDatabase 查询存在；显式 JSON 编码的字符串通过 `AssetPathToGUID` 得到空结果，普通字符串得到有效 GUID。实际数组元素编码边界尚未确认。建议提供无副作用的重载和参数值预览，以及字符串数组的端到端示例，验证正常和非法路径且不重复派发目标。预期减少参数错误导致的迁移中断。原项目侧证据位于仓库外，已移除引用。

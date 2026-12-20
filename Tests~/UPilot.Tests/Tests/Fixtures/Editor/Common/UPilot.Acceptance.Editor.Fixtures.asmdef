@@ -1,0 +1,23 @@
+{
+  "name": "UPilot.Acceptance.Editor.Fixtures",
+  "references": [
+    "UPilot.UI.Acceptance.Editor.Fixtures",
+    "UPilot.Editor",
+    "UPilot.TestFixtures"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UPILOT",
+    "UPILOT_TESTS_NEWTONSOFT"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.nuget.newtonsoft-json",
+      "expression": "3.0.0",
+      "define": "UPILOT_TESTS_NEWTONSOFT"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+﻿{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "FastCapture core contracts",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "color-region",
+      "normal": {
+        "kind": "Action",
+        "nodeId": "color-region/normal",
+        "stepId": "acceptance.fast_capture_contract",
+        "arguments": {
+          "scenario": "color-region"
+        },
+        "timeoutMs": 30000,
+        "cleanupTimeoutMs": 10000
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "color-region/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "cameras-default",
+      "normal": {
+        "kind": "Action",
+        "nodeId": "cameras-default/normal",
+        "stepId": "acceptance.fast_capture_contract",
+        "arguments": {
+          "scenario": "cameras-default"
+        },
+        "timeoutMs": 30000,
+        "cleanupTimeoutMs": 10000
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cameras-default/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "cameras-depth",
+      "normal": {
+        "kind": "Action",
+        "nodeId": "cameras-depth/normal",
+        "stepId": "acceptance.fast_capture_contract",
+        "arguments": {
+          "scenario": "cameras-depth"
+        },
+        "timeoutMs": 30000,
+        "cleanupTimeoutMs": 10000
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "cameras-depth/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "busy-cancel",
+      "normal": {
+        "kind": "Action",
+        "nodeId": "busy-cancel/normal",
+        "stepId": "acceptance.fast_capture_contract",
+        "arguments": {
+          "scenario": "busy-cancel"
+        },
+        "timeoutMs": 30000,
+        "cleanupTimeoutMs": 10000
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "busy-cancel/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "occupied",
+      "normal": {
+        "kind": "Action",
+        "nodeId": "occupied/normal",
+        "stepId": "acceptance.fast_capture_contract",
+        "arguments": {
+          "scenario": "occupied"
+        },
+        "timeoutMs": 30000,
+        "cleanupTimeoutMs": 10000
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "occupied/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "invalid",
+      "normal": {
+        "kind": "Action",
+        "nodeId": "invalid/normal",
+        "stepId": "acceptance.fast_capture_contract",
+        "arguments": {
+          "scenario": "invalid"
+        },
+        "timeoutMs": 30000,
+        "cleanupTimeoutMs": 10000
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "invalid/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "items": [
+      {
+        "selectionId": "color-region",
+        "caseId": "color-region",
+        "inputs": {}
+      },
+      {
+        "selectionId": "cameras-default",
+        "caseId": "cameras-default",
+        "inputs": {}
+      },
+      {
+        "selectionId": "cameras-depth",
+        "caseId": "cameras-depth",
+        "inputs": {}
+      },
+      {
+        "selectionId": "busy-cancel",
+        "caseId": "busy-cancel",
+        "inputs": {}
+      },
+      {
+        "selectionId": "occupied",
+        "caseId": "occupied",
+        "inputs": {}
+      },
+      {
+        "selectionId": "invalid",
+        "caseId": "invalid",
+        "inputs": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Scoped observations",
+  "budget": {
+    "totalMs": 600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "existing",
+      "finallyTimeoutMs": 10000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "existing/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "existing/status",
+            "stepId": "upilot.tracer_status",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "existing/events",
+            "stepId": "upilot.tracer_events",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "existing/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "zero",
+      "finallyTimeoutMs": 10000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "zero/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "zero/count",
+            "stepId": "upilot.tracer_install",
+            "arguments": {
+              "target": "assetImport.saveAndReimport"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "zero/release",
+            "stepId": "upilot.tracer_uninstall",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "sessionId": {
+                "output": {
+                  "nodeId": "zero/count",
+                  "scope": "currentCase",
+                  "path": "/sessionId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "zero/assert-released",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "zero/release",
+                  "scope": "currentCase",
+                  "path": "/released"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "zero/assert-coverage",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "zero/release",
+                  "scope": "currentCase",
+                  "path": "/coverage"
+                }
+              },
+              "expected": {
+                "literal": "Complete"
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "zero/assert-hitCount",
+            "stepId": "upilot.assert_output.integer",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "zero/release",
+                  "scope": "currentCase",
+                  "path": "/hitCount"
+                }
+              },
+              "expected": {
+                "literal": 0
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "zero/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "timing",
+      "finallyTimeoutMs": 10000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "timing/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "timing/profile",
+            "stepId": "upilot.method_profiler_install",
+            "arguments": {
+              "methods": [
+                {
+                  "id": "draw",
+                  "typeName": "Example.ListWindow, Assembly-CSharp-Editor",
+                  "methodName": "DrawList",
+                  "parameterTypeNames": []
+                }
+              ],
+              "maxSamples": 128
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timing/observation-window",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.1
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timing/collect",
+            "stepId": "upilot.method_profiler_uninstall",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "sessionId": {
+                "output": {
+                  "nodeId": "timing/profile",
+                  "scope": "currentCase",
+                  "path": "/sessionId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "timing/assert-released",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 5000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "timing/collect",
+                  "scope": "currentCase",
+                  "path": "/released"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "timing/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": [
+    {
+      "selectionId": "existing",
+      "caseId": "existing",
+      "inputs": {}
+    },
+    {
+      "selectionId": "zero",
+      "caseId": "zero",
+      "inputs": {}
+    },
+    {
+      "selectionId": "timing",
+      "caseId": "timing",
+      "inputs": {}
+    }
+  ]
+}

@@ -1,0 +1,550 @@
+{
+  "displayName": "thin-editor-steps-final",
+  "consoleCapture": {
+    "enabled": false
+  },
+  "flowPlan": {
+    "format": "upilot.flow",
+    "schemaVersion": 2,
+    "name": "Imported FlowCase",
+    "budget": {
+      "totalMs": 1470000
+    },
+    "continueOnCaseFailure": true,
+    "caseDefinitions": [
+      {
+        "caseId": "case0",
+        "normal": {
+          "kind": "Sequence",
+          "nodeId": "case0-normal",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "prepare",
+              "stepId": "acceptance.thin_prepare",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "ready",
+              "stepId": "upilot.editor_wait",
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "windowTitle": "UPilot Thin Steps",
+                "elementName": "receiver",
+                "condition": "interactable"
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "focus",
+              "stepId": "upilot.ensure_focus",
+              "arguments": {
+                "target": {
+                  "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                  "windowTitle": "UPilot Thin Steps",
+                  "elementName": "receiver"
+                },
+                "requireOsForeground": true,
+                "requireUnityViewFocus": true,
+                "requireControlFocus": true
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "key",
+              "stepId": "upilot.editor_keypress",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "windowTitle": "UPilot Thin Steps",
+                "elementName": "receiver",
+                "keyCode": "F8"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "scroll",
+              "stepId": "upilot.editor_scroll",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "windowType": "CodingRiver.UPilot.Acceptance.UPilotEditorAutomationToolkitWindow",
+                "windowTitle": "UPilot Thin Steps",
+                "elementName": "receiver",
+                "scrollDeltaX": 1,
+                "scrollDeltaY": 2
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "input-observed",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|input",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "settle",
+              "stepId": "upilot.wait_seconds",
+              "arguments": {
+                "seconds": 0.25
+              },
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "still-single",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|input",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "select",
+              "stepId": "upilot.selection_set",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "assetPaths": [
+                  "Packages/io.github.codingriver.upilot.tests/Tests/Flow/Steps/Editor/Common/UPilotThinStepAcceptance.cs"
+                ]
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "selected",
+              "stepId": "upilot.selection_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "selectionCount": 1,
+                "assetPaths": [
+                  "Packages/io.github.codingriver.upilot.tests/Tests/Flow/Steps/Editor/Common/UPilotThinStepAcceptance.cs"
+                ],
+                "gameObjectIds": []
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "clear",
+              "stepId": "upilot.selection_clear",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {}
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleared",
+              "stepId": "upilot.selection_assert",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "selectionCount": 0,
+                "assetPaths": [],
+                "gameObjectIds": []
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "active",
+              "stepId": "upilot.scene_set_active",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {
+                "scenePath": "Assets/UPilotTestWorkspace/thin-b384c896b35d47be97c40d1e5f85ba1a.unity"
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "active-observed",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|scene",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "restore-active",
+              "stepId": "acceptance.thin_restore_active",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "enter",
+              "stepId": "upilot.enter_play_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "pause",
+              "stepId": "upilot.pause_play_mode",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {}
+            },
+            {
+              "kind": "Action",
+              "nodeId": "pause-observed",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|pause",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "pause-again",
+              "stepId": "upilot.pause_play_mode",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {}
+            },
+            {
+              "kind": "Action",
+              "nodeId": "pause-again-observed",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|pause",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "resume",
+              "stepId": "upilot.resume_play_mode",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {}
+            },
+            {
+              "kind": "Action",
+              "nodeId": "resume-observed",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|play",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "resume-again",
+              "stepId": "upilot.resume_play_mode",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              },
+              "arguments": {}
+            },
+            {
+              "kind": "Action",
+              "nodeId": "resume-again-observed",
+              "stepId": "acceptance.thin_observe",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a|play",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "exit",
+              "stepId": "upilot.enter_edit_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        },
+        "finally": {
+          "kind": "Sequence",
+          "nodeId": "case0-finally",
+          "children": [
+            {
+              "kind": "Action",
+              "nodeId": "finally-edit",
+              "stepId": "upilot.enter_edit_mode",
+              "arguments": {},
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 180000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            },
+            {
+              "kind": "Action",
+              "nodeId": "cleanup",
+              "stepId": "acceptance.thin_cleanup",
+              "arguments": "b384c896b35d47be97c40d1e5f85ba1a",
+              "cleanupTimeoutMs": 10000,
+              "allowSkipped": false,
+              "timeoutMs": 20000,
+              "pollIntervalMs": 100,
+              "gizmos": {
+                "scene": false,
+                "game": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "selection": [
+      {
+        "selectionId": "case/row",
+        "caseId": "case0",
+        "inputs": {}
+      }
+    ],
+    "source": {
+      "format": "upilot.flow.explicit-legacy-import",
+      "schemaVersion": "1"
+    },
+    "sourceMap": {
+      "case0": {
+        "sourcePath": "case[case]/row[row]"
+      },
+      "case0/prepare": {
+        "sourcePath": "case[case]/row[row]/steps[prepare]"
+      },
+      "case0/ready": {
+        "sourcePath": "case[case]/row[row]/steps[ready]"
+      },
+      "case0/focus": {
+        "sourcePath": "case[case]/row[row]/steps[focus]"
+      },
+      "case0/key": {
+        "sourcePath": "case[case]/row[row]/steps[key]"
+      },
+      "case0/scroll": {
+        "sourcePath": "case[case]/row[row]/steps[scroll]"
+      },
+      "case0/input-observed": {
+        "sourcePath": "case[case]/row[row]/steps[input-observed]"
+      },
+      "case0/settle": {
+        "sourcePath": "case[case]/row[row]/steps[settle]"
+      },
+      "case0/still-single": {
+        "sourcePath": "case[case]/row[row]/steps[still-single]"
+      },
+      "case0/select": {
+        "sourcePath": "case[case]/row[row]/steps[select]"
+      },
+      "case0/selected": {
+        "sourcePath": "case[case]/row[row]/steps[selected]"
+      },
+      "case0/clear": {
+        "sourcePath": "case[case]/row[row]/steps[clear]"
+      },
+      "case0/cleared": {
+        "sourcePath": "case[case]/row[row]/steps[cleared]"
+      },
+      "case0/active": {
+        "sourcePath": "case[case]/row[row]/steps[active]"
+      },
+      "case0/active-observed": {
+        "sourcePath": "case[case]/row[row]/steps[active-observed]"
+      },
+      "case0/restore-active": {
+        "sourcePath": "case[case]/row[row]/steps[restore-active]"
+      },
+      "case0/enter": {
+        "sourcePath": "case[case]/row[row]/steps[enter]"
+      },
+      "case0/pause": {
+        "sourcePath": "case[case]/row[row]/steps[pause]"
+      },
+      "case0/pause-observed": {
+        "sourcePath": "case[case]/row[row]/steps[pause-observed]"
+      },
+      "case0/pause-again": {
+        "sourcePath": "case[case]/row[row]/steps[pause-again]"
+      },
+      "case0/pause-again-observed": {
+        "sourcePath": "case[case]/row[row]/steps[pause-again-observed]"
+      },
+      "case0/resume": {
+        "sourcePath": "case[case]/row[row]/steps[resume]"
+      },
+      "case0/resume-observed": {
+        "sourcePath": "case[case]/row[row]/steps[resume-observed]"
+      },
+      "case0/resume-again": {
+        "sourcePath": "case[case]/row[row]/steps[resume-again]"
+      },
+      "case0/resume-again-observed": {
+        "sourcePath": "case[case]/row[row]/steps[resume-again-observed]"
+      },
+      "case0/exit": {
+        "sourcePath": "case[case]/row[row]/steps[exit]"
+      },
+      "case0/finally-edit": {
+        "sourcePath": "case[case]/row[row]/steps[finally-edit]"
+      },
+      "case0/cleanup": {
+        "sourcePath": "case[case]/row[row]/steps[cleanup]"
+      }
+    }
+  }
+}

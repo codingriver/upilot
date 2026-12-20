@@ -1,0 +1,16 @@
+# Generated from agents/openai.yaml.template. Do not edit agents/openai.yaml directly.
+interface:
+  display_name: "UPilot AssetProbe"
+  short_description: "Analyze, edit and execute resource operations"
+  default_prompt: "Use $upilot-assetprobe to discover supported resource operations, freeze the explicit scope in one preview, execute once, and report verified results and partial effects. Stop and log failures without retry or recovery; use Flow for recipes."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "upilot"
+      description: "Local UPilot MCP server connected to a Unity Editor bridge"
+      transport: "streamable_http"
+      url: "http://127.0.0.1:8011/mcp"
+
+policy:
+  allow_implicit_invocation: true

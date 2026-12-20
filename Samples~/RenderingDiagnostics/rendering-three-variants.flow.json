@@ -1,0 +1,113 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Rendering Diagnostics three variants",
+  "subtitle": "Rendering baseline/static/instancing original-profiler acceptance",
+  "budget": {
+    "totalMs": 720000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "rendering-three-variants",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "enter",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "baseline",
+            "stepId": "upilot.rendering.sample",
+            "arguments": {
+              "mode": "baseline",
+              "geometry": "triangle",
+              "instanceCount": 100,
+              "warmupFrames": 60,
+              "sampleFrames": 300,
+              "rounds": 3,
+              "timeoutSeconds": 120,
+              "markerNames": [
+                "Draw Calls Count",
+                "Batches Count"
+              ]
+            },
+            "timeoutMs": 125000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "static",
+            "stepId": "upilot.rendering.sample",
+            "arguments": {
+              "mode": "static",
+              "geometry": "triangle",
+              "instanceCount": 100,
+              "warmupFrames": 60,
+              "sampleFrames": 300,
+              "rounds": 3,
+              "timeoutSeconds": 120,
+              "markerNames": [
+                "Draw Calls Count",
+                "Batches Count"
+              ]
+            },
+            "timeoutMs": 125000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "instancing",
+            "stepId": "upilot.rendering.sample",
+            "arguments": {
+              "mode": "instancing",
+              "geometry": "triangle",
+              "instanceCount": 100,
+              "warmupFrames": 60,
+              "sampleFrames": 300,
+              "rounds": 3,
+              "timeoutSeconds": 120,
+              "markerNames": [
+                "Draw Calls Count",
+                "Batches Count"
+              ]
+            },
+            "timeoutMs": 125000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "exit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "Rendering Diagnostics",
+    "items": [
+      {
+        "selectionId": "rendering-three-variants",
+        "caseId": "rendering-three-variants",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

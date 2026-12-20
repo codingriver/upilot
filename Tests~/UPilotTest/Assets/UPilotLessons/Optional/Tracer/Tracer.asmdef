@@ -1,0 +1,1 @@
+{"name": "UPilotLessons.Tracer", "includePlatforms": ["Editor"], "references": ["UPilotLessons.Shop", "UPilot.MonoHook.Tracing.Contracts.Editor"], "defineConstraints": ["!UPILOT_DISABLE_MONOHOOK_TRACING"]}

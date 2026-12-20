@@ -1,0 +1,105 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "parametersSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "match": {
+        "type": "boolean"
+      },
+      "faultLow": {
+        "type": "boolean"
+      }
+    }
+  },
+  "parameterDefaults": {
+    "match": false,
+    "faultLow": false
+  },
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "P1",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "P1"
+      },
+      "cleanupTimeoutMs": 1000,
+      "prepare": true,
+      "onMatchStartAt": "P2",
+      "bindings": {
+        "matchThrows": {
+          "input": {
+            "name": "faultLow"
+          }
+        }
+      }
+    },
+    {
+      "kind": "Action",
+      "nodeId": "monitor",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "monitor"
+      },
+      "cleanupTimeoutMs": 1000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "P2",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "P2"
+      },
+      "cleanupTimeoutMs": 1000,
+      "prepare": true,
+      "onMatchStartAt": "P3"
+    },
+    {
+      "kind": "Action",
+      "nodeId": "data",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "data"
+      },
+      "cleanupTimeoutMs": 1000
+    },
+    {
+      "kind": "Action",
+      "nodeId": "P3",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "P3"
+      },
+      "cleanupTimeoutMs": 1000,
+      "prepare": true,
+      "onMatchStartAt": "$end"
+    },
+    {
+      "kind": "Action",
+      "nodeId": "P7",
+      "stepId": "acceptance.prepare.record",
+      "arguments": {
+        "label": "CHECK"
+      },
+      "cleanupTimeoutMs": 1000,
+      "prepare": "check",
+      "onMatchStartAt": "$end",
+      "bindings": {
+        "matches": {
+          "input": {
+            "name": "match"
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "bad": {
+      "nodeId": "P1",
+      "scope": "currentCase",
+      "path": "/value"
+    }
+  }
+}

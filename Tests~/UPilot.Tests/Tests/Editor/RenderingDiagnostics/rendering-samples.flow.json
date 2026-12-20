@@ -1,0 +1,251 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "rendering-isolated-samples",
+  "subtitle": "Rendering baseline/static/instancing original-profiler acceptance",
+  "budget": {
+    "totalMs": 660000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "rendering-three-variants",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "enter",
+            "stepId": "upilot.enter_play_mode",
+            "arguments": {},
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "enable",
+            "stepId": "test.rendering.fixture",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "diagnostic-scan",
+            "stepId": "upilot.rendering.scan",
+            "arguments": {
+              "scope": "CurrentScene",
+              "timeoutSeconds": 30,
+              "requireComplete": true
+            },
+            "timeoutMs": 35000,
+            "cleanupTimeoutMs": 5000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "baseline",
+            "stepId": "upilot.rendering.sample",
+            "arguments": {
+              "mode": "baseline",
+              "geometry": "triangle",
+              "instanceCount": 10,
+              "warmupFrames": 2,
+              "sampleFrames": 8,
+              "rounds": 1,
+              "timeoutSeconds": 60,
+              "markerNames": [
+                "Camera.Render"
+              ]
+            },
+            "timeoutMs": 65000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "baseline-receipt",
+            "stepId": "test.rendering.sample_receipt",
+            "arguments": {
+              "requestId": "00000000-0000-0000-0000-000000000000"
+            },
+            "bindings": {
+              "requestId": {
+                "output": {
+                  "nodeId": "baseline",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "static",
+            "stepId": "upilot.rendering.sample",
+            "arguments": {
+              "mode": "static",
+              "geometry": "quad",
+              "instanceCount": 10,
+              "warmupFrames": 2,
+              "sampleFrames": 8,
+              "rounds": 1,
+              "timeoutSeconds": 60,
+              "markerNames": [
+                "Camera.Render"
+              ]
+            },
+            "timeoutMs": 65000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "static-receipt",
+            "stepId": "test.rendering.sample_receipt",
+            "arguments": {
+              "requestId": "00000000-0000-0000-0000-000000000000"
+            },
+            "bindings": {
+              "requestId": {
+                "output": {
+                  "nodeId": "static",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "instancing",
+            "stepId": "upilot.rendering.sample",
+            "arguments": {
+              "mode": "instancing",
+              "geometry": "triangle",
+              "instanceCount": 10,
+              "warmupFrames": 2,
+              "sampleFrames": 8,
+              "rounds": 1,
+              "timeoutSeconds": 60,
+              "markerNames": [
+                "Camera.Render"
+              ]
+            },
+            "timeoutMs": 65000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "instancing-receipt",
+            "stepId": "test.rendering.sample_receipt",
+            "arguments": {
+              "requestId": "00000000-0000-0000-0000-000000000000"
+            },
+            "bindings": {
+              "requestId": {
+                "output": {
+                  "nodeId": "instancing",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "compare-original",
+            "stepId": "upilot.rendering.compare",
+            "arguments": {
+              "firstRequestId": "00000000-0000-0000-0000-000000000000",
+              "secondRequestId": "00000000-0000-0000-0000-000000000000"
+            },
+            "bindings": {
+              "firstRequestId": {
+                "output": {
+                  "nodeId": "baseline",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              },
+              "secondRequestId": {
+                "output": {
+                  "nodeId": "instancing",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "associate-original",
+            "stepId": "upilot.rendering.associate",
+            "arguments": {
+              "scanId": "00000000-0000-0000-0000-000000000000",
+              "sampleId": "00000000-0000-0000-0000-000000000000"
+            },
+            "bindings": {
+              "scanId": {
+                "output": {
+                  "nodeId": "diagnostic-scan",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              },
+              "sampleId": {
+                "output": {
+                  "nodeId": "instancing",
+                  "scope": "currentCase",
+                  "path": "/requestId"
+                }
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "restore-plugin",
+            "stepId": "test.rendering.fixture",
+            "arguments": {
+              "restore": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "exit",
+            "stepId": "upilot.enter_edit_mode",
+            "arguments": {},
+            "timeoutMs": 120000,
+            "cleanupTimeoutMs": 5000
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "Rendering Diagnostics",
+    "items": [
+      {
+        "selectionId": "rendering-three-variants",
+        "caseId": "rendering-three-variants",
+        "tier": 1000,
+        "inputs": {}
+      }
+    ]
+  }
+}

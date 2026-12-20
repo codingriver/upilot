@@ -1,0 +1,17 @@
+{
+  "name": "UPilot.UI.Acceptance.Editor.Fixtures",
+  "references": [
+    "UPilot.Editor",
+    "UPilot.Flow.Contracts",
+    "UPilot.Flow.Editor",
+    "UPilot.Flow.UPilotIntegration.Editor",
+    "UPilot.RuntimeUI.Acceptance.Fixtures"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UPILOT"
+  ]
+}

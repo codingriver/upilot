@@ -1,0 +1,63 @@
+﻿{
+  "subtitle": "软取消后的 Finally 清理",
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "soft-cancel",
+  "budget": {
+    "totalMs": 1500000
+  },
+  "caseDefinitions": [
+    {
+      "subtitle": "软取消后的 Finally 清理",
+      "caseId": "total",
+      "caseTimeoutMs": 60000,
+      "finallyTimeoutMs": 4000,
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "total/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "total/normal-step",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 45
+            },
+            "timeoutMs": 55000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "total/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "total/first",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.15
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000,
+            "pollIntervalMs": 20
+          }
+        ]
+      }
+    }
+  ],
+  "suite": {
+    "group": "超时与清理",
+    "items": [
+      {
+        "subtitle": "软取消后的 Finally 清理",
+        "caseId": "total",
+        "selectionId": "total",
+        "tier": 1,
+        "inputs": {}
+      }
+    ]
+  }
+}

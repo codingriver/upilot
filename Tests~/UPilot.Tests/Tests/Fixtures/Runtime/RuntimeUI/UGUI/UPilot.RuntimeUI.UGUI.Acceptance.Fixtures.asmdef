@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.RuntimeUI.UGUI.Acceptance.Fixtures",
+  "rootNamespace": "CodingRiver.UPilot.Acceptance",
+  "references": ["UPilot.RuntimeUI.Acceptance.Fixtures", "Unity.ugui"],
+  "autoReferenced": true,
+  "defineConstraints": ["UPILOT_RUNTIME_UGUI"],
+  "versionDefines": [{"name":"com.unity.ugui","expression":"1.0.0","define":"UPILOT_RUNTIME_UGUI"}]
+}

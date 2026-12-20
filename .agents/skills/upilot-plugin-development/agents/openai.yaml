@@ -1,0 +1,4 @@
+interface:
+  display_name: "UPilot Plugin Development"
+  short_description: "Develop and verify UPilot Editor plugins"
+  default_prompt: "Use $upilot-plugin-development to check plugin ownership, optional dependencies and targeted tests in UPilot."

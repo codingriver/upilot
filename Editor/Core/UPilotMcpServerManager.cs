@@ -1,0 +1,2005 @@
+﻿// -----------------------------------------------------------------------
+// upilot Editor — MCP Server Process Manager
+// Manages the external UPilot MCP server process independently of Unity.
+// SPDX-License-Identifier: MIT
+// -----------------------------------------------------------------------
+
+using System;
+using CodingRiver.UPilot.Lifecycle;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEngine;
+
+namespace CodingRiver.UPilot
+{
+    public enum McpProcessOwnership
+    {
+        Unknown,
+        CurrentUPilot,
+        Foreign,
+    }
+
+    public enum McpStatusFailureKind { None, Transient, Confirmed }
+
+    public struct McpServerStatus
+    {
+        public bool IsRunning;
+        public bool HttpPortListening;
+        public bool WsPortListening;
+        public int? ProcessId;
+        public string ProcessCommandLine;
+        public string ErrorMessage;
+        public McpStatusFailureKind FailureKind;
+        public int WsClientCount;
+        public int HttpClientCount;
+        public string ServerVersion;
+        public string ProtocolVersion;
+        public string BuildCommit;
+        public string BuildChannel;
+        public string RuntimeMode;
+        public bool ToolCountsKnown;
+        public bool DetailedToolCountsKnown;
+        public int RegisteredToolCount;
+        public int AvailableToolCount;
+        public int CallableToolCount;
+        public int ToolRegistryVersion;
+        public string ToolCategorySummary;
+        public McpProcessOwnership ProcessOwnership;
+        public string ProcessOwnershipEvidence;
+        public bool HealthResponded;
+        public bool HealthEndpointResponded;
+        public bool HealthIdentifiesUPilot;
+        public int HealthServerProcessId;
+        public string HealthProjectPath;
+        public bool DiagnosisPending;
+        public int ConsecutiveIdentityMisses;
+        public long IdentityPendingSinceUtcMs;
+        public bool StatusQueryCompleted;
+        public string StatusFailureStage;
+        public int StatusGeneration;
+        public string StatusCancellationReason;
+        public long LastSuccessfulStatusAtUtcMs;
+        public bool EditorObservationAvailable;
+        public string EditorObservationStatus;
+        public string EditorObservationReason;
+        public string EditorObservationLifecyclePhase;
+        public string EditorObservationLifecycleId;
+        public long EditorObservationLifecycleStartedAtUtcMs;
+        public long EditorObservationObservedAtUtcMs;
+        public long EditorObservationWaitingSinceUtcMs;
+        public long EditorObservationWaitingDurationMs;
+        public long EditorObservationPumpAgeMs;
+        public long EditorObservationHeartbeatAgeMs;
+        public int EditorObservationCount;
+        public string EditorObservationSessionId;
+        public string EditorObservationProducerEpoch;
+        public int EditorObservationQueueDepth;
+        public string EditorObservationLastCommandId;
+        internal UPilotEditorStallSummary RecentEditorStall;
+        internal UPilotServerHealth Health;
+        internal UPilotServerIdentity Identity;
+        public bool IdentityAvailable;
+        public bool IdentityIdentifiesUPilot;
+        public int IdentityServerProcessId;
+        public string IdentityProjectPath;
+        public long HealthObservedAtUtcMs;
+        public long HealthElapsedMs;
+        public string HealthError;
+    }
+
+    internal enum UPilotServerStopOrigin
+    {
+        User, PackageRegistration, PackageUpdate, ManagedServerUpdate, UpdateWindow, EditorShutdown
+    }
+
+    public sealed partial class UPilotMcpServerManager
+    {
+        public static UPilotMcpServerManager Instance { get; } = new();
+
+        private static string DefaultPythonEntry => ResolveDefaultPythonEntry();
+        private const string PackageName = "io.github.codingriver.upilot";
+        private static readonly string CurrentProjectRoot = UPilotProjectConfig.ProjectRoot;
+        private static readonly string CurrentProjectLogPath =
+            UPilotOutputPaths.Resolve(UPilotOutputPaths.ServerLog, CurrentProjectRoot);
+        internal static string ServerLogPath => UPilotDailyLogFile.ResolveExisting(CurrentProjectLogPath);
+        private string _pythonEntryPath = DefaultPythonEntry;
+        private bool _autoStart = true;
+        internal const int DefaultHealthCheckIntervalSeconds = 20;
+        private int _healthCheckIntervalSeconds = DefaultHealthCheckIntervalSeconds;
+        private bool _pythonEntryManaged = true;
+        private string EntryManagedKey => UPilotPreferences.McpPythonEntryKey + ".Managed";
+
+        // The operation freezes project configuration before scheduling its transport or process effects.
+        internal ServerStopScope EndpointOverride;
+        public int HttpPort => EndpointOverride?.HttpPort ?? UPilotProjectConfig.Current.mcp.httpPort;
+        public int WsPort => EndpointOverride?.WsPort ?? UPilotProjectConfig.Current.mcp.wsPort;
+        public string PythonEntryPath => _pythonEntryPath;
+
+        public bool IsPythonEntryValid(out string absolutePath)
+        {
+            absolutePath = ToAbsoluteProjectPath(_pythonEntryPath).Replace('\\', '/');
+            return File.Exists(absolutePath);
+        }
+
+        public void ResetPythonEntryPathToDefaultAbsolute()
+        {
+            string defaultPath = ResolveDefaultPythonEntry();
+            _pythonEntryPath = ToAbsoluteProjectPath(defaultPath).Replace('\\', '/');
+            _pythonEntryManaged = true;
+            SavePrefs();
+        }
+
+        public void SetPythonEntryPath(string path)
+        {
+            _pythonEntryPath = path;
+            _pythonEntryManaged = LifecycleIdentity.SamePath(ToAbsoluteProjectPath(path), DefaultPythonEntry);
+            SavePrefs();
+        }
+
+        /// <summary>
+        /// Validates the current persisted path on window open.
+        /// If the path is invalid, attempts auto-discovery.
+        /// Only updates when auto-discovery succeeds; leaves user-defined paths untouched on failure.
+        /// </summary>
+        public void ValidateAndAutoFixPath()
+        {
+            if (_pythonEntryManaged)
+                ResetPythonEntryPathToDefaultAbsolute();
+            // Custom entries, including missing ones, require an explicit user edit.
+        }
+
+        internal void PreparePythonEntryForRepair()
+        {
+            ValidateAndAutoFixPath();
+            if (!IsPythonEntryValid(out var actual))
+                throw new FileNotFoundException("配套 Server 入口不存在：" + actual);
+            if (!LifecycleIdentity.SamePath(actual, UPilotPackageIdentity.PythonEntry))
+                throw new InvalidOperationException("自定义 Server 入口与当前包不一致，请在高级设置明确修改或重置入口。\n" +
+                    "配置入口：" + actual + "\n当前包入口：" + UPilotPackageIdentity.PythonEntry);
+        }
+        public string LogLevel
+        {
+            get => UPilotProjectConfig.ProjectLogLevel.ToUpperInvariant();
+            set
+            {
+                var level = UPilotOutputsConfig.RequireLogLevel(value);
+                if (level == UPilotProjectConfig.ProjectLogLevel) return;
+                var config = UPilotProjectConfig.Current;
+                config.outputs.logLevel = level;
+                UPilotProjectConfig.Save(config);
+            }
+        }
+        public bool AutoStartEnabled { get => _autoStart; set { if (_autoStart != value) { _autoStart = value; SavePrefs(); } } }
+
+        /// <summary>服务就绪后的周期健康检查间隔，使用跨项目用户偏好。</summary>
+        public int HealthCheckIntervalSeconds
+        {
+            get => _healthCheckIntervalSeconds;
+            set => UPilotTimingSettings.HealthCheckIntervalSeconds = value;
+        }
+
+        private void ApplySharedTimingPreferenceChange(string name)
+        {
+            if (name.Length != 0 && name != nameof(UPilotTimingSettings.HealthCheckIntervalSeconds)) return;
+            var interval = UPilotUserPreferences.Current.HealthCheckIntervalSeconds;
+            lock (_statusLock)
+            {
+                if (_healthCheckIntervalSeconds == interval) return;
+                _healthCheckIntervalSeconds = interval;
+                UpdateEditorHealthObservationScheduleLocked(_cachedStatus,
+                    _lastRefreshMs > 0 ? _lastRefreshMs : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            }
+            SignalPeriodicHealthObservation();
+        }
+
+        internal int HealthCheckIntervalMs => HealthCheckIntervalSeconds * 1000;
+        internal bool HasVerifiedAttachment => _machine?.IsReady == true;
+        internal ServerAttachmentFailure AttachmentFailure =>
+            _machine?.Snapshot().State == CodingRiver.UPilot.Lifecycle.LifecycleState.Faulted && CurrentServiceOperation != null
+                ? new ServerAttachmentFailure(_launchState, _startAttemptGeneration, CurrentServiceOperation.id,
+                    CurrentServiceOperation.status == "timed_out" ? (Exception)new TimeoutException(CurrentServiceOperation.error)
+                    : new InvalidOperationException(CurrentServiceOperation.error)) : null;
+        internal bool PeriodicHealthChecksAllowed => _machine?.IsReady == true;
+
+        internal void ResetPreferencesToDefaultsInMemory()
+        {
+            _pythonEntryPath = DefaultPythonEntry;
+            _pythonEntryManaged = true;
+            _autoStart = true;
+            lock (_statusLock)
+            {
+                _healthCheckIntervalSeconds = UPilotUserPreferences.Current.HealthCheckIntervalSeconds;
+                UpdateEditorHealthObservationScheduleLocked(_cachedStatus,
+                    _lastRefreshMs > 0 ? _lastRefreshMs : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            }
+            SignalPeriodicHealthObservation();
+        }
+
+        // ── Cached status (background refresh) ────────────────────────────────
+
+        private const int IdentityGraceMs = 8000;
+        private const int IdentityFailureThreshold = 3;
+        private readonly object _statusLock = new();
+        private McpServerStatus _cachedStatus;
+        private Task<McpServerStatus> _statusRefreshTask;
+        private StatusRefreshRequest _activeStatusRefresh;
+
+        // Cancellation provenance belongs to the work, not to the latest cache invalidation.
+        internal sealed class StatusRefreshRequest : IDisposable
+        {
+            private readonly object _gate = new();
+            private readonly CancellationTokenSource _cancellation = new();
+            private string _reason = "";
+            private bool _disposed;
+            internal readonly int Generation;
+            internal readonly CancellationToken Token;
+            internal string Reason { get { lock (_gate) return _reason; } }
+
+            internal StatusRefreshRequest(int generation)
+            {
+                Generation = generation;
+                Token = _cancellation.Token;
+            }
+
+            internal void Cancel(string reason)
+            {
+                lock (_gate)
+                {
+                    if (_disposed || _reason.Length > 0 || string.IsNullOrEmpty(reason)) return;
+                    _reason = reason; // First cause wins, including timeout before a later stop.
+                    _cancellation.Cancel();
+                }
+            }
+
+            public void Dispose()
+            {
+                lock (_gate)
+                {
+                    if (_disposed) return;
+                    _disposed = true;
+                    _cancellation.Dispose();
+                }
+            }
+        }
+        private int _statusGeneration;
+        private int _consecutiveIdentityMisses;
+        private long _identityPendingSinceMs;
+        private long _lastRefreshMs;
+        private bool _restartPending => CurrentServiceOperation?.Active == true && CurrentServiceOperation.kind == "restart";
+        private bool _startInProgress => CurrentServiceOperation?.Active == true;
+        private int _startAttemptGeneration => (int)(_machine?.Snapshot().Generation ?? 0);
+        private int? _trackedProcessId;
+        private Process _trackedProcess;
+        private long _trackedProcessCreatedAtTicks;
+        private List<ServerStopTarget> _stoppingTargets = new();
+        private List<ServerStopTarget> StoppingTargets => _stoppingTargets ??= new List<ServerStopTarget>();
+        private long _restartGeneration => _machine?.Snapshot().Generation ?? 0;
+        internal bool IsServiceTransitionActive => CurrentServiceOperation?.Active == true;
+        private string _activeStatusRefreshStage = "port_probe";
+        private bool _editorHealthObservationEnabled;
+        private Task _editorHealthObservationTask;
+        private CancellationTokenSource _editorHealthObservationCancellation;
+        private Task _editorHealthObservationLoopTask;
+        private CancellationTokenSource _editorHealthObservationLoopCancellation;
+        private long _nextEditorHealthObservationAtUtcMs;
+        private SemaphoreSlim _editorHealthObservationSignal;
+        private bool _periodicHealthNeedsVerification;
+
+        private static readonly System.Net.Http.HttpClient _httpClient = CreateLoopbackStatusClient();
+
+        private static System.Net.Http.HttpClient CreateLoopbackStatusClient()
+        {
+            return new System.Net.Http.HttpClient(CreateLoopbackStatusHandler())
+            {
+                Timeout = TimeSpan.FromSeconds(2)
+            };
+        }
+
+        internal static System.Net.Http.HttpClientHandler CreateLoopbackStatusHandler()
+        {
+            return new System.Net.Http.HttpClientHandler { UseProxy = false };
+        }
+
+        internal static System.Net.Http.HttpRequestMessage CreateLoopbackStatusRequest(string url)
+        {
+            var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, url);
+            request.Headers.ConnectionClose = true;
+            return request;
+        }
+
+        private readonly struct McpProcessProbe
+        {
+            public McpProcessProbe(
+                McpProcessOwnership ownership,
+                int? processId,
+                string commandLine,
+                string evidence,
+                bool ownsBothPorts = false)
+            {
+                OwnsBothPorts = ownsBothPorts;
+                Ownership = ownership;
+                ProcessId = processId;
+                CommandLine = commandLine;
+                Evidence = evidence;
+            }
+
+            public bool OwnsBothPorts { get; }
+            public McpProcessOwnership Ownership { get; }
+            public int? ProcessId { get; }
+            public string CommandLine { get; }
+            public string Evidence { get; }
+        }
+
+        private static string ResolveDefaultPythonEntry()
+        {
+            try
+            {
+                var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(UPilotBridge).Assembly);
+                if (!string.IsNullOrWhiteSpace(package?.resolvedPath))
+                    return Path.Combine(package.resolvedPath, "upilotserver~", "run_upilot_mcp.py").Replace('\\', '/');
+            }
+            catch (Exception ex)
+            {
+                Logger.ReportFailure("SERVER", "ResolveDefaultPythonEntry exception", ex);
+            }
+            // Missing package identity is not permission to select an arbitrary cached checkout.
+            return Path.Combine(UPilotProjectConfig.ProjectRoot, "Packages", PackageName,
+                "upilotserver~", "run_upilot_mcp.py").Replace('\\', '/');
+        }
+
+        private static bool TryResolveManifestFileDependencyRoot(
+            string dependencyValue,
+            string manifestPath,
+            out string packageRoot,
+            out bool isArchive)
+        {
+            packageRoot = null;
+            isArchive = false;
+
+            if (string.IsNullOrEmpty(dependencyValue) ||
+                !dependencyValue.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            string filePath = dependencyValue.Substring(5);
+
+            // Normalize URI-style file paths: file:///path → /path
+            while (filePath.Length >= 2 && filePath[0] == '/' && filePath[1] == '/')
+                filePath = filePath.Substring(1);
+
+            // Windows: /D:/path → D:/path
+            if (filePath.Length > 2 && filePath[0] == '/' && filePath[2] == ':' && char.IsLetter(filePath[1]))
+                filePath = filePath.Substring(1);
+
+            if (filePath.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase) ||
+                filePath.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
+            {
+                isArchive = true;
+                return false;
+            }
+
+            if (Path.IsPathRooted(filePath))
+            {
+                packageRoot = Path.GetFullPath(filePath);
+                return true;
+            }
+
+            string manifestDirectory = Path.GetDirectoryName(manifestPath);
+            if (string.IsNullOrEmpty(manifestDirectory))
+                return false;
+
+            packageRoot = Path.GetFullPath(Path.Combine(manifestDirectory, filePath));
+            return true;
+        }
+
+        private static string ToAbsoluteProjectPath(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                path = "./upilotserver~/run_upilot_mcp.py";
+            }
+
+            if (Path.IsPathRooted(path))
+            {
+                return Path.GetFullPath(path);
+            }
+
+            string projectRoot = Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath;
+            return Path.GetFullPath(Path.Combine(projectRoot, path));
+        }
+
+        private UPilotMcpServerManager()
+        {
+            LoadPrefs();
+            if (AssetDatabase.IsAssetImportWorkerProcess()) return;
+            UPilotTimingSettings.Changed += ApplySharedTimingPreferenceChange;
+            UStatusService.Changed += OnLifecycleEditorStatusChanged;
+            AssemblyReloadEvents.beforeAssemblyReload += BeforeLifecycleReload;
+            EditorApplication.quitting += OnLifecycleEditorQuitting;
+            EditorApplication.update += PumpLifecycle;
+        }
+
+        private void LoadPrefs()
+        {
+
+            _pythonEntryPath = EditorPrefs.GetString(UPilotPreferences.McpPythonEntryKey, DefaultPythonEntry);
+            var absoluteEntry = ToAbsoluteProjectPath(_pythonEntryPath).Replace('\\', '/');
+            var legacyCache = Path.Combine(UPilotProjectConfig.ProjectRoot, "Library", "PackageCache", PackageName + "@").Replace('\\', '/');
+            _pythonEntryManaged = EditorPrefs.GetBool(EntryManagedKey,
+                LifecycleIdentity.SamePath(absoluteEntry, DefaultPythonEntry) ||
+                (absoluteEntry.StartsWith(legacyCache, StringComparison.OrdinalIgnoreCase) &&
+                 absoluteEntry.EndsWith("/upilotserver~/run_upilot_mcp.py", StringComparison.OrdinalIgnoreCase)));
+            if (_pythonEntryManaged) _pythonEntryPath = DefaultPythonEntry;
+            _autoStart = EditorPrefs.GetBool(UPilotPreferences.McpAutoStartKey, true);
+            _healthCheckIntervalSeconds = UPilotUserPreferences.Current.HealthCheckIntervalSeconds;
+            var bridge = UPilotProjectConfig.Current.mcp;
+            Logger.Log("McpServerManager", $"LoadPrefs loaded: HttpPort={bridge?.httpPort ?? 8011}, WsPort={bridge?.wsPort ?? 8765}, PythonEntryPath={_pythonEntryPath}, LogLevel={LogLevel}, AutoStart={_autoStart}");
+
+            // If the persisted path points to a file that no longer exists
+            // (e.g. old root-level upilot/ was removed), or if the path
+            // mistakenly uses the UPM package name as the directory name
+            // (e.g. "Packages/io.github.codingriver.upilot/..."), re-discover.
+            if (_pythonEntryManaged && !string.IsNullOrEmpty(_pythonEntryPath))
+            {
+                string projectRoot = Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath;
+                string fullPath = Path.IsPathRooted(_pythonEntryPath)
+                    ? _pythonEntryPath
+                    : Path.GetFullPath(Path.Combine(projectRoot, _pythonEntryPath));
+                bool needsRediscover = !File.Exists(fullPath);
+                Logger.LogDebug("SERVER", $"[UPilotMcpServerManager] LoadPrefs validation: fullPath={fullPath}, exists={File.Exists(fullPath)}, needsRediscover={needsRediscover}");
+                if (needsRediscover)
+                {
+                    string discovered = DefaultPythonEntry;
+                    Logger.LogDebug("SERVER", $"[UPilotMcpServerManager] LoadPrefs rediscovering: {discovered}");
+                    _pythonEntryPath = discovered;
+                    SavePrefs();
+                }
+            }
+        }
+        
+        private void SavePrefs()
+        {
+            EditorPrefs.SetString(UPilotPreferences.McpPythonEntryKey, _pythonEntryPath ?? DefaultPythonEntry);
+            EditorPrefs.SetBool(UPilotPreferences.McpAutoStartKey, _autoStart);
+            EditorPrefs.SetBool(EntryManagedKey, _pythonEntryManaged);
+        }
+
+        // ── Status ──────────────────────────────────────────────────────────
+
+        public McpServerStatus GetStatus()
+        {
+            lock (_statusLock)
+            {
+                var status = _cachedStatus;
+                return status;
+            }
+        }
+
+        // Status refresh is suspended outside Ready. A default or previous generation
+        // of the cache cannot describe the current listeners after a reconnect.
+        internal bool HasCurrentPortObservation(McpServerStatus status) =>
+            OrdinaryStatusAllowed && status.StatusQueryCompleted &&
+            status.StatusGeneration == Volatile.Read(ref _statusGeneration) &&
+            status.StatusFailureStage != "port_probe";
+
+        public void InvalidateStatusCache(string lifecycleReason = "")
+        {
+            lock (_statusLock)
+            {
+                Interlocked.Increment(ref _statusGeneration);
+                if (!string.IsNullOrEmpty(lifecycleReason))
+                {
+                    _activeStatusRefresh?.Cancel(lifecycleReason);
+                    _lifecycleQueryCancellation?.Cancel();
+                    _lifecycleQueryCancellation?.Dispose();
+                    _lifecycleQueryCancellation = new CancellationTokenSource();
+                    _periodicHealthNeedsVerification = true;
+                    PausePeriodicHealthObservation();
+                }
+                // A cache refresh must not erase an error or restart its deadline.
+                _lastRefreshMs = 0;
+            }
+            NotifyStatusChanged();
+        }
+
+        public async Task<McpServerStatus> GetFreshStatusAsync(long deadlineUtcMs = 0)
+        {
+            if (TryGetDeferredLifecycleStatus(out var deferred))
+            {
+                NotifyStatusChanged();
+                return deferred;
+            }
+            RequestBackgroundStatusRefresh(supersedeEditorObservation: true);
+            Task<McpServerStatus> task;
+            lock (_statusLock) task = _statusRefreshTask;
+            if (deadlineUtcMs > 0)
+            {
+                var remaining = deadlineUtcMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                if (remaining <= 0 || await Task.WhenAny(task, Task.Delay((int)Math.Min(remaining, 30000))) != task)
+                    throw new TimeoutException("Maintenance status probe exceeded its remaining budget.");
+            }
+            var result = await task;
+            NotifyStatusChanged();
+            return result;
+        }
+
+        // A new repair observes current ports/OS ownership without requiring the failed Bridge to be Ready.
+        // This does not update ordinary status, consume an old lifecycle or renew its original budget.
+        // Called by committed deployment notifications on the Editor thread, never by a window.
+        internal void ObserveDeploymentChange()
+        {
+            if (PeriodicHealthChecksAllowed && !_periodicHealthNeedsVerification)
+                ResumePeriodicHealthObservation();
+            else
+                PausePeriodicHealthObservation();
+        }
+
+        internal event Action StatusChanged;
+        private void NotifyStatusChanged()
+        {
+            SignalPeriodicHealthObservation();
+            _statusNotificationPending = true;
+        }
+
+        internal void ResumePeriodicHealthObservation(System.Net.Http.HttpClient client = null)
+        {
+            if (!PeriodicHealthChecksAllowed || _periodicHealthNeedsVerification) return;
+            lock (_statusLock)
+            {
+                _editorHealthObservationEnabled = true;
+                if (_nextEditorHealthObservationAtUtcMs <= 0)
+                    UpdateEditorHealthObservationScheduleLocked(_cachedStatus,
+                        _lastRefreshMs > 0 ? _lastRefreshMs : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                if (_editorHealthObservationLoopTask != null && !_editorHealthObservationLoopTask.IsCompleted &&
+                    _editorHealthObservationLoopCancellation?.IsCancellationRequested != true) return;
+                var cancellation = new CancellationTokenSource();
+                var signal = new SemaphoreSlim(0, 1);
+                _editorHealthObservationLoopCancellation = cancellation;
+                _editorHealthObservationSignal = signal;
+                _editorHealthObservationLoopTask = Task.Run(() =>
+                    RunEditorHealthObservationLoopAsync(cancellation, signal, client));
+            }
+        }
+
+        internal void PausePeriodicHealthObservation()
+        {
+            lock (_statusLock)
+            {
+                _editorHealthObservationEnabled = false;
+                _nextEditorHealthObservationAtUtcMs = 0;
+                _editorHealthObservationCancellation?.Cancel();
+                _editorHealthObservationLoopCancellation?.Cancel();
+            }
+        }
+
+        private void SignalPeriodicHealthObservation()
+        {
+            lock (_statusLock)
+            {
+                var signal = _editorHealthObservationSignal;
+                if (signal != null && signal.CurrentCount == 0) signal.Release();
+            }
+        }
+
+        private async Task RunEditorHealthObservationLoopAsync(CancellationTokenSource cancellation,
+            SemaphoreSlim signal, System.Net.Http.HttpClient client)
+        {
+            var token = cancellation.Token;
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    McpServerStatus status;
+                    Task pending;
+                    long due;
+                    lock (_statusLock)
+                    {
+                        if (!_editorHealthObservationEnabled || !PeriodicHealthChecksAllowed ||
+                            _periodicHealthNeedsVerification) break;
+                        status = _cachedStatus;
+                        pending = _statusRefreshTask != null && !_statusRefreshTask.IsCompleted
+                            ? _statusRefreshTask : _editorHealthObservationTask;
+                        if (_nextEditorHealthObservationAtUtcMs <= 0)
+                            UpdateEditorHealthObservationScheduleLocked(status,
+                                _lastRefreshMs > 0 ? _lastRefreshMs : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                        due = _nextEditorHealthObservationAtUtcMs;
+                    }
+
+                    if (pending != null && !pending.IsCompleted)
+                    {
+                        // A single request owns this interval; configuration signals do not start another.
+                        var stopped = new TaskCompletionSource<bool>();
+                        using (token.Register(() => stopped.TrySetResult(true)))
+                            await Task.WhenAny(pending, stopped.Task).ConfigureAwait(false);
+                        token.ThrowIfCancellationRequested();
+                        continue;
+                    }
+
+                    var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    if (now < due)
+                    {
+                        await signal.WaitAsync((int)Math.Min(int.MaxValue, due - now), token).ConfigureAwait(false);
+                        continue;
+                    }
+                    lock (_statusLock)
+                    {
+                        // Admit the periodic request atomically with lifecycle pause/cancellation.
+                        token.ThrowIfCancellationRequested();
+                        if (!_editorHealthObservationEnabled || !PeriodicHealthChecksAllowed ||
+                            _periodicHealthNeedsVerification) break;
+                        status = _cachedStatus;
+                        RequestEditorHealthObservationIfNeeded(status, now, client);
+                        // A skipped/instantaneous probe still observes the configured minimum interval.
+                        if (_nextEditorHealthObservationAtUtcMs <= now &&
+                            (_statusRefreshTask == null || _statusRefreshTask.IsCompleted) &&
+                            (_editorHealthObservationTask == null || _editorHealthObservationTask.IsCompleted))
+                            UpdateEditorHealthObservationScheduleLocked(_cachedStatus,
+                                DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                // Service lifecycle transitions end this observer; windows have no ownership.
+            }
+            finally
+            {
+                lock (_statusLock)
+                {
+                    if (ReferenceEquals(_editorHealthObservationLoopCancellation, cancellation))
+                    {
+                        _editorHealthObservationLoopCancellation = null;
+                        _editorHealthObservationLoopTask = null;
+                        _editorHealthObservationSignal = null;
+                        _editorHealthObservationEnabled = false;
+                        _nextEditorHealthObservationAtUtcMs = 0;
+                    }
+                    signal.Dispose();
+                }
+                cancellation.Dispose();
+            }
+        }
+
+        private void RequestEditorHealthObservationIfNeeded(McpServerStatus status, long nowUtcMs,
+            System.Net.Http.HttpClient client = null)
+        {
+            if (!PeriodicHealthChecksAllowed || IsServiceTransitionActive)
+                return;
+
+            lock (_statusLock)
+            {
+                if (!_editorHealthObservationEnabled ||
+                    (_editorHealthObservationTask != null && !_editorHealthObservationTask.IsCompleted) ||
+                    (_statusRefreshTask != null && !_statusRefreshTask.IsCompleted))
+                    return;
+
+                if (_nextEditorHealthObservationAtUtcMs <= 0)
+                    _nextEditorHealthObservationAtUtcMs =
+                        (_lastRefreshMs > 0 ? _lastRefreshMs : nowUtcMs) + HealthCheckIntervalMs;
+                if (nowUtcMs < _nextEditorHealthObservationAtUtcMs)
+                    return;
+
+                var generation = Volatile.Read(ref _statusGeneration);
+                var cancellation = new CancellationTokenSource();
+                _editorHealthObservationCancellation = cancellation;
+                _editorHealthObservationTask = RefreshEditorHealthObservationAsync(
+                    HttpPort, generation, status, cancellation, client);
+            }
+        }
+
+        private async Task RefreshEditorHealthObservationAsync(
+            int httpPort,
+            int generation,
+            McpServerStatus expected,
+            CancellationTokenSource cancellation,
+            System.Net.Http.HttpClient client = null)
+        {
+            var address = $"http://127.0.0.1:{httpPort}/health";
+            var started = Stopwatch.GetTimestamp();
+            var observedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            int httpStatus = 0;
+            try
+            {
+                using var response = await SendLifecycleStatusAsync(client ?? _httpClient,
+                    address, 0, cancellation.Token);
+                httpStatus = (int)response.StatusCode;
+                response.EnsureSuccessStatusCode();
+                var json = await response.Content.ReadAsStringAsync();
+                var health = JsonUtility.FromJson<UPilotServerHealth>(json);
+                if (health == null || health.server_pid <= 0 || string.IsNullOrWhiteSpace(health.server_instance_id))
+                    throw new FormatException("Health response lacks diagnostic identity.");
+                if (expected.Identity != null && (health.server_pid != expected.Identity.server_pid ||
+                    health.server_instance_id != expected.Identity.server_instance_id ||
+                    !LifecycleIdentity.SamePath(health.configured_project_path, expected.Identity.configured_project_path)))
+                    throw new InvalidOperationException("Health diagnostic identity differs from the current hello ACK.");
+                lock (_statusLock)
+                {
+                    if (!_editorHealthObservationEnabled || cancellation.IsCancellationRequested ||
+                        generation != Volatile.Read(ref _statusGeneration)) return;
+                    _cachedStatus.Health = health;
+                    _cachedStatus.HealthEndpointResponded = true;
+                    _cachedStatus.HealthError = "";
+                    ApplyEditorObservation(ref _cachedStatus, health.editor_observation);
+                }
+                Logger.CloseDiagnostics("service-health|" + address);
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            catch (Exception ex)
+            {
+                lock (_statusLock)
+                {
+                    if (generation == Volatile.Read(ref _statusGeneration))
+                    {
+                        _cachedStatus.HealthEndpointResponded = false;
+                        _cachedStatus.HealthError = ex.GetType().FullName + ": " + ex.Message;
+                    }
+                }
+                Logger.ReportServiceObservation("SERVER",
+                    $"Health observation address={address} observedAtUtcMs={observedAt} elapsedMs={Logger.LifecycleElapsedMs(started)} httpStatus={httpStatus}",
+                    ex, scope: "service-health|" + address, fingerprint: "health|" + httpStatus + "|" + ex.GetType().FullName);
+            }
+            finally
+            {
+                lock (_statusLock)
+                {
+                    if (ReferenceEquals(_editorHealthObservationCancellation, cancellation))
+                    {
+                        _editorHealthObservationCancellation = null;
+                        _editorHealthObservationTask = null;
+                        _cachedStatus.HealthObservedAtUtcMs = observedAt;
+                        _cachedStatus.HealthElapsedMs = (long)((Stopwatch.GetTimestamp() - started) * 1000d / Stopwatch.Frequency);
+                        if (!cancellation.IsCancellationRequested)
+                            UpdateEditorHealthObservationScheduleLocked(_cachedStatus, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                    }
+                }
+                cancellation.Dispose();
+                NotifyStatusChanged();
+            }
+        }
+
+        internal static bool MatchesEditorObservationIdentity(
+            McpServerStatus expected,
+            UPilotServerHealth health,
+            UPilotEditorObservation observation)
+        {
+            if (health == null || observation == null ||
+                expected.IdentityServerProcessId <= 0 || health.server_pid != expected.IdentityServerProcessId)
+                return false;
+            if (!string.IsNullOrEmpty(expected.Identity?.server_instance_id) &&
+                health.server_instance_id != expected.Identity.server_instance_id)
+                return false;
+            if (!string.IsNullOrEmpty(expected.Identity?.configured_project_path) &&
+                !LifecycleIdentity.SamePath(expected.Identity.configured_project_path, health.configured_project_path))
+                return false;
+            return observation.session_id == expected.EditorObservationSessionId &&
+                   observation.producer_epoch == expected.EditorObservationProducerEpoch;
+        }
+
+        internal static void ApplyEditorObservation(ref McpServerStatus status, UPilotEditorObservation observation)
+        {
+            var recognized = observation != null &&
+                             (observation.status == "responsive" || observation.status == "waiting_editor" || observation.status == "waiting_lifecycle" ||
+                              observation.status == "unknown");
+            status.EditorObservationAvailable = recognized;
+            status.EditorObservationStatus = recognized ? observation.status : "";
+            status.EditorObservationReason = recognized ? observation.reason ?? "" : "";
+            status.EditorObservationLifecyclePhase = recognized ? observation.lifecycle_phase ?? "" : "";
+            status.EditorObservationLifecycleId = recognized ? observation.lifecycle_id ?? "" : "";
+            status.EditorObservationLifecycleStartedAtUtcMs = recognized ? observation.lifecycle_started_at_ms : 0;
+            status.EditorObservationObservedAtUtcMs = recognized ? observation.observed_at_ms : 0;
+            status.EditorObservationWaitingSinceUtcMs = recognized ? observation.waiting_since_ms : 0;
+            status.EditorObservationWaitingDurationMs = recognized ? observation.waiting_duration_ms : 0;
+            status.EditorObservationPumpAgeMs = recognized && (observation.pump_age_ms > 0 || observation.last_main_thread_pump_at_ms > 0)
+                ? observation.pump_age_ms : -1;
+            status.EditorObservationHeartbeatAgeMs = recognized && (observation.heartbeat_age_ms > 0 || observation.heartbeat_at_ms > 0)
+                ? observation.heartbeat_age_ms : -1;
+            status.EditorObservationCount = recognized ? observation.observation_count : 0;
+            status.EditorObservationSessionId = recognized ? observation.session_id ?? "" : "";
+            status.EditorObservationProducerEpoch = recognized ? observation.producer_epoch ?? "" : "";
+            status.EditorObservationQueueDepth = recognized ? observation.main_thread_queue_depth : 0;
+            status.EditorObservationLastCommandId = recognized ? observation.last_dequeued_command_id ?? "" : "";
+            status.RecentEditorStall = recognized ? observation.recent_stall : null;
+        }
+
+        internal static void AgeEditorObservation(ref McpServerStatus status, long now)
+        {
+            if (!status.EditorObservationAvailable) return;
+            var age = Math.Max(0, now - status.EditorObservationObservedAtUtcMs);
+            if (status.EditorObservationPumpAgeMs >= 0) status.EditorObservationPumpAgeMs += age;
+            if (status.EditorObservationHeartbeatAgeMs >= 0) status.EditorObservationHeartbeatAgeMs += age;
+            if (status.EditorObservationStatus == "waiting_lifecycle")
+                status.EditorObservationWaitingDurationMs = Math.Max(0, now - status.EditorObservationLifecycleStartedAtUtcMs);
+            status.EditorObservationObservedAtUtcMs = now;
+        }
+
+        internal static bool ShouldRequestFullStatusRefresh(McpServerStatus status, int currentGeneration) =>
+            // An explicit invalidation must escape the waiting_editor lightweight-only path.
+            status.StatusGeneration != currentGeneration || ShouldRequestFullStatusRefresh(status);
+
+        internal static bool ShouldRequestFullStatusRefresh(McpServerStatus status) =>
+            status.FailureKind == McpStatusFailureKind.Confirmed ||
+            !status.EditorObservationAvailable || (status.EditorObservationStatus != "waiting_editor" &&
+                status.EditorObservationStatus != "waiting_lifecycle");
+
+        private void UpdateEditorHealthObservationScheduleLocked(McpServerStatus status, long completedAtUtcMs)
+        {
+            _nextEditorHealthObservationAtUtcMs =
+                _editorHealthObservationEnabled
+                    ? completedAtUtcMs + HealthCheckIntervalMs
+                    : 0;
+        }
+
+        private void RequestBackgroundStatusRefresh(bool supersedeEditorObservation = false)
+        {
+            var httpPort = HttpPort;
+            var wsPort = WsPort;
+            lock (_statusLock)
+            {
+                if (!OrdinaryStatusAllowed || (_statusRefreshTask != null && !_statusRefreshTask.IsCompleted)) return;
+                if (_editorHealthObservationTask != null && !_editorHealthObservationTask.IsCompleted)
+                {
+                    if (!supersedeEditorObservation) return;
+                    _editorHealthObservationCancellation?.Cancel();
+                    _nextEditorHealthObservationAtUtcMs = 0;
+                }
+                var generation = Volatile.Read(ref _statusGeneration);
+                var request = new StatusRefreshRequest(generation);
+                _activeStatusRefreshStage = "port_probe";
+                _activeStatusRefresh = request;
+                _statusRefreshTask = RunBoundedStatusRefreshAsync(httpPort, wsPort, request);
+            }
+        }
+
+        private void ReleaseStatusRefresh(StatusRefreshRequest request)
+        {
+            lock (_statusLock)
+            {
+                if (ReferenceEquals(_activeStatusRefresh, request))
+                    _activeStatusRefresh = null;
+            }
+            request.Dispose();
+        }
+
+        private async Task<McpServerStatus> RunBoundedStatusRefreshAsync(int httpPort, int wsPort,
+            StatusRefreshRequest request)
+        {
+            var generation = request.Generation;
+            var work = Task.Run(() => RefreshStatusAsync(httpPort, wsPort, request));
+            _ = work.ContinueWith(_ => ReleaseStatusRefresh(request), TaskScheduler.Default);
+            if (await Task.WhenAny(work, Task.Delay(30000)).ConfigureAwait(false) == work)
+                return await work.ConfigureAwait(false);
+            lock (_statusLock)
+            {
+                request.Cancel("timeout");
+                if (generation == Volatile.Read(ref _statusGeneration) && OrdinaryStatusAllowed)
+                {
+                    Interlocked.Increment(ref _statusGeneration);
+                    _cachedStatus.ErrorMessage = "状态获取超时（30 秒）：进程识别、HTTP 查询或状态汇总未完成。";
+                    _cachedStatus.StatusFailureStage = _activeStatusRefreshStage;
+                    _cachedStatus.StatusGeneration = generation;
+                    _cachedStatus.StatusCancellationReason = "timeout";
+                    _cachedStatus.FailureKind = McpStatusFailureKind.Transient;
+                    _cachedStatus.StatusQueryCompleted = true;
+                    _lastRefreshMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    UpdateEditorHealthObservationScheduleLocked(_cachedStatus, _lastRefreshMs);
+                }
+                NotifyStatusChanged();
+                return _cachedStatus;
+            }
+        }
+
+        private void TrackStatusRefreshStage(int generation, string stage)
+        {
+            lock (_statusLock)
+                if (generation == Volatile.Read(ref _statusGeneration))
+                    _activeStatusRefreshStage = stage;
+        }
+
+        private async Task<McpServerStatus> RefreshStatusAsync(int httpPort, int wsPort,
+            StatusRefreshRequest request)
+        {
+            var generation = request.Generation;
+            var token = request.Token;
+            var status = new McpServerStatus();
+            status.StatusGeneration = generation;
+            var stage = "port_probe";
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                lock (_statusLock)
+                    if (!OrdinaryStatusAllowed || generation != Volatile.Read(ref _statusGeneration)) return _cachedStatus;
+                var httpTask = IsPortListeningAsync("127.0.0.1", httpPort);
+                var wsTask = IsPortListeningAsync("127.0.0.1", wsPort);
+                token.ThrowIfCancellationRequested();
+                status.HttpPortListening = await httpTask;
+                status.WsPortListening = await wsTask;
+                token.ThrowIfCancellationRequested();
+                status.IsRunning = status.HttpPortListening || status.WsPortListening;
+
+                if (status.IsRunning)
+                {
+                    stage = "process_identity";
+                    TrackStatusRefreshStage(generation, stage);
+                    ApplyCurrentServerIdentity(ref status);
+                    if (!HasVerifiedRecoveredAttachment)
+                    {
+                        var process = ProbeMcpProcessOwnership(httpPort, wsPort,
+                            MonotonicProbeBudget.FromUtcDeadline(0, 8000), token: token,
+                            observedPid: status.IdentityServerProcessId);
+                        status.ProcessOwnership = process.Ownership;
+                        status.ProcessId = process.ProcessId;
+                        status.ProcessCommandLine = process.CommandLine;
+                        status.ProcessOwnershipEvidence = process.Evidence;
+                    }
+
+                    TryApplyRecoveredProcessOwnership(ref status);
+                }
+            }
+            catch (ThreadAbortException)
+            {
+                // 线程中止继续向上传播，不写入状态失败或输出故障日志。
+                throw;
+            }
+            catch (LifecycleProbeDeferredException) { return _cachedStatus; }
+            catch (Exception ex)
+            {
+                var reason = request.Reason;
+                bool expected = IsExpectedStatusInterruption(ex, token, reason);
+                status.ErrorMessage = ex.GetType().Name + ": " + ex.Message;
+                status.FailureKind = ClassifyStatusException(ex);
+                status.StatusFailureStage = stage;
+                status.StatusCancellationReason = ex is OperationCanceledException
+                    ? (string.IsNullOrEmpty(reason) ? "unknown" : reason) : "";
+                if (reason == "lifecycle_phase") { }
+                else if (expected)
+                    Logger.ReportWarning("SERVER", $"[UPilotMcpServerManager] Expected {reason} status interruption at {stage} (generation {generation}).");
+                else if (status.FailureKind == McpStatusFailureKind.Transient)
+                    Logger.Log("SERVER", $"Status not yet confirmed at {stage}: {ex.GetType().Name}");
+                else
+                    Logger.ReportFailure("SERVER", $"Status refresh failed at {stage} generation={generation}", ex, fingerprint: "status-refresh|" + stage);
+            }
+
+            var refreshedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            lock (_statusLock)
+            {
+                if (generation != Volatile.Read(ref _statusGeneration) || !OrdinaryStatusAllowed)
+                    return _cachedStatus;
+
+                status.StatusQueryCompleted = true;
+                status.LastSuccessfulStatusAtUtcMs = status.IdentityAvailable
+                    ? refreshedAt : _cachedStatus.LastSuccessfulStatusAtUtcMs;
+                status.Health = _cachedStatus.Health;
+                status.HealthEndpointResponded = _cachedStatus.HealthEndpointResponded;
+                status.HealthObservedAtUtcMs = _cachedStatus.HealthObservedAtUtcMs;
+                status.HealthElapsedMs = _cachedStatus.HealthElapsedMs;
+                status.HealthError = _cachedStatus.HealthError;
+                ApplyEditorObservation(ref status, status.Health?.editor_observation);
+                UpdateDiagnosisTracking(ref status, refreshedAt);
+                _cachedStatus = status;
+                _lastRefreshMs = refreshedAt;
+            }
+
+            NotifyStatusChanged();
+            return status;
+        }
+
+        internal static McpStatusFailureKind ClassifyStatusException(Exception ex) =>
+            ex is OperationCanceledException || ex is TimeoutException || ex is System.Net.Http.HttpRequestException ||
+            ex is SocketException ? McpStatusFailureKind.Transient : McpStatusFailureKind.Confirmed;
+
+        internal static bool IsExpectedStatusInterruption(Exception ex, CancellationToken token, string reason) =>
+            ex is OperationCanceledException && token.IsCancellationRequested
+            && (reason == "domain_reload" || reason == "editor_exit" || reason == "explicit_stop"
+                || reason == "lifecycle_stop");
+
+        private void UpdateDiagnosisTracking(ref McpServerStatus status, long nowMs)
+        {
+            var settled = !status.IsRunning ||
+                          (status.HttpPortListening &&
+                           status.WsPortListening &&
+                           status.ProcessOwnership == McpProcessOwnership.CurrentUPilot);
+            if (settled)
+            {
+                _consecutiveIdentityMisses = 0;
+                _identityPendingSinceMs = 0;
+                status.DiagnosisPending = false;
+                return;
+            }
+
+            if (_identityPendingSinceMs <= 0)
+                _identityPendingSinceMs = nowMs;
+            _consecutiveIdentityMisses++;
+
+            status.ConsecutiveIdentityMisses = _consecutiveIdentityMisses;
+            status.IdentityPendingSinceUtcMs = _identityPendingSinceMs;
+            status.DiagnosisPending =
+                _consecutiveIdentityMisses < IdentityFailureThreshold ||
+                nowMs - _identityPendingSinceMs < IdentityGraceMs;
+        }
+
+        // The request budget covers headers AND buffered body, independently of a handler's
+        // cancellation implementation. Late completion is disposed, never applied to a record.
+        internal static async Task<System.Net.Http.HttpResponseMessage> SendBoundedStatusAsync(
+            System.Net.Http.HttpClient client, string url, long deadlineUtcMs, CancellationToken token,
+            int requestTimeoutMs = 2000)
+        {
+            var remaining = deadlineUtcMs > 0 ? deadlineUtcMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : requestTimeoutMs;
+            if (remaining <= 0) throw new TimeoutException("/health operation deadline elapsed.");
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var budget = (int)Math.Min(requestTimeoutMs, remaining);
+            timeout.CancelAfter(budget);
+            using var request = CreateLoopbackStatusRequest(url);
+            var send = client.SendAsync(request, System.Net.Http.HttpCompletionOption.ResponseContentRead, timeout.Token);
+            var delay = Task.Delay(budget, token);
+            if (await Task.WhenAny(send, delay) != send)
+            {
+                timeout.Cancel();
+                _ = send.ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion) t.Result.Dispose(); else { var ignored = t.Exception; } }, TaskScheduler.Default);
+                token.ThrowIfCancellationRequested();
+                throw new TimeoutException("/health request headers/body timed out.");
+            }
+            System.Net.Http.HttpResponseMessage response;
+            try { response = await send; }
+            catch (OperationCanceledException error) when (timeout.IsCancellationRequested && !token.IsCancellationRequested)
+            {
+                // CancelAfter can win the race with Task.Delay. Keep budget expiry
+                // deterministic without turning caller cancellation into a timeout.
+                throw new TimeoutException("/health operation deadline elapsed.", error);
+            }
+            if (timeout.IsCancellationRequested || (deadlineUtcMs > 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= deadlineUtcMs))
+            {
+                response.Dispose();
+                token.ThrowIfCancellationRequested();
+                throw new TimeoutException("/health operation deadline elapsed.");
+            }
+            return response;
+        }
+
+        private static string TruncateDiagnostic(string text, int maxLength) =>
+            string.IsNullOrEmpty(text) || text.Length <= maxLength ? text : text.Substring(0, maxLength);
+
+        internal static string DescribeProbeException(Exception error)
+        {
+            var parts = new List<string>();
+            for (var e = error; e != null && parts.Count < 5; e = e.InnerException)
+            {
+                var codes = " HResult=0x" + e.HResult.ToString("X8");
+                if (e is System.Net.Sockets.SocketException socket)
+                    codes += " SocketError=" + socket.SocketErrorCode + " NativeError=" + socket.NativeErrorCode;
+                parts.Add(e.GetType().Name + codes + ": " + e.Message);
+            }
+            // Do not include response payloads or credentials in diagnostic evidence.
+            var text = string.Join(" -> ", parts);
+            text = System.Text.RegularExpressions.Regex.Replace(text,
+                @"(?i)(authorization|bearer|token|secret|password|nonce)([=:\s]+)[^\s,;]+", "$1=<redacted>");
+            return TruncateDiagnostic(text, 1024);
+        }
+
+        internal static McpServerStatus ReadCurrentServerIdentity(long deadlineUtcMs, CancellationToken token = default) =>
+            ReadCurrentServerIdentity(MonotonicProbeBudget.FromUtcDeadline(deadlineUtcMs, int.MaxValue), token);
+
+        private static McpServerStatus ReadCurrentServerIdentity(MonotonicProbeBudget budget, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            budget.ThrowIfExpired("Original service verification deadline elapsed.");
+            var status = new McpServerStatus { StatusQueryCompleted = true };
+            ApplyCurrentServerIdentity(ref status);
+            budget.ThrowIfExpired("Original service verification deadline elapsed.");
+            return status;
+        }
+
+        private static void ApplyCurrentServerIdentity(ref McpServerStatus status)
+        {
+            status.IdentityAvailable = UPilotBridge.Instance.TryGetServerIdentity(out var identity);
+            status.Identity = identity;
+            status.IdentityIdentifiesUPilot = status.IdentityAvailable;
+            status.IdentityServerProcessId = identity?.server_pid ?? 0;
+            status.IdentityProjectPath = identity?.configured_project_path;
+            status.ServerVersion = identity?.server_version;
+            status.ProtocolVersion = identity?.protocol_version;
+            status.BuildCommit = identity?.build_commit;
+            status.BuildChannel = identity?.build_channel;
+        }
+
+        internal Task<McpServerStatus> GetRestartStatusAsync(long deadlineUtcMs, CancellationToken token = default,
+            ServerLaunchSpec spec = null, bool useRemainingRoundBudget = false) =>
+            GetRestartStatusAsync(MonotonicProbeBudget.FromUtcDeadline(deadlineUtcMs, 8000), token, spec);
+
+        private async Task<McpServerStatus> GetRestartStatusAsync(MonotonicProbeBudget budget,
+            CancellationToken token = default, ServerLaunchSpec spec = null)
+        {
+            budget = budget.Cap(8000);
+            var generation = _lifecycleGeneration;
+            var httpPort = spec?.httpPort ?? HttpPort;
+            var wsPort = spec?.wsPort ?? WsPort;
+            var status = ReadCurrentServerIdentity(budget, token);
+            token.ThrowIfCancellationRequested();
+            if (generation != _lifecycleGeneration) throw new LifecycleProbeDeferredException();
+            if (TryApplyRecoveredProcessOwnership(ref status))
+            {
+                budget.ThrowIfExpired("Restart identity deadline elapsed.");
+                status.HttpPortListening = await IsPortListeningAsync("127.0.0.1", httpPort, budget.RemainingMilliseconds(300));
+                token.ThrowIfCancellationRequested();
+                budget.ThrowIfExpired("Restart identity deadline elapsed.");
+                status.WsPortListening = await IsPortListeningAsync("127.0.0.1", wsPort, budget.RemainingMilliseconds(300));
+                token.ThrowIfCancellationRequested();
+                budget.ThrowIfExpired("Restart identity deadline elapsed.");
+                if (generation != _lifecycleGeneration) throw new LifecycleProbeDeferredException();
+                return status;
+            }
+            budget.ThrowIfExpired("Restart identity deadline elapsed.");
+            string expectedLogPath = null;
+            if (spec != null && (!SameProjectPath(spec.projectPath, CurrentProjectRoot) ||
+                !spec.TryGetLogFilePath(out expectedLogPath)))
+                throw new InvalidOperationException("冻结启动描述的项目或日志路径无效，未核实进程归属。");
+            // One ownership round shares its fixed deadline with the worker and its helper process.
+            var processTask = Task.Run(() => ProbeMcpProcessOwnership(httpPort, wsPort,
+                budget, expectedLogPath, token, spec, status.IdentityServerProcessId));
+            if (await Task.WhenAny(processTask, Task.Delay(budget.RemainingMilliseconds(), token)) != processTask)
+            {
+                _ = processTask.ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                token.ThrowIfCancellationRequested();
+                if (generation != _lifecycleGeneration) throw new LifecycleProbeDeferredException();
+                status.StatusFailureStage = "process_identity";
+                status.ErrorMessage = "Process ownership probe timed out; ownership unconfirmed.";
+                return status;
+            }
+            var process = await processTask;
+            token.ThrowIfCancellationRequested();
+            if (generation != _lifecycleGeneration) throw new LifecycleProbeDeferredException();
+            budget.ThrowIfExpired("Restart identity deadline elapsed.");
+            status.ProcessId = process.ProcessId;
+            status.ProcessOwnership = process.Ownership;
+            status.ProcessOwnershipEvidence = process.Evidence;
+            status.ProcessCommandLine = process.CommandLine;
+            status.IsRunning = true;
+            status.HttpPortListening = true;
+            // Port ownership is OS evidence, not evidence of an authenticated Bridge.
+            status.WsPortListening = process.OwnsBothPorts;
+            return status;
+        }
+
+        internal static bool IsVerifiedStartupHealth(McpServerStatus status)
+        {
+            if (!status.IdentityAvailable || !status.IdentityIdentifiesUPilot ||
+                status.ProcessOwnership != McpProcessOwnership.CurrentUPilot ||
+                !status.ProcessId.HasValue || status.ProcessId.Value <= 0 ||
+                status.IdentityServerProcessId != status.ProcessId.Value)
+                return false;
+
+            return !string.Equals(
+                status.ProcessOwnershipEvidence,
+                "UPilot 健康检查响应",
+                StringComparison.Ordinal);
+        }
+
+        private static bool HasJsonProperty(string json, string key)
+        {
+            return !string.IsNullOrEmpty(json) &&
+                   json.IndexOf("\"" + key + "\"", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsUPilotServerPayload(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return false;
+
+            return json.IndexOf("\"server_version\"", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   json.IndexOf("\"protocol_version\"", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   json.IndexOf("\"build_channel\"", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        public async Task<string> WaitForServerVersionAsync(string expectedVersion, int timeoutMs = 10000)
+        {
+            var elapsed = Stopwatch.StartNew();
+            string latestVersion = "";
+            while (elapsed.ElapsedMilliseconds < Math.Max(0, timeoutMs))
+            {
+                if (!OrdinaryStatusAllowed) { await Task.Delay(250); continue; }
+                latestVersion = ConnectionBridge.TryGetServerIdentity(out var identity) ? identity.server_version : "";
+                if (!string.IsNullOrWhiteSpace(latestVersion) &&
+                    (string.IsNullOrWhiteSpace(expectedVersion) ||
+                     string.Equals(latestVersion, expectedVersion, StringComparison.Ordinal)))
+                {
+                    InvalidateStatusCache();
+                    return latestVersion;
+                }
+
+                await Task.Delay(250);
+            }
+
+            InvalidateStatusCache();
+            return latestVersion;
+        }
+
+        private static int ParseIntFromJson(string json, string key)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return 0;
+            var pattern = $"\"{key}\"\\s*:\\s*(\\d+)";
+            var match = System.Text.RegularExpressions.Regex.Match(json, pattern);
+            return match.Success && int.TryParse(match.Groups[1].Value, out var val) ? val : 0;
+        }
+
+        private static string ParseStringFromJson(string json, string key)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return "";
+            var pattern = $"\"{Regex.Escape(key)}\"\\s*:\\s*\"([^\"]*)\"";
+            var match = Regex.Match(json, pattern);
+            return match.Success ? Regex.Unescape(match.Groups[1].Value) : "";
+        }
+
+        internal sealed class PreparedProcessStop : IDisposable
+        {
+            internal readonly List<ServerStopTarget> Processes = new();
+            internal readonly HashSet<int> Transferred = new();
+            internal Dictionary<int, List<int>> VerifiedPorts;
+            internal ServerStopScope Scope;
+            internal int[] UnmatchedPortOwners = Array.Empty<int>();
+            internal int HttpPort, WsPort;
+            public void Dispose()
+            {
+                foreach (var entry in Processes)
+                    if (!Transferred.Contains(entry.ProcessId)) entry.Dispose();
+                Processes.Clear();
+            }
+        }
+
+        internal static void ValidateStopPortOwnership(Dictionary<int, List<int>> portsByPid,
+            bool portQuerySucceeded, IEnumerable<int> verifiedProcessIds, int httpPort, int wsPort)
+        {
+            if (!portQuerySucceeded || portsByPid == null || verifiedProcessIds == null)
+                throw new InvalidOperationException("无法安全停止 Server：监听端口归属查询失败。");
+            var owners = portsByPid.Where(entry => entry.Value.Contains(httpPort) || entry.Value.Contains(wsPort))
+                .Select(entry => entry.Key).Distinct().ToArray();
+            if (owners.Any(pid => !verifiedProcessIds.Contains(pid)))
+                throw new InvalidOperationException("无法安全停止 Server：端口进程不属于当前项目或身份未知。");
+            // A reserved/permission-denied port can be unbindable without a listener.
+            // Bindability gates startup/restart, not an identity-verified stop (or an empty no-op).
+            // Retained OS handles identify the termination targets; old launch history is not a stop gate.
+        }
+
+        internal readonly struct ServerStopResult
+        {
+            internal readonly bool StopConfirmed;
+            internal readonly bool PortsAvailable;
+            internal readonly bool ObservationSucceeded;
+            internal readonly int StatusGeneration;
+            internal readonly int StartGeneration;
+            internal readonly long RestartGeneration;
+
+            internal ServerStopResult(bool stopConfirmed, bool portsAvailable, int statusGeneration,
+                int startGeneration, long restartGeneration, bool observationSucceeded = true)
+            {
+                StopConfirmed = stopConfirmed;
+                PortsAvailable = portsAvailable;
+                ObservationSucceeded = observationSucceeded;
+                StatusGeneration = statusGeneration;
+                StartGeneration = startGeneration;
+                RestartGeneration = restartGeneration;
+            }
+        }
+
+        internal bool IsStopResultCurrent(ServerStopResult result) =>
+            result.StopConfirmed && result.ObservationSucceeded && result.StartGeneration == _startAttemptGeneration &&
+            (_machine?.Snapshot().State == LifecycleState.Offline || _machine?.Snapshot().State == LifecycleState.ApplyingUpdate);
+
+        internal string[] GetUpdateOccupancyResourcePaths()
+        {
+            // Only a failed replacement identifies a resource needing occupancy diagnosis.
+            // Reused shared cache files and unrelated interpreters are not update blockers.
+            var failedPath = UPilotServerRuntimeService.Instance.LastManagedInstallFailurePath;
+            return string.IsNullOrWhiteSpace(failedPath) ? Array.Empty<string>() : new[] { failedPath };
+        }
+
+        internal static int ReadParentProcessId(int processId)
+        {
+#if UNITY_EDITOR_WIN
+            if (processId <= 0) return 0;
+            var snapshot = CreateToolhelp32Snapshot(2, 0); // TH32CS_SNAPPROCESS
+            if (snapshot == new IntPtr(-1) || snapshot == IntPtr.Zero) return 0;
+            try
+            {
+                var entry = new RestartProcessEntry { size = (uint)Marshal.SizeOf(typeof(RestartProcessEntry)) };
+                if (!Process32First(snapshot, ref entry)) return 0;
+                do
+                {
+                    if (entry.processId == (uint)processId) return (int)entry.parentProcessId;
+                } while (Process32Next(snapshot, ref entry));
+                return 0;
+            }
+            finally { CloseHandle(snapshot); }
+#elif UNITY_EDITOR_OSX
+            return processId > 0 ? DarwinProcessEvidence.ReadCreationIdentity(processId).parentPid : 0;
+#else
+            return 0;
+#endif
+        }
+
+#if UNITY_EDITOR_WIN
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct RestartProcessEntry
+        {
+            public uint size, usage, processId;
+            public UIntPtr defaultHeapId;
+            public uint moduleId, threads, parentProcessId;
+            public int priority;
+            public uint flags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string executable;
+        }
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint processId);
+        [DllImport("kernel32.dll", EntryPoint = "Process32FirstW", CharSet = CharSet.Unicode)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool Process32First(IntPtr snapshot, ref RestartProcessEntry entry);
+        [DllImport("kernel32.dll", EntryPoint = "Process32NextW", CharSet = CharSet.Unicode)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool Process32Next(IntPtr snapshot, ref RestartProcessEntry entry);
+        [DllImport("kernel32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CloseHandle(IntPtr handle);
+#endif
+
+        internal static bool IsNewBridgeSession(string oldSessionId, string newSessionId) =>
+            !string.IsNullOrWhiteSpace(newSessionId) &&
+            !string.Equals(oldSessionId ?? "", newSessionId, StringComparison.Ordinal);
+
+        private static bool SameProjectPath(string left, string right)
+        {
+            return LifecycleIdentity.SamePath(left, right);
+        }
+
+        private void DisposeTrackedProcess()
+        {
+            try { _trackedProcess?.Dispose(); }
+            catch { }
+            _trackedProcess = null;
+        }
+
+        internal sealed class ServerAttachmentVerification
+        {
+            private readonly ServerLaunchState _state;
+            private readonly ServerLaunchSpec _spec;
+            private readonly int _launcherPid, _servicePid;
+            private readonly long _launcherCreatedAt, _serviceCreatedAt;
+            private readonly string _instanceId;
+
+            internal ServerAttachmentVerification(ServerLaunchState state)
+            {
+                _state = state; _spec = state?.spec;
+                _launcherPid = state?.launcherPid ?? 0; _servicePid = state?.servicePid ?? 0;
+                _launcherCreatedAt = state?.launcherCreatedAt ?? 0; _serviceCreatedAt = state?.serviceCreatedAt ?? 0;
+                _instanceId = state?.instanceId;
+            }
+
+            internal bool Matches(ServerLaunchState state) =>
+                state != null && ReferenceEquals(state, _state) && ReferenceEquals(state.spec, _spec) && state.verified &&
+                _launcherPid > 0 && _servicePid > 0 && _launcherCreatedAt > 0 && _serviceCreatedAt > 0 &&
+                !string.IsNullOrEmpty(_instanceId) && state.launcherPid == _launcherPid && state.servicePid == _servicePid &&
+                state.launcherCreatedAt == _launcherCreatedAt && state.serviceCreatedAt == _serviceCreatedAt &&
+                state.instanceId == _instanceId;
+        }
+
+        internal sealed class ServerAttachmentFailure
+        {
+            private readonly ServerAttachmentVerification _identity;
+            private readonly int _generation;
+            internal readonly string OperationId, Reason;
+            internal readonly bool TimedOut;
+
+            internal ServerAttachmentFailure(ServerLaunchState state, int generation, string operationId, Exception exception)
+            {
+                _identity = new ServerAttachmentVerification(state);
+                _generation = generation;
+                OperationId = operationId;
+                Reason = exception.Message;
+                TimedOut = exception is TimeoutException;
+            }
+
+            internal bool Matches(ServerLaunchState state, int generation) =>
+                generation == _generation && _identity.Matches(state);
+        }
+
+        internal static bool IsVerifiedExistingProjectService(
+            McpServerStatus status,
+            string expectedProjectPath)
+        {
+            return status.IsRunning &&
+                   status.HttpPortListening &&
+                   status.WsPortListening &&
+                   status.IdentityAvailable &&
+                   status.IdentityIdentifiesUPilot &&
+                   status.IdentityServerProcessId > 0 &&
+                   status.ProcessId == status.IdentityServerProcessId &&
+                   status.ProcessOwnership != McpProcessOwnership.Foreign &&
+                   SameProjectPath(status.IdentityProjectPath, expectedProjectPath);
+        }
+
+        internal static string ClassifyLaunchIdentityProbe(McpServerStatus status, bool resolved, string identityError)
+        {
+            if (status.ProcessOwnership == McpProcessOwnership.Foreign) return "process_identity_mismatch";
+            var outcome = ClassifyRestartProbe(status);
+            if (outcome != "success" || resolved) return outcome;
+            // health 已出现但双端口/OS 身份尚未齐全，不将合法子进程与启动 PID 的差异当冲突。
+            if (identityError == "service_ownership_unverified" ||
+                (identityError ?? "").StartsWith("process_evidence_unavailable", StringComparison.Ordinal))
+                return "process_identity_pending";
+            return identityError == "project_identity_mismatch" ? "project_identity_mismatch" : "process_identity_mismatch";
+        }
+
+        internal static string ClassifyRestartProbe(McpServerStatus status)
+        {
+            if (status.StatusCancellationReason == "domain_reload" ||
+                status.StatusCancellationReason == "lifecycle_stop" ||
+                status.StatusCancellationReason == "editor_exit" ||
+                status.StatusCancellationReason == "explicit_stop") return "lifecycle_canceled";
+            if (status.StatusCancellationReason == "timeout") return "request_timeout";
+            if (!string.IsNullOrEmpty(status.ErrorMessage))
+            {
+                if (status.StatusFailureStage == "health_query")
+                {
+                    var error = status.ErrorMessage;
+                    if (error.Contains("/health HTTP ")) return "http_status_failure";
+                    if (error.Contains("HttpRequestException") || error.Contains("SocketException")) return "connect_failure";
+                    if (error.Contains("TaskCanceledException") || error.Contains("TimeoutException") || error.Contains("A task was canceled")) return "request_timeout";
+                    return "malformed_response";
+                }
+                if (status.StatusFailureStage == "port_probe") return "connect_failure";
+                if (status.StatusFailureStage == "process_identity") return "process_identity_timeout";
+                return "unknown";
+            }
+            return status.IdentityAvailable
+                ? (status.IdentityIdentifiesUPilot ? "success" : "malformed_response")
+                : "connect_failure";
+        }
+
+
+        // ── Port & Process Helpers ─────────────────────────────────────────
+
+        private static async Task<bool> IsPortListeningAsync(string host, int port, int timeoutMs = 300)
+        {
+            try
+            {
+                // Run synchronous Connect on thread pool to avoid any potential
+                // mono-runtime quirks with TcpClient.ConnectAsync on the main thread.
+                using var client = new TcpClient();
+                var connectTask = Task.Run(() =>
+                {
+                    try { client.Connect(host, port); return true; }
+                    catch { return false; }
+                });
+                var timeoutTask = Task.Delay(timeoutMs);
+                if (await Task.WhenAny(connectTask, timeoutTask) == timeoutTask)
+                    return false;
+                return connectTask.Result;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsPortListening(string host, int port)
+        {
+            try
+            {
+                using var client = new TcpClient();
+                client.Connect(host, port);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static bool TryGetVerifiedOwnershipLogPath(ServerLaunchState state, string projectPath,
+            int httpPort, int wsPort, out string logPath)
+        {
+            logPath = null;
+            return state?.verified == true && state.launcherPid > 0 && state.launcherCreatedAt > 0 &&
+                state.servicePid > 0 && state.serviceCreatedAt > 0 && !string.IsNullOrEmpty(state.instanceId) &&
+                state.spec != null && state.spec.Validate().Length == 0 &&
+                SameProjectPath(state.spec.projectPath, projectPath) &&
+                state.spec.httpPort == httpPort && state.spec.wsPort == wsPort &&
+                state.spec.TryGetLogFilePath(out logPath);
+        }
+
+        private McpProcessProbe ProbeMcpProcessOwnership(int httpPort, int wsPort, long deadlineUtcMs = 0,
+            string expectedLogPath = null, CancellationToken token = default) =>
+            ProbeMcpProcessOwnership(httpPort, wsPort, MonotonicProbeBudget.FromUtcDeadline(deadlineUtcMs, 8000), expectedLogPath, token);
+
+        private McpProcessProbe ProbeMcpProcessOwnership(int httpPort, int wsPort, MonotonicProbeBudget budget,
+            string expectedLogPath = null, CancellationToken token = default, ServerLaunchSpec frozen = null,
+            int observedPid = 0)
+        {
+            token.ThrowIfCancellationRequested();
+            budget = budget.Cap(8000);
+            budget.ThrowIfExpired("Process ownership deadline elapsed before query.");
+#if UNITY_EDITOR_OSX
+            // Frozen launch specs are published whole. Never serialize Unity objects on this OS worker.
+            var launch = _launchState;
+            var spec = frozen ?? _frozenSpec ?? launch?.spec;
+            int pid = observedPid > 0 ? observedPid : (launch?.servicePid > 0 ? launch.servicePid : launch?.launcherPid ?? 0);
+            if (spec == null || pid <= 0 || spec.httpPort != httpPort || spec.wsPort != wsPort ||
+                !LifecycleIdentity.SamePath(spec.projectPath, CurrentProjectRoot))
+                return new McpProcessProbe(McpProcessOwnership.Unknown, null, null, "缺少当前项目的冻结启动描述或服务 PID。");
+            var identity = DarwinProcessEvidence.ReadIdentity(pid);
+            if (!identity.alive) return new McpProcessProbe(McpProcessOwnership.Unknown, null, null, "原服务进程已退出。");
+            if (launch?.verified == true && (pid != launch.servicePid || identity.createdAt != launch.serviceCreatedAt))
+                return new McpProcessProbe(McpProcessOwnership.Foreign, pid, null, "服务进程身份与冻结回执不符。");
+            VerifyMacServerProcess(spec, identity, budget);
+            token.ThrowIfCancellationRequested();
+            return new McpProcessProbe(McpProcessOwnership.CurrentUPilot, pid, null,
+                "Darwin 已核实服务进程、启动参数以及 HTTP/WS 监听。", true);
+#else
+            var launch = _launchState;
+            var hasVerifiedLaunch = TryGetVerifiedOwnershipLogPath(launch, CurrentProjectRoot, httpPort, wsPort, out var frozenLogPath);
+            expectedLogPath ??= hasVerifiedLaunch ? frozenLogPath : CurrentProjectLogPath;
+            var constrainService = hasVerifiedLaunch && LifecycleIdentity.SamePath(expectedLogPath, frozenLogPath);
+            var expectedPid = constrainService ? launch.servicePid : 0;
+            var expectedCreatedAt = constrainService ? launch.serviceCreatedAt : 0;
+            var portsByPid = SafeGetListeningPortsByPid(out var ownerQuerySucceeded, budget, token);
+            if (!ownerQuerySucceeded)
+            {
+                return new McpProcessProbe(
+                    McpProcessOwnership.Unknown,
+                    null,
+                    null,
+                    "端口归属查询暂不可用");
+            }
+
+            var candidatePids = new HashSet<int>();
+            var hasHttpOwner = false;
+            var hasWsOwner = false;
+            foreach (var entry in portsByPid)
+            {
+                if (entry.Value.Contains(httpPort))
+                {
+                    hasHttpOwner = true;
+                    candidatePids.Add(entry.Key);
+                }
+                if (entry.Value.Contains(wsPort))
+                {
+                    hasWsOwner = true;
+                    candidatePids.Add(entry.Key);
+                }
+            }
+
+            if (candidatePids.Count == 0)
+            {
+                return new McpProcessProbe(
+                    McpProcessOwnership.Unknown,
+                    null,
+                    null,
+                    "监听端口尚未映射到进程");
+            }
+            if (candidatePids.Count > 1)
+                return new McpProcessProbe(McpProcessOwnership.Foreign, null, "",
+                    "HTTP 与 Bridge 端口属于不同进程：" + string.Join(", ", candidatePids));
+
+            int? firstPid = null;
+            string firstCommandLine = null;
+            var allCommandLinesReadable = true;
+            ProcessCommandLineReadResult unreadableCommandLine = null;
+            foreach (var pid in candidatePids)
+            {
+                var commandLineRead = ProbeProcessCommandLine(pid, budget, token: token, helperTimeoutMs: 5000);
+                var commandLine = commandLineRead.LegacyValue;
+                if (!firstPid.HasValue)
+                {
+                    firstPid = pid;
+                    firstCommandLine = commandLine;
+                }
+
+                if (!IsUsableCommandLine(commandLine))
+                {
+                    allCommandLinesReadable = false;
+                    unreadableCommandLine = commandLineRead;
+                    continue;
+                }
+
+                if (IsCurrentProjectMcpCommandLine(commandLine, httpPort, wsPort, expectedLogPath))
+                {
+                    if (constrainService)
+                    {
+                        try
+                        {
+                            using var candidate = Process.GetProcessById(pid);
+                            if (pid != expectedPid || candidate.HasExited ||
+                                ServerProcessIdentity.ReadCreatedAt(candidate) != expectedCreatedAt)
+                                return new McpProcessProbe(McpProcessOwnership.Foreign, pid, commandLine,
+                                    "监听进程与已核实的冻结服务身份不符");
+                        }
+                        catch (ThreadAbortException) { throw; }
+                        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+                        catch (Exception ex)
+                        {
+                            allCommandLinesReadable = false;
+                            Logger.LifecycleFailure("process_identity_recheck_failed",
+                                $"targetPid={pid} expectedPid={expectedPid} expectedCreatedAtTicks={expectedCreatedAt} httpPort={httpPort} wsPort={wsPort}",
+                                ex, scope: "process-identity|" + pid);
+                            continue;
+                        }
+                    }
+                    budget.ThrowIfExpired("Process ownership deadline elapsed during query.");
+                    return new McpProcessProbe(
+                        McpProcessOwnership.CurrentUPilot,
+                        pid,
+                        commandLine,
+                        "监听端口与 UPilot 启动参数匹配",
+                        hasHttpOwner && hasWsOwner);
+                }
+            }
+
+            if (hasHttpOwner && hasWsOwner && allCommandLinesReadable)
+            {
+                return new McpProcessProbe(
+                    McpProcessOwnership.Foreign,
+                    firstPid,
+                    firstCommandLine,
+                    "监听端口属于非当前 UPilot 进程");
+            }
+
+            return new McpProcessProbe(
+                McpProcessOwnership.Unknown,
+                firstPid,
+                firstCommandLine,
+                allCommandLinesReadable ? "端口进程证据尚不完整" : "进程命令行暂不可读" +
+                    (unreadableCommandLine != null ? "；" + unreadableCommandLine.SafeDetail : "；已核实进程的活体身份复查失败"));
+#endif
+        }
+
+        private (int? pid, string cmdLine) FindMcpProcessByPorts()
+        {
+            var processes = FindCurrentProjectMcpProcesses();
+            if (processes.Count > 0)
+                return (processes[0].pid, processes[0].cmdLine);
+            return (null, null);
+        }
+
+        private List<(int pid, string cmdLine, long createdAtTicks)> FindCurrentProjectMcpProcesses() =>
+            FindCurrentProjectMcpProcesses(out _, out _);
+
+        private List<(int pid, string cmdLine, long createdAtTicks)> FindCurrentProjectMcpProcesses(
+            out Dictionary<int, List<int>> portsByPid, out bool portQuerySucceeded, bool stopTargetsOnly = false)
+        {
+            var remainingMaintenanceMs = _machine?.Snapshot().Operation?.Active == true ? _machine.RemainingMs : 8000;
+            if (remainingMaintenanceMs <= 0) throw new TimeoutException("Maintenance deadline elapsed before process identity query.");
+            var probeBudgetMs = (int)Math.Min(8000, remainingMaintenanceMs);
+            const int maxCandidates = 128;
+            var timer = Stopwatch.StartNew();
+            portsByPid = new Dictionary<int, List<int>>();
+            portQuerySucceeded = false;
+            var candidatePids = new HashSet<int>();
+            long portQueryMs = 0;
+            long candidateMs = 0;
+            int verified = 0;
+            int? queryExitCode = null;
+            long queryMs = 0;
+            string queryFailure = "";
+            try
+            {
+                portsByPid = SafeGetListeningPortsByPid(out portQuerySucceeded);
+                portQueryMs = timer.ElapsedMilliseconds;
+                if (_trackedProcessId.HasValue) candidatePids.Add(_trackedProcessId.Value);
+                foreach (var entry in portsByPid)
+                    if (entry.Value.Contains(HttpPort) || entry.Value.Contains(WsPort)) candidatePids.Add(entry.Key);
+                if (!stopTargetsOnly)
+                {
+                    AddProcessIdsByName(candidatePids, "python");
+                    AddProcessIdsByName(candidatePids, "python3");
+                    AddProcessIdsByName(candidatePids, "py");
+                    foreach (var process in Process.GetProcesses())
+                    {
+                        try
+                        {
+                            if (process.ProcessName.IndexOf("upilot", StringComparison.OrdinalIgnoreCase) >= 0)
+                                candidatePids.Add(process.Id);
+                        }
+                        catch { }
+                        finally { process.Dispose(); }
+                    }
+                }
+                candidateMs = timer.ElapsedMilliseconds - portQueryMs;
+                if (!portQuerySucceeded) throw new InvalidOperationException("监听端口归属查询失败。");
+                if (candidatePids.Count > maxCandidates)
+                    throw new InvalidOperationException("进程归属候选数超过安全上限。");
+                if (timer.ElapsedMilliseconds >= probeBudgetMs)
+                    throw new TimeoutException("进程归属识别超过 8 秒，未授权停止未核实的进程。");
+                var result = new List<(int pid, string cmdLine, long createdAtTicks)>();
+                if (candidatePids.Count == 0) return result;
+                var before = new Dictionary<int, long>();
+                foreach (var pid in candidatePids)
+                {
+                    if (timer.ElapsedMilliseconds >= probeBudgetMs)
+                        throw new TimeoutException("进程归属识别超过 8 秒，未授权停止未核实的进程。");
+                    try { using var process = Process.GetProcessById(pid); before[pid] = ServerProcessIdentity.ReadCreatedAt(process); }
+                    catch (ArgumentException) { /* An already exited candidate cannot be stopped. */ }
+                }
+                if (before.Count == 0) return result;
+                var selected = ResolveVerifiedCandidates(before, ids =>
+                {
+                    var queryStart = timer.ElapsedMilliseconds;
+                    try { return QueryCandidateCommandLines(ids, timer, probeBudgetMs, out queryExitCode); }
+                    finally { queryMs = timer.ElapsedMilliseconds - queryStart; }
+                }, pid =>
+                {
+                    using var process = Process.GetProcessById(pid);
+                    if (process.HasExited) throw new InvalidOperationException("候选进程已退出。");
+                    return ServerProcessIdentity.ReadCreatedAt(process);
+                }, HttpPort, WsPort, () => timer.ElapsedMilliseconds >= probeBudgetMs, out verified);
+                result.AddRange(selected);
+                return result;
+            }
+            catch (Exception ex) { queryFailure = ex is TimeoutException ? "timeout" : ex.GetType().Name; throw; }
+            finally
+            {
+                // Process observations never control lifecycle or diagnostics outcomes.
+            }
+        }
+
+        // The query and process clock are injectable only inside this bounded internal seam.
+        // No test path invokes Kill, netstat, wmic, or Bridge.Stop.
+        internal static List<(int pid, string cmdLine, long createdAtTicks)> ResolveVerifiedCandidates(
+            Dictionary<int, long> before, Func<IEnumerable<int>, Dictionary<int, string>> query,
+            Func<int, long> createdAtTicks, int httpPort, int wsPort,
+            Func<bool> budgetExpired, out int verified, Func<string, bool> belongs = null)
+        {
+            verified = 0;
+            var commands = query(before.Keys);
+            var selected = new List<(int pid, string cmdLine, long createdAtTicks)>();
+            foreach (var entry in before)
+            {
+                if (budgetExpired()) throw new TimeoutException("进程归属识别超过 8 秒，未授权停止未核实的进程。");
+                if (!commands.TryGetValue(entry.Key, out var cmdLine) || !IsUsableCommandLine(cmdLine))
+                    throw new InvalidOperationException("候选进程命令行缺失或不可读，停止操作未获授权。");
+                long after;
+                try { after = createdAtTicks(entry.Key); }
+                catch (ArgumentException) { throw new InvalidOperationException("候选进程身份在核验期间发生变化。"); }
+                if (after != entry.Value)
+                    throw new InvalidOperationException("候选进程身份在核验期间发生变化。");
+                verified++;
+                if (belongs != null ? belongs(cmdLine) : IsCurrentProjectMcpCommandLine(cmdLine, httpPort, wsPort))
+                    selected.Add((entry.Key, cmdLine, entry.Value));
+            }
+            return selected;
+        }
+
+        private const int MaxCandidateQueryOutputChars = 1024 * 1024;
+
+        internal static Dictionary<int, string> ParseCandidateCommandLines(string output, ICollection<int> requested)
+        {
+            if (output == null || output.Length > MaxCandidateQueryOutputChars)
+                throw new InvalidOperationException("进程命令行批量查询输出缺失或超过安全上限。");
+            var found = new Dictionary<int, string>();
+            string commandLine = null;
+            int? pid = null;
+            void Finish()
+            {
+                if (pid.HasValue)
+                {
+                    if (!requested.Contains(pid.Value) || commandLine == null || found.ContainsKey(pid.Value))
+                        throw new FormatException("进程命令行批量查询返回无效记录。");
+                    found.Add(pid.Value, commandLine);
+                }
+                else if (commandLine != null) throw new FormatException("进程命令行记录缺少 PID。");
+                pid = null;
+                commandLine = null;
+            }
+            foreach (var line in output.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+            {
+                if (string.IsNullOrWhiteSpace(line)) { Finish(); continue; }
+                var index = line.IndexOf('=');
+                if (index <= 0) throw new FormatException("进程命令行批量查询格式无效。");
+                var key = line.Substring(0, index).Trim().TrimStart('\ufeff');
+                var value = line.Substring(index + 1).Trim();
+                if (key.Equals("ProcessId", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (pid.HasValue || !int.TryParse(value, out var parsed) || parsed <= 0)
+                        throw new FormatException("进程 PID 字段无效。");
+                    pid = parsed;
+                }
+                else if (key.Equals("CommandLine", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (commandLine != null) throw new FormatException("进程命令行字段重复。");
+                    commandLine = value;
+                }
+                else throw new FormatException("进程命令行批量查询存在未知字段。");
+            }
+            Finish();
+            return found;
+        }
+
+        private static Dictionary<int, string> QueryCandidateCommandLines(IEnumerable<int> pids,
+            Stopwatch timer, int budgetMs, out int? exitCode)
+        {
+            exitCode = null;
+#if UNITY_EDITOR_WIN
+            var ids = pids.OrderBy(id => id).ToArray();
+            var filter = string.Join(" or ", ids.Select(id => "ProcessId=" + id));
+            var psi = new ProcessStartInfo
+            {
+                FileName = "wmic",
+                Arguments = "process where \"(" + filter + ")\" get ProcessId,CommandLine /format:list",
+                RedirectStandardOutput = true,
+                RedirectStandardError = false,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            if (timer.ElapsedMilliseconds >= budgetMs) throw new TimeoutException("进程命令行查询前原期限已到。");
+            using var process = Process.Start(psi) ?? throw new InvalidOperationException("无法启动进程命令行查询。");
+            try
+            {
+                var output = new StringBuilder();
+                var buffer = new char[2048];
+                while (true)
+                {
+                    var remaining = budgetMs - (int)timer.ElapsedMilliseconds;
+                    if (remaining <= 0) throw new TimeoutException("进程归属识别超过 8 秒，未授权停止未核实的进程。");
+                    var read = process.StandardOutput.ReadAsync(buffer, 0, buffer.Length);
+                    if (!read.Wait(remaining)) throw new TimeoutException("进程命令行批量查询超时。");
+                    if (read.Result == 0) break;
+                    output.Append(buffer, 0, read.Result);
+                    if (output.Length > MaxCandidateQueryOutputChars) throw new InvalidOperationException("进程命令行批量查询输出超过安全上限。");
+                }
+                var waitMs = budgetMs - (int)timer.ElapsedMilliseconds;
+                if (waitMs <= 0 || !process.WaitForExit(waitMs)) throw new TimeoutException("进程命令行批量查询超时。");
+                exitCode = process.ExitCode;
+                if (exitCode != 0) throw new InvalidOperationException("进程命令行批量查询失败，退出码=" + exitCode);
+                var commands = ParseCandidateCommandLines(output.ToString(), ids);
+                if (timer.ElapsedMilliseconds >= budgetMs) throw new TimeoutException("进程命令行批量查询超过原定期限。");
+                return commands;
+            }
+            catch
+            {
+                if (!process.HasExited) { try { process.Kill(); } catch { } }
+                throw;
+            }
+#else
+            throw new PlatformNotSupportedException("当前平台未实现进程归属批量查询。");
+#endif
+        }
+
+        private static void AddProcessIdsByName(HashSet<int> target, string processName)
+        {
+            foreach (var process in Process.GetProcessesByName(processName))
+            {
+                try
+                {
+                    target.Add(process.Id);
+                }
+                finally
+                {
+                    process.Dispose();
+                }
+            }
+        }
+
+        private bool IsTrackedProcessAlive()
+        {
+            if (!_trackedProcessId.HasValue)
+                return false;
+
+            try
+            {
+                using var process = Process.GetProcessById(_trackedProcessId.Value);
+                if (!process.HasExited && _trackedProcessCreatedAtTicks > 0 &&
+                    ServerProcessIdentity.ReadCreatedAt(process) == _trackedProcessCreatedAtTicks)
+                    return true;
+            }
+            catch
+            {
+            }
+
+            _trackedProcessId = null;
+            DisposeTrackedProcess();
+            return false;
+        }
+
+        internal static bool IsCurrentProjectMcpCommandLine(string cmdLine, int httpPort, int wsPort, string expectedLogPath = null)
+        {
+            return IsUPilotMcpLike(cmdLine) &&
+                   HasCommandLinePort(cmdLine, "--http-port", httpPort) &&
+                   HasCommandLinePort(cmdLine, "--port", wsPort) &&
+                   HasCurrentProjectLogPath(cmdLine, expectedLogPath);
+        }
+
+        private static bool HasCurrentProjectLogPath(string cmdLine, string expectedLogPath)
+        {
+            var match = Regex.Match(cmdLine,
+                "(?:^|\\s)--log-file(?:\\s+|=)(?:\"([^\"]+)\"|(\\S+))",
+                RegexOptions.IgnoreCase);
+            if (!match.Success) return false;
+            var path = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+            if (!Path.IsPathRooted(path)) return false;
+            try
+            {
+                return string.Equals(Path.GetFullPath(path), Path.GetFullPath(expectedLogPath ?? CurrentProjectLogPath),
+                    Path.DirectorySeparatorChar == '\\'
+                        ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static bool HasCommandLinePort(string cmdLine, string argument, int port)
+        {
+            if (string.IsNullOrWhiteSpace(cmdLine))
+                return false;
+
+            var pattern = $@"(?:^|\s){Regex.Escape(argument)}(?:\s+|=){port}(?=\s|$)";
+            return Regex.IsMatch(cmdLine, pattern, RegexOptions.IgnoreCase);
+        }
+
+        private static bool IsUPilotMcpLike(string cmdLine)
+        {
+            if (string.IsNullOrWhiteSpace(cmdLine)) return false;
+            return cmdLine.IndexOf("run_upilot_mcp.py", StringComparison.OrdinalIgnoreCase) >= 0
+                || cmdLine.IndexOf("upilot-mcp", StringComparison.OrdinalIgnoreCase) >= 0
+                || cmdLine.IndexOf("upilot_mcp", StringComparison.OrdinalIgnoreCase) >= 0
+                || cmdLine.IndexOf("upilot-mcp-server", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsUsableCommandLine(string commandLine)
+        {
+            if (string.IsNullOrWhiteSpace(commandLine))
+                return false;
+
+            return commandLine != "(读取命令行失败)" &&
+                   commandLine != "(空)" &&
+                   commandLine != "(当前平台未实现命令行读取)";
+        }
+
+        private static Dictionary<int, List<int>> SafeGetListeningPortsByPid(out bool success, long deadlineUtcMs = 0,
+            CancellationToken token = default) =>
+            SafeGetListeningPortsByPid(out success, MonotonicProbeBudget.FromUtcDeadline(deadlineUtcMs, 2100), token);
+
+        private static Dictionary<int, List<int>> SafeGetListeningPortsByPid(out bool success, MonotonicProbeBudget budget,
+            CancellationToken token = default)
+        {
+            var result = ReadListeningPortOwnership(budget, token);
+            success = result.Success;
+            return result.PortsByPid;
+        }
+
+        private static PortOwnershipReadResult ReadListeningPortOwnership(MonotonicProbeBudget budget,
+            CancellationToken token = default)
+        {
+            var result = UPilotPortOwnershipQuery.Read(budget, token);
+            const string scope = "process-port-ownership";
+            if (result.Success) Logger.CloseDiagnostics(scope);
+            else Logger.LifecycleFailure("process_port_ownership_failed", result.SafeDetail,
+                result.Exception ?? new InvalidOperationException("监听端口归属未知。"), scope: scope);
+            return result;
+        }
+
+        private static int SafeParsePortFromEndpoint(string endpoint)
+        {
+            if (string.IsNullOrWhiteSpace(endpoint))
+                return -1;
+
+            int idx = endpoint.LastIndexOf(':');
+            if (idx < 0 || idx >= endpoint.Length - 1)
+                return -1;
+
+            var portText = endpoint.Substring(idx + 1).Trim();
+            return int.TryParse(portText, out var port) ? port : -1;
+        }
+
+        internal static string GetProcessCommandLineForDiagnostics(int pid, long deadlineUtcMs = 0)
+            => ProbeProcessCommandLine(pid, deadlineUtcMs).LegacyValue;
+
+        private static string GetProcessCommandLineForDiagnostics(int pid, MonotonicProbeBudget budget)
+            => ProbeProcessCommandLine(pid, budget).LegacyValue;
+    }
+}

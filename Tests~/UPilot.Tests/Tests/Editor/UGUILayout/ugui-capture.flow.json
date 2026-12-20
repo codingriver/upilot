@@ -1,0 +1,20 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "ugui-canvas-capture-acceptance",
+  "subtitle": "UGUI three Canvas modes, original FastCapture and verified cleanup",
+  "budget": { "totalMs": 350000 },
+  "caseDefinitions": [{
+    "caseId": "ugui-capture",
+    "normal": {
+      "kind": "Action",
+      "nodeId": "capture-three-canvases",
+      "stepId": "test.ugui.capture_canvases",
+      "arguments": { "outputDirectory": "Logs/UPilot/Reports/UGUILayout/Acceptance" },
+      "timeoutMs": 120000,
+      "cleanupTimeoutMs": 15000
+    },
+    "finally": { "kind": "Sequence", "nodeId": "finally", "children": [] }
+  }],
+  "suite": { "group": "UGUI Layout", "items": [{ "selectionId": "ugui-three-canvas-capture", "caseId": "ugui-capture", "tier": 1000, "inputs": {} }] }
+}

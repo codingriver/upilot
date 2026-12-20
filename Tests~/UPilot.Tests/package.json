@@ -1,0 +1,11 @@
+{
+  "name": "io.github.codingriver.upilot.tests",
+  "version": "0.1.0",
+  "displayName": "UPilot Internal Tests",
+  "description": "Shared internal regression tests and fixtures for the UPilot repository acceptance projects.",
+  "unity": "2022.3",
+  "dependencies": {
+    "io.github.codingriver.upilot": "0.3.67",
+    "com.unity.test-framework": "1.4.6"
+  }
+}

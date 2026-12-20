@@ -1,0 +1,842 @@
+﻿{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "FastCapture Flow integration",
+  "budget": {
+    "totalMs": 3600000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "contracts",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "contracts/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "contracts/contracts",
+            "stepId": "acceptance.fast_capture_flow_contract",
+            "arguments": {},
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "contracts/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "captures",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "captures/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "captures/open",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "open"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/window-ready",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/disabled",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-window",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-shorthand",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": ":CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-missing",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": ":NoSuch.FlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-no-fixture",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "fixtureHost"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-game-edit",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "gameView"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/duplicate",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "duplicate"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-ambiguous",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/unduplicate",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "unduplicate"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/hold",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "hold"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/auto-busy",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/release",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/color",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "captures/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "captures/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/verify-color",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "verify",
+              "expected": 1
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "captures/color",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/region",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ],
+              "Region": {
+                "X": 4,
+                "Y": 5,
+                "Width": 32,
+                "Height": 16
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "captures/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "captures/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/verify-region",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "verify",
+              "expected": 1
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "captures/region",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/depth-targets",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "depth"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/depth",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "captures/depth-targets",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "captures/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            },
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/verify-depth",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "verify",
+              "expected": 4
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "captures/depth",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/multi-targets",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "multi-depth"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/multi-depth",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "captures/multi-targets",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/verify-multi",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "verify",
+              "expected": 12
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "captures/multi-depth",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/window-targets",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "window"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/window-explicit",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "editorWindow"
+                }
+              ]
+            },
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "captures/window-targets",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              }
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/verify-window",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "verify",
+              "expected": 1
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "paths": {
+                "output": {
+                  "nodeId": "captures/window-explicit",
+                  "scope": "currentCase",
+                  "path": "/savedPaths"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "captures/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "captures/finally-auto",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/finally-drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "captures/close",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "occupied",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "occupied/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "occupied/open",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "open"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "occupied/occupied",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "occupied/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputFilePath": {
+                "output": {
+                  "nodeId": "occupied/open",
+                  "scope": "currentCase",
+                  "path": "/occupied"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "occupied/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "occupied/close",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "FLOW_FASTCAPTURE_PATHOCCUPIED"
+      ]
+    },
+    {
+      "caseId": "business-failure",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "business-failure/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "business-failure/open",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "open"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "business-failure/ready",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "business-failure/business-failure",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "fail"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "business-failure/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "business-failure/failure-finally",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "fastcapturetarget": "editorWindow:CodingRiver.UPilot.Acceptance.FastCaptureFlowWindow"
+          },
+          {
+            "kind": "Action",
+            "nodeId": "business-failure/drain",
+            "stepId": "upilot.wait_seconds",
+            "arguments": {
+              "seconds": 0.35
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "business-failure/close",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "FASTCAPTURE_EXPECTED_FAILURE"
+      ]
+    },
+    {
+      "caseId": "explicit-busy",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "explicit-busy/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "explicit-busy/open",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "open"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "explicit-busy/hold",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "hold"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "explicit-busy/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ]
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "explicit-busy/open",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "explicit-busy/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "explicit-busy/release",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "release"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "explicit-busy/close",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "FLOW_FASTCAPTURE_BUSY"
+      ]
+    },
+    {
+      "caseId": "partial",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "partial/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "partial/open",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "open"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "partial/targets",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "partial"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "partial/capture",
+            "stepId": "upilot.fast_capture",
+            "arguments": {
+              "Targets": [
+                {
+                  "Kind": "camera"
+                }
+              ],
+              "CompletionPolicy": "bestEffort"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000,
+            "bindings": {
+              "Targets": {
+                "output": {
+                  "nodeId": "partial/targets",
+                  "scope": "currentCase",
+                  "path": "/targets"
+                }
+              },
+              "OutputDirectory": {
+                "output": {
+                  "nodeId": "partial/open",
+                  "scope": "currentCase",
+                  "path": "/directory"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "partial/finally",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "partial/close",
+            "stepId": "acceptance.fast_capture_flow_fixture",
+            "arguments": {
+              "action": "close"
+            },
+            "timeoutMs": 30000,
+            "cleanupTimeoutMs": 10000
+          }
+        ]
+      },
+      "expectedResult": "Failed",
+      "expectedErrorCodes": [
+        "FLOW_FASTCAPTURE_FAILED"
+      ]
+    }
+  ],
+  "selection": [
+    {
+      "selectionId": "contracts/default",
+      "caseId": "contracts",
+      "inputs": {}
+    },
+    {
+      "selectionId": "captures/default",
+      "caseId": "captures",
+      "inputs": {}
+    },
+    {
+      "selectionId": "occupied/default",
+      "caseId": "occupied",
+      "inputs": {}
+    },
+    {
+      "selectionId": "business-failure/default",
+      "caseId": "business-failure",
+      "inputs": {}
+    },
+    {
+      "selectionId": "explicit-busy/default",
+      "caseId": "explicit-busy",
+      "inputs": {}
+    },
+    {
+      "selectionId": "partial/default",
+      "caseId": "partial",
+      "inputs": {}
+    }
+  ]
+}

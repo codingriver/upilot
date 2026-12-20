@@ -1,0 +1,295 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Console diagnostics versus business verdicts",
+  "budget": {
+    "totalMs": 900000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "unmatched",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "unmatched/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "unmatched/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "unmatched/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "unmatched/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "unmatched/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.25
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "unmatched/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "deny",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "deny/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "deny/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deny/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "deny/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "deny/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.25
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [
+        {
+          "id": "probe-deny",
+          "action": "deny",
+          "levels": [
+            "Error"
+          ],
+          "messageContains": "UPILOT_CONSOLE_PROBE error",
+          "nodeIds": [
+            "deny/probe"
+          ]
+        }
+      ],
+      "expectedErrorCodes": [
+        "STEP_CONSOLE_POLICY_FAILED"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "deny/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "exceeded-allow",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "exceeded-allow/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "exceeded-allow/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "exceeded-allow/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": true
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "exceeded-allow/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "exceeded-allow/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.25
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [
+        {
+          "id": "probe-budget",
+          "action": "allow",
+          "levels": [
+            "Error",
+            "Exception",
+            "Assert"
+          ],
+          "messageContains": "UPILOT_CONSOLE_PROBE",
+          "maximumCount": 2
+        }
+      ],
+      "expectedErrorCodes": [
+        "STEP_CONSOLE_POLICY_FAILED"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "exceeded-allow/finally",
+        "children": []
+      }
+    },
+    {
+      "caseId": "wrong-height",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "wrong-height/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "wrong-height/capture",
+            "stepId": "upilot.console_capture_start",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "wrong-height/probe",
+            "stepId": "acceptance.console_policy_probe",
+            "arguments": {
+              "emitNoise": false
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "wrong-height/height",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "approx",
+              "tolerance": 0.001
+            },
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "wrong-height/probe",
+                  "scope": "currentCase",
+                  "path": "/height"
+                }
+              },
+              "expected": {
+                "literal": 1.5
+              }
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 2000
+          }
+        ]
+      },
+      "logPolicy": [],
+      "expectedErrorCodes": [
+        "FLOW_ASSERT_OUTPUT_MISMATCH"
+      ],
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "wrong-height/finally",
+        "children": []
+      }
+    }
+  ],
+  "suite": {
+    "group": "报告与日志",
+    "items": [
+      {
+        "selectionId": "unmatched",
+        "caseId": "unmatched",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "未命中日志规则仍断言业务结果"
+      },
+      {
+        "selectionId": "deny",
+        "caseId": "deny",
+        "inputs": {}
+      },
+      {
+        "selectionId": "exceeded-allow",
+        "caseId": "exceeded-allow",
+        "inputs": {}
+      },
+      {
+        "selectionId": "wrong-height",
+        "caseId": "wrong-height",
+        "inputs": {},
+        "tier": 1000,
+        "subtitle": "无日志错误时仍检出业务值错误"
+      }
+    ]
+  }
+}

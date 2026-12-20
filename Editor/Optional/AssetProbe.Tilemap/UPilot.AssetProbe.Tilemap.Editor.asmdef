@@ -1,0 +1,8 @@
+{
+  "name": "UPilot.AssetProbe.Tilemap.Editor",
+  "references": ["Codingriver.AssetProbe.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "defineConstraints": ["!UPILOT_DISABLE_ASSETPROBE", "UPILOT_ASSETPROBE_TILEMAP"],
+  "versionDefines": [{"name":"com.unity.modules.tilemap","expression":"1.0.0","define":"UPILOT_ASSETPROBE_TILEMAP"}]
+}

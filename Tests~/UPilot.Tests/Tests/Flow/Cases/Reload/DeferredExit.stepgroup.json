@@ -1,0 +1,14 @@
+{
+  "schema": "upilot.flow.stepgroup",
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "kind": "Action",
+      "nodeId": "exit",
+      "stepId": "upilot.enter_edit_mode",
+      "arguments": {},
+      "timeoutMs": 180000,
+      "cleanupTimeoutMs": 15000
+    }
+  ]
+}

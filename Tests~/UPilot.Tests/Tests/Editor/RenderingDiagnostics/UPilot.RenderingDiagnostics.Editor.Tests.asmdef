@@ -1,0 +1,7 @@
+{
+  "name": "UPilot.RenderingDiagnostics.Editor.Tests",
+  "references": ["UPilot.Diagnostics.Editor", "UPilot.Editor", "UPilot.Rendering.Facts.Editor", "UPilot.RenderingDiagnostics.Editor", "UPilot.RenderingDiagnostics.Integration.Editor", "UPilot.RenderingDiagnostics.Flow.Editor", "UPilot.Flow.Contracts", "UPilot.Flow.Editor"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS", "!UPILOT_DISABLE_RENDERING_DIAGNOSTICS"]
+}

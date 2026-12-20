@@ -1,0 +1,286 @@
+{
+  "format": "upilot.flow",
+  "schemaVersion": 2,
+  "name": "Scoped tracer contracts",
+  "budget": {
+    "totalMs": 500000
+  },
+  "caseDefinitions": [
+    {
+      "caseId": "provider",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "provider/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "provider/install",
+            "stepId": "upilot.tracer_install",
+            "arguments": {
+              "target": "test.flow.trace.property"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider/act",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Tests.FlowTraceContractPoint",
+              "methodName": "Exercise",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": 87
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider/release",
+            "stepId": "upilot.tracer_uninstall",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "sessionId": {
+                "output": {
+                  "nodeId": "provider/install",
+                  "scope": "currentCase",
+                  "path": "/sessionId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider/assert-hitCount",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "provider/release",
+                  "scope": "currentCase",
+                  "path": "/hitCount"
+                }
+              },
+              "expected": {
+                "literal": 2
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider/assert-released",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "provider/release",
+                  "scope": "currentCase",
+                  "path": "/released"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider/assert-coverage",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "provider/release",
+                  "scope": "currentCase",
+                  "path": "/coverage"
+                }
+              },
+              "expected": {
+                "literal": "Complete"
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "provider/finally",
+        "children": []
+      },
+      "finallyTimeoutMs": 5000
+    },
+    {
+      "caseId": "provider-zero",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "provider-zero/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "provider-zero/install",
+            "stepId": "upilot.tracer_install",
+            "arguments": {
+              "target": "test.flow.trace.property"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider-zero/release",
+            "stepId": "upilot.tracer_uninstall",
+            "arguments": {},
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "sessionId": {
+                "output": {
+                  "nodeId": "provider-zero/install",
+                  "scope": "currentCase",
+                  "path": "/sessionId"
+                }
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider-zero/assert-hitCount",
+            "stepId": "upilot.assert_output.number",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "provider-zero/release",
+                  "scope": "currentCase",
+                  "path": "/hitCount"
+                }
+              },
+              "expected": {
+                "literal": 0
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider-zero/assert-released",
+            "stepId": "upilot.assert_output.boolean",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "provider-zero/release",
+                  "scope": "currentCase",
+                  "path": "/released"
+                }
+              },
+              "expected": {
+                "literal": true
+              }
+            }
+          },
+          {
+            "kind": "Action",
+            "nodeId": "provider-zero/assert-coverage",
+            "stepId": "upilot.assert_output.string",
+            "arguments": {
+              "op": "eq"
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000,
+            "bindings": {
+              "actual": {
+                "output": {
+                  "nodeId": "provider-zero/release",
+                  "scope": "currentCase",
+                  "path": "/coverage"
+                }
+              },
+              "expected": {
+                "literal": "Complete"
+              }
+            }
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "provider-zero/finally",
+        "children": []
+      },
+      "finallyTimeoutMs": 5000
+    },
+    {
+      "caseId": "ownership-faults",
+      "normal": {
+        "kind": "Sequence",
+        "nodeId": "faults/normal",
+        "children": [
+          {
+            "kind": "Action",
+            "nodeId": "faults/test",
+            "stepId": "upilot.method_call",
+            "arguments": {
+              "typeName": "CodingRiver.UPilot.Tests.FlowTraceContractPoint",
+              "methodName": "PartialFailure",
+              "parameterTypeNames": [],
+              "parameters": [],
+              "expected": 2
+            },
+            "timeoutMs": 10000,
+            "cleanupTimeoutMs": 1000
+          }
+        ]
+      },
+      "finally": {
+        "kind": "Sequence",
+        "nodeId": "faults/finally",
+        "children": []
+      },
+      "finallyTimeoutMs": 5000
+    }
+  ],
+  "suite": [
+    {
+      "selectionId": "provider",
+      "caseId": "provider",
+      "inputs": {}
+    },
+    {
+      "selectionId": "provider-zero",
+      "caseId": "provider-zero",
+      "inputs": {}
+    },
+    {
+      "selectionId": "ownership-faults",
+      "caseId": "ownership-faults",
+      "inputs": {}
+    }
+  ]
+}

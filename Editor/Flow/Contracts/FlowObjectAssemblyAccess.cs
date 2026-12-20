@@ -1,0 +1,8 @@
+﻿[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.Core")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.Editor")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.Core.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.Tools.Editor")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Editor")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Editor.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.Flow.UPilotIntegration.Editor")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UPilot.ReportStorage.Acceptance")]
