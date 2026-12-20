@@ -1,9 +1,6 @@
-name: UPilot Contract Quality
+name: Tests
 
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -35,3 +32,50 @@ jobs:
         with:
           name: upilot-quality-${{ matrix.os }}-${{ github.sha }}
           path: Logs/UPilot/Reports/Quality/
+
+  verify-python-environment:
+    name: Verify Python ${{ matrix.python }}${{ matrix.second_python && format(' / {0}', matrix.second_python) || '' }} (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, python: "3.11", second_python: "" }
+          - { runner: windows-latest, python: "3.12", second_python: "" }
+          - { runner: windows-latest, python: "3.13", second_python: "" }
+          - { runner: windows-latest, python: "3.14", second_python: "" }
+          - { runner: macos-15-intel, python: "3.11", second_python: "3.12" }
+          - { runner: macos-15-intel, python: "3.13", second_python: "3.14" }
+          - { runner: macos-15, python: "3.11", second_python: "3.12" }
+          - { runner: macos-15, python: "3.13", second_python: "3.14" }
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: primary
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify Python ${{ matrix.python }}
+        shell: pwsh
+        env:
+          UPILOT_PYTHON: ${{ steps.primary.outputs.python-path }}
+        run: &verify_python_runtime |
+          & $env:UPILOT_PYTHON -m pip --isolated --disable-pip-version-check install --require-hashes --only-binary=:all: -r upilotserver~/deploy/requirements-runtime.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:UPILOT_PYTHON -m pip --isolated check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:UPILOT_PYTHON -I -B -c "import mcp, yaml, PIL, uvicorn; from mcp.server.fastmcp import FastMCP; from websockets.server import WebSocketServerProtocol"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:UPILOT_PYTHON -I -B upilotserver~/run_upilot_mcp.py --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - id: secondary
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && matrix.second_python != '' }}
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.second_python }}
+      - name: Verify Python ${{ matrix.second_python }}
+        if: ${{ !cancelled() && steps.secondary.outcome == 'success' }}
+        shell: pwsh
+        env:
+          UPILOT_PYTHON: ${{ steps.secondary.outputs.python-path }}
+        run: *verify_python_runtime

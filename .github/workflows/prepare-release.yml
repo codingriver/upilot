@@ -18,10 +18,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prepare-release:
+  release:
     runs-on: windows-latest
     permissions:
-      actions: write
+      actions: read
       contents: write
     env:
       PYTHONDONTWRITEBYTECODE: "1"
@@ -50,39 +50,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           UPILOT_VERSION: ${{ inputs.version }}
+          UPILOT_ACCEPTANCE_RUN_ID: ${{ inputs.acceptanceRunId }}
         run: |
-          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Release preparation requires main.' }
+          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Release requires main.' }
           $raw = $env:UPILOT_VERSION.Trim()
           if ($raw -notmatch '^v?([0-9]+\.[0-9]+\.[0-9]+)$') { throw 'Release version must use MAJOR.MINOR.PATCH.' }
           $version = $Matches[1]
           $tag = "v$version"
+          $acceptance = ([string]$env:UPILOT_ACCEPTANCE_RUN_ID).Trim()
+          if ($acceptance -and $acceptance -notmatch '^[0-9]+$') { throw 'Unity acceptance run ID must be numeric.' }
           $source = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $source -ne $env:GITHUB_SHA) { throw 'Checkout does not match the dispatched source.' }
-          git fetch origin main --tags
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python upilotserver~/scripts/check_release_remote.py --source-commit $source --tag $tag
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "source=$source" >> $env:GITHUB_OUTPUT
+          "acceptance=$acceptance" >> $env:GITHUB_OUTPUT
 
-      - name: Confirm successful source CI
-        id: quality
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          UPILOT_SOURCE: ${{ steps.release.outputs.source }}
-          UPILOT_ACCEPTANCE_RUN_ID: ${{ inputs.acceptanceRunId }}
-        run: |
-          python upilotserver~/scripts/verify_release_ci.py --source-commit $env:UPILOT_SOURCE --status-only
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Commit release versions
+      - name: Commit release versions and prepare tag
         id: release_commit
         shell: pwsh
         env:
           UPILOT_VERSION: ${{ steps.release.outputs.version }}
           UPILOT_TAG: ${{ steps.release.outputs.tag }}
+          UPILOT_ACCEPTANCE_RUN_ID: ${{ steps.release.outputs.acceptance }}
         run: |
           python upilotserver~/deploy/sync_release_version.py $env:UPILOT_VERSION
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -99,7 +91,48 @@ jobs:
           } elseif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $releaseCommit = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $message = "Release $env:UPILOT_TAG"
+          if ($env:UPILOT_ACCEPTANCE_RUN_ID) { $message += "`nUPilot-Acceptance-Run: $env:UPILOT_ACCEPTANCE_RUN_ID" }
+          git tag -a $env:UPILOT_TAG -m $message
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "commit=$releaseCommit" >> $env:GITHUB_OUTPUT
+
+      - name: Verify supplied Unity release evidence
+        if: ${{ steps.release.outputs.acceptance != '' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPILOT_TAG: ${{ steps.release.outputs.tag }}
+          UPILOT_ACCEPTANCE_RUN_ID: ${{ steps.release.outputs.acceptance }}
+        run: |
+          @'
+          import json
+          import os
+          from pathlib import Path
+          from runpy import run_path
+
+          verify = run_path("upilotserver~/src/upilot_mcp/release_evidence.py")["verify_release_evidence"]
+          evidence = verify(Path.cwd(), os.environ["UPILOT_ACCEPTANCE_RUN_ID"], os.environ["UPILOT_TAG"])
+          print(json.dumps(evidence))
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build and validate release assets
+        shell: pwsh
+        env:
+          UPILOT_VERSION: ${{ steps.release.outputs.version }}
+          UPILOT_RELEASE_COMMIT: ${{ steps.release_commit.outputs.commit }}
+        run: |
+          python -m pip install "uv==0.13.12"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python skills/upilot-mcp/scripts/render_skill_pack.py --write
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv lock --directory upilotserver~ --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv export --directory upilotserver~ --locked --no-dev --no-emit-project --no-annotate --format requirements.txt --output-file deploy/requirements-runtime.candidate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python upilotserver~/deploy/write_python_release.py --commit $env:UPILOT_RELEASE_COMMIT --version $env:UPILOT_VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Push release commit and tag
         shell: pwsh
@@ -108,35 +141,20 @@ jobs:
           UPILOT_SOURCE: ${{ steps.release.outputs.source }}
           UPILOT_TAG: ${{ steps.release.outputs.tag }}
           UPILOT_RELEASE_COMMIT: ${{ steps.release_commit.outputs.commit }}
-          UPILOT_ACCEPTANCE_RUN_ID: ${{ inputs.acceptanceRunId }}
         run: |
-          if ((git rev-parse HEAD).Trim() -ne $env:UPILOT_RELEASE_COMMIT) { throw 'Release commit changed.' }
+          $tagCommit = (git rev-parse "$($env:UPILOT_TAG)^{commit}").Trim()
+          if ($LASTEXITCODE -ne 0 -or $tagCommit -ne $env:UPILOT_RELEASE_COMMIT) { throw 'Release tag commit changed.' }
           python upilotserver~/scripts/check_release_remote.py --source-commit $env:UPILOT_SOURCE --tag $env:UPILOT_TAG
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $message = "Release $env:UPILOT_TAG"
-          $acceptance = ([string]$env:UPILOT_ACCEPTANCE_RUN_ID).Trim()
-          if ($acceptance) { $message += "`nUPilot-Acceptance-Run: $acceptance" }
-          git tag -a $env:UPILOT_TAG -m $message
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Reject a concurrent main change after the remote check.
-          git push "--force-with-lease=refs/heads/main:$($env:UPILOT_SOURCE)" origin "$($env:UPILOT_RELEASE_COMMIT):refs/heads/main"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python upilotserver~/scripts/check_release_remote.py --source-commit $env:UPILOT_RELEASE_COMMIT --tag $env:UPILOT_TAG
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git push origin "refs/tags/$($env:UPILOT_TAG):refs/tags/$($env:UPILOT_TAG)"
+          git push --atomic "--force-with-lease=refs/heads/main:$($env:UPILOT_SOURCE)" origin "$($env:UPILOT_RELEASE_COMMIT):refs/heads/main" "refs/tags/$($env:UPILOT_TAG)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Dispatch tag build
+      - name: Publish release assets
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          UPILOT_VERSION: ${{ steps.release.outputs.version }}
           UPILOT_TAG: ${{ steps.release.outputs.tag }}
-          UPILOT_SOURCE: ${{ steps.release.outputs.source }}
-          UPILOT_QUALITY_RUN: ${{ steps.quality.outputs.quality_run_id }}
-          UPILOT_QUALITY_ATTEMPT: ${{ steps.quality.outputs.quality_run_attempt }}
         run: |
-          gh workflow run publish-python-server.yml --ref $env:UPILOT_TAG `
-            -f "version=$env:UPILOT_VERSION" -f "sourceCommit=$env:UPILOT_SOURCE" `
-            -f "qualityRunId=$env:UPILOT_QUALITY_RUN" -f "qualityRunAttempt=$env:UPILOT_QUALITY_ATTEMPT"
+          gh release create "$env:UPILOT_TAG" --verify-tag --title "UPilot $env:UPILOT_TAG" --notes "The MCP Server is delivered as Python source in the Unity package. To move from a Windows standalone Server release, update the package in Unity Package Manager and prepare the Python environment." upilotserver~/dist/manifest.json upilotserver~/dist/requirements-runtime.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

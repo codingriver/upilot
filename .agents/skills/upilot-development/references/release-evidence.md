@@ -39,9 +39,9 @@ Record the evidence's actual source commit C and the release source R separately
 There is no release-commit difference gate or required parent relationship between
 them. Evidence for C does not establish Unity acceptance of R. Keep workflow
 provenance, age, source identity, artifact hashes and required-result checks.
-The full source inventory still includes version files; never remove them merely
-to obtain equal source hashes. Preparation writes the supplied run ID to the tag.
-The downstream build downloads and verifies the evidence before publication.
+The full source inventory includes the version files. The release workflow writes the supplied
+run ID to the local tag, then downloads and verifies the evidence before pushing or publishing.
+The verification log records the run and source identities and the summary's size and hash.
 
 Release preparation commits only `package.json`, `upilotserver~/pyproject.toml`,
 and `upilotserver~/uv.lock`. The lock change is limited to the `upilot-mcp` root

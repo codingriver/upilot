@@ -2,7 +2,7 @@
 
 UPM 包提供 Python Server 源码、`run_upilot_mcp.py` 入口和含哈希的运行依赖锁。Windows x64、macOS Intel 和 Apple Silicon 共用这份依赖锁，使用 CPython 3.11–3.14。
 
-`发布版本` 工作流准备版本和 tag，并触发 `Publish UPilot Python Server Release`。下游工作流验证三个平台上的四个 Python 版本，覆盖锁定 wheel 安装、`pip check`、依赖导入和入口的 `--version`。
+`发布版本` 在同一次运行内同步版本、核验依赖锁和产物、推送 tag 并发布 Release。手动 `Tests` 工作流独立验证三个平台上的四个 Python 版本，覆盖锁定 wheel 安装、`pip check`、依赖导入和入口的 `--version`。
 
 `write_python_release.py` 比对包内依赖锁与 uv 的锁定导出，在 `upilotserver~/dist/` 生成两个 Release 资产：
 

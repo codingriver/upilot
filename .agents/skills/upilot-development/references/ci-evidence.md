@@ -4,32 +4,19 @@ Use this reference for source-quality failures and script selection. Paths are
 repository-relative. Read the source and failed run's actual command before
 running a check; this map does not authorize release, a full suite or service changes.
 
-## Fixed source-quality gate
+## Manual Tests
 
-`upilotserver~/scripts/check_release_quality.py` is run by the two-platform
-`.github/workflows/quality-check.yml` and remains the full fallback for standalone
-`publish-python-server.yml` runs without release-preparation evidence. It runs its explicit
+The manual **Tests** workflow (`.github/workflows/quality-check.yml`) runs
+`upilotserver~/scripts/check_release_quality.py` on Windows and Ubuntu. It runs its explicit
 `CONTRACT_TESTS` pytest selection, the source Skill checker and public tool inventory,
 then records source identity before/after and applicable documentation/Unity-evidence
 results. Do not replace missing test paths with silent skipping or broaden it to `pytest tests`.
 
-For the normal `prepare-release.yml` path, `verify_release_ci.py --status-only` pins
-one successful trusted main-branch CI run and attempt for source C using GitHub run metadata.
-Preparation commits only `package.json`,
-`upilotserver~/pyproject.toml`, and `upilotserver~/uv.lock`. The lock change is
-limited to the `upilot-mcp` root project's version. There is no release-commit
-difference gate or fresh candidate checkout. CI/build workspaces generate derived Skill
-files and Agent documentation without committing them. The downstream build validates
-the pinned attempt, both platform jobs and their source-bound reports and hashes.
-The full contract selection is not rerun on release commit R.
-Preserve the distinction between CI results on C and Python environment and source-entry verification
-on R; reused evidence does not prove tests ran on R. Partial or invalid reuse
-inputs fail; a build with no reuse inputs uses the full original gate.
-
-Release preparation uses the standard library without importing the Server package
-entrypoint or installing runtime dependencies. The downstream verifier fetches independent
-attempt/job/artifact metadata concurrently, checks the downloaded reports and hashes, and
-rechecks the original attempt. Its report includes phase timings.
+Tests also checks locked wheel installation, `pip check`, import probes and the source entry's
+`--version` on Windows x64, macOS Intel and macOS Apple Silicon for Python 3.11–3.14. Windows
+uses four jobs. Each macOS architecture groups 3.11 with 3.12 and 3.13 with 3.14. Use the
+job and per-version step logs to verify all twelve combinations for the tested commit.
+Release uses its own version, lock and asset checks and runs independently of Tests.
 
 | Current selected contracts | Purpose |
 | --- | --- |
@@ -61,11 +48,10 @@ for a requested CI/release check; ordinary edits use narrow affected pytest node
 Default evidence lives under `Logs/UPilot/Reports/Quality/quality-<id>/`:
 `quality.json` and its SHA256 sidecar describe `contracts.xml`, `contracts.log`,
 `skill.log`, `tools.json`, selected tests and source identities. Explicit `--output`
-changes the destination. Full CI artifacts are `upilot-quality-<os>-<C>`. The preparation
-log records the pinned CI run and attempt. The downstream release stores the verified evidence
-in `upilot-reused-quality-<R>`. A standalone full build gate uses `upilot-build-quality-<R>`.
-Correlate each artifact to its run and source rather than a similarly named directory.
-Runtime retention applies to registered local evidence; GitHub artifact retention is separate.
+changes the destination. Tests artifacts are `upilot-quality-<os>-<commit>`. For historical runs
+that gated release on CI, use the recorded run and attempt with `upilot-reused-quality-<R>`
+or `upilot-build-quality-<R>` as applicable. Correlate evidence to its actual run and source.
+GitHub artifacts and registered local evidence have separate retention policies.
 
 ## Choose repository scripts by behavior
 
@@ -77,6 +63,6 @@ Runtime retention applies to registered local evidence; GitHub artifact retentio
 | Other `p0_*` / `p1_*` scenario scripts | Historical specialized acceptance, not daily defaults. Read fixed endpoints, selectors, mode changes, Capture ownership and cleanup before reuse; examples include `p1_compile_overlap.py` and `p1_profiler_acceptance.py` |
 | `deploy/write_python_release.py` | Verify the shipped runtime lock against the locked export and stage the release manifest and lock |
 
-For actual release operations and interpreting optional controlled Unity evidence,
-read [the release workflow](release-workflow.md). Preserve prepare/build
-run IDs, record the Python matrix checks, and verify the published manifest and runtime lock.
+For actual release operations and optional controlled Unity evidence, read
+[the release workflow](release-workflow.md). Record Tests results with their own run and
+source commit when reporting them alongside a release.

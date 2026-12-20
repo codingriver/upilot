@@ -412,12 +412,12 @@ UI Toolkit 正式验收的身份、清理和输入未变均有证据，源码摘
 
 依据 [Python 环境契约](.agents/skills/upilot-runtime-development/references/python-environment.md)。Windows Demo1 关联编译、Windows 固定工具下载和已有解释器下锁定 venv 的准备与复用已验证。实际交付仍需以下独立证据。
 
-- [ ] 在 macOS Intel 和 Apple Silicon 的真实 Unity Editor 验证固定工具下载、环境准备、断网启动及握手。发布的 Python matrix 覆盖依赖 wheel 和实际入口。
+- [ ] 在 macOS Intel 和 Apple Silicon 的真实 Unity Editor 验证固定工具下载、环境准备、断网启动及握手。手动 Tests 的 Python 矩阵覆盖依赖 wheel 和实际入口。
 - [ ] 在稳定版安装的隔离项目验证历史 Windows EXE 经 UPM 一次迁移，以及两个 v2 发布之间的协同升级、失败后的恢复和多工程隔离。Demo1 使用本地源码包。
 
 ### 已解决 · 版本提交是否包含 uv.lock
 
-已确认发布准备提交 `package.json`、`upilotserver~/pyproject.toml` 和 `upilotserver~/uv.lock`。锁中只同步 `upilot-mcp` 根项目版本，保留已有依赖解析。[发布规则](AGENTS.md#release-workflow)和[发布手册](.agents/skills/upilot-development/references/release-workflow.md)已与 `prepare-release.yml` 的提交范围及下游 `uv lock --check` 对齐。
+已确认发布准备提交 `package.json`、`upilotserver~/pyproject.toml` 和 `upilotserver~/uv.lock`。锁中只同步 `upilot-mcp` 根项目版本，保留已有依赖解析。[发布规则](AGENTS.md#release-workflow)和[发布手册](.agents/skills/upilot-development/references/release-workflow.md)已与 `prepare-release.yml` 的提交范围及推送前的 `uv lock --check` 对齐。
 
 ## 2026-12-17 · Flow GameView 游戏级快捷键接收器
 
