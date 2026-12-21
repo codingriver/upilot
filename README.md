@@ -29,10 +29,10 @@ Window > Package Manager
 点击左上角 `+`，选择 **Add package from git URL...**，输入：
 
 ```text
-https://github.com/codingriver/upilot.git#v0.3.44
+https://github.com/codingriver/upilot.git#v0.3.80
 ```
 
-点击 **Add**，等待 Unity 完成包导入和脚本编译。这里以固定发布版本 `v0.3.44` 为例；安装其他正式版本时，将链接末尾的标签替换为对应的 `vMAJOR.MINOR.PATCH`。
+点击 **Add**，等待 Unity 完成包导入和脚本编译。以上链接固定安装 `v0.3.80`。安装其他正式版本时，把标签替换为对应的 `vMAJOR.MINOR.PATCH`。
 
 *输入 UPilot Git URL 后点击右侧 Add。*
 
@@ -106,7 +106,7 @@ AssetProbe 内的 **资源工作台** 支持资源/目录收藏、分组筛选�
 | 系统 | Windows x64、macOS Intel 和 Apple Silicon 支持自动准备 Python 服务环境 |
 | Agent | Codex、Claude Code、Cursor、OpenCode，或支持 Streamable HTTP MCP 的客户端 |
 | Git | Unity 通过 Git URL 安装包时需能调用 Git |
-| 网络 | Git 包和服务下载使用 GitHub；下载私有 Python 时还使用 PyPI 文件源与 Astral 的 Python 分发 CDN |
+| 网络 | Git 包和服务下载使用 GitHub；准备 Python 运行时及安装依赖时还会连接 Astral 的 Python 分发 CDN 和 PyPI |
 
 UPilot 默认只监听本机地址 `127.0.0.1`。Unity Editor 必须保持打开，Agent 才能操作当前项目。
 
@@ -123,7 +123,7 @@ UPilot 默认只监听本机地址 `127.0.0.1`。Unity Editor 必须保持打开
 *点击左上角加号，然后选择“Add package from git URL...”。*
 
 ```text
-https://github.com/codingriver/upilot.git#v0.3.44
+https://github.com/codingriver/upilot.git#v0.3.80
 ```
 
 安装完成后，Package Manager 中应显示包名 **UPilot**，包标识为：
@@ -139,7 +139,7 @@ io.github.codingriver.upilot
 ```json
 {
   "dependencies": {
-    "io.github.codingriver.upilot": "https://github.com/codingriver/upilot.git#v0.3.44"
+    "io.github.codingriver.upilot": "https://github.com/codingriver/upilot.git#v0.3.80"
   }
 }
 ```
@@ -509,10 +509,10 @@ UPilot 首次配置或一键修复时会优先寻找空闲端口。多项目同�
 
 ### 更新 Unity 包
 
-使用固定版本 Git URL 时，把 `Packages/manifest.json` 中的版本标签改为目标正式版本。例如，升级到 `v0.3.44` 时使用：
+使用固定版本 Git URL 时，把 `Packages/manifest.json` 中的版本标签改为目标正式版本。例如，升级到 `v0.3.80` 时使用：
 
 ```text
-https://github.com/codingriver/upilot.git#v0.3.44
+https://github.com/codingriver/upilot.git#v0.3.80
 ```
 
 保存后等待 Unity 完成包更新和脚本编译。
@@ -669,9 +669,19 @@ UPilot 追踪器是默认不启用任何点位的手动 Editor 诊断模块，�
 - 使用版本控制，并在重要操作前保存 Unity 场景和项目改动。
 - 同时打开多个 Unity 项目时，每次操作前检查连接的工程路径。
 
+## 安全、隐私与免责声明
+
+UPilot 的 Agent 工具可以读取或修改当前 Unity 项目；部分操作会改写或删除场景、资源和配置。使用前检查当前工程与授权范围，重要操作前备份项目或提交版本控制。AI Agent 生成的内容和操作结果需要由使用者检查和验证。
+
+UPilot 默认将 MCP 服务绑定到本机回环地址。Agent 客户端对提示词、项目上下文和代码的处理由对应服务商及其隐私政策决定。准备运行环境和获取更新会访问 README 环境要求中列出的 GitHub、PyPI 或 Astral 服务。UPilot 不代表这些外部服务，也不控制其可用性或数据处理方式。
+
+软件按 [MIT License](LICENSE.md) 提供，不附带任何明示或默示的适用性、准确性或无错误保证。第三方组件保留各自许可，详情见 [第三方声明](NOTICE.md)。使用前请阅读[完整免责声明](DISCLAIMER.md)。
+
 ## 获取帮助
 
 - 项目主页：[https://github.com/codingriver/upilot](https://github.com/codingriver/upilot)
 - 版本记录：[CHANGELOG.md](CHANGELOG.md)
 - 问题反馈：[GitHub Issues](https://github.com/codingriver/upilot/issues)
 - License：[MIT](LICENSE.md)
+- 第三方组件：[NOTICE.md](NOTICE.md)
+- 安全、隐私与免责声明：[DISCLAIMER.md](DISCLAIMER.md)
